@@ -6,9 +6,10 @@ const captions=[
   [5.8,'La Bruna fa un pas dins del conte.'],
   [8.1,'El primer repte és travessar el riu.'],
   [10.3,'I pel camí, fa nous amics.'],
-  [13.8,''],
+  [13.0,''],
 ] as const
 const titleAt=captions.at(-1)![0]
+const fadeOutAt=15.0
 
 type TrailerControls={
   stage:HTMLElement;caption:HTMLElement;title:HTMLElement;play:HTMLButtonElement;skip:HTMLButtonElement
@@ -43,7 +44,7 @@ export function mountTrailer(controls:TrailerControls,muted:boolean,signal:Abort
   const sync=()=>{
     const t=player.currentTime
     track.value=t
-    controls.title.classList.toggle('trailer-title-visible',!started||t>=titleAt)
+    controls.title.classList.toggle('trailer-title-visible',!started||(t>=titleAt&&t<fadeOutAt))
     let next=''
     for(const [at,line] of captions)if(t>=at)next=line
     if(next!==caption){caption=next;controls.caption.textContent=next}

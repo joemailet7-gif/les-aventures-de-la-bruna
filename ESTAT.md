@@ -1,5 +1,9 @@
 # Estat del projecte
 
+## Vídeo d’introducció amb `Introduccio.mp3` i fosa final
+
+Reenderitzat `public/media/bruna-introduccio.mp4` (`16,08 s`, 1280×720 H.264 + AAC) substituint la pista original per `Introduccio.mp3`, amb fosa gradual de vídeo i títol a negre (`13,7–15,95 s`) i atenuació progressiva del so fins al silenci (`13,4–16,05 s`) abans d’entrar a la primera pantalla (`src/story-trailer.ts` i `src/story.css`). Queda pendent la verificació física en Android.
+
 ## Música de fons en MP3
 
 Integrades tres pistes MP3 a `public/media/`: `musica-menu.mp3` (`1Curious Adventure.mp3`) al menú i `musica-aventura-1.mp3` + `musica-aventura-2.mp3` (`3Fresh Winding Path(1).mp3` i `5Forest Adventure.mp3`) alternades durant l’aventura, a un volum de fons suau per defecte (`20%`, guany `0,09`) perquè sobresurtin els efectes de so, amb control lliscant i botons `−`/`+` a **Opcions** i selecció de pistes a **Administració → Música**. Passen 176 de 177 proves automatitzades (es manté la fallada prèvia del voral de l’Hort) i la compilació de TypeScript i Vite ha passat.

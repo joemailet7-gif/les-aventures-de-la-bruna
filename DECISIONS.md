@@ -1,5 +1,9 @@
 # Decisions del projecte
 
+## Banda sonora i fosa final de la introducció
+
+A `public/media/bruna-introduccio.mp4` s’ha substituït l’àudio original dels clips per la pista `Introduccio.mp3` (mapant explícitament el flux d’àudio `[2:a:0]` sense la caràtula incrustada), amb entrada suau (`0,35 s`), fosa a negre progressiva del vídeo (`fade=t=out:st=13.7:d=2.25`), atenuació d’àudio en corba suau (`afade=t=out:st=13.4:d=2.65:curve=qsin`) i transició d’opacitat sincronitzada del títol i subtítols (`src/story-trailer.ts` i `src/story.css`, fons `#000`) perquè la transició a *El bosc dels nombres* sigui progressiva.
+
 ## Música de fons del menú i de l’aventura
 
 `ForestAudio` gestiona una pista `<audio>` d’MP3 amb memòria de posició per pista, canvi d’escena (`menu`, `adventure`, `silent`) i alternança automàtica de les dues melodies d’aventura (`musica-aventura-1.mp3` i `musica-aventura-2.mp3`). El volum de la música s’escala sobre un màxim de guany `0,45` amb valor inicial `20%` (guany `0,09`) perquè funcioni com a fons i no tapi els efectes de so; el valor es desa a `Progress.musicVolume` i es conserva en recarregar o reiniciar la partida. El mode per defecte passa a `soundtrack` i les partides antigues amb `music: 'off'` migren automàticament a `soundtrack`, mentre que el silenci explícit de música es desa com a `'silent'`.

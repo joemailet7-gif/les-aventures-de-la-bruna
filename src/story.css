@@ -26,7 +26,7 @@
   display:flex;gap:10px;justify-content:center;flex-wrap:wrap;
 }
 .story-film-controls button{min-height:44px}
-.story-trailer{overflow:hidden;background:#050506}
+.story-trailer{overflow:hidden;background:#000}
 .story-trailer-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .story-trailer-progress{
   position:absolute;z-index:2;bottom:0;left:0;width:100%;height:4px;appearance:none;
@@ -36,13 +36,13 @@
 .story-trailer-progress::-webkit-progress-value{background:#e3bd7b}
 .story-trailer-progress::-moz-progress-bar{background:#e3bd7b}
 .story-film h2.story-trailer-title{
-  top:max(10%,env(safe-area-inset-top));display:none;width:min(92%,800px);color:#fff;
+  top:max(10%,env(safe-area-inset-top));width:min(92%,800px);color:#fff;opacity:0;pointer-events:none;
   padding:0;border:0;background:none;text-shadow:0 3px 18px #140e15,0 2px 3px #21131a;
-  font:950 clamp(20px,3.25vw,45px)/1 'Nunito Variable',sans-serif;
+  transition:opacity .65s ease;font:950 clamp(20px,3.25vw,45px)/1 'Nunito Variable',sans-serif;
 }
 .story-trailer-title span,.story-trailer-title strong{display:block}
 .story-trailer-title strong{font-size:2.15em;line-height:.98;letter-spacing:-.04em}
-.story-film h2.story-trailer-title.trailer-title-visible{display:block}
+.story-film h2.story-trailer-title.trailer-title-visible{opacity:1}
 .story-film:has(.story-trailer) .story-film-caption{
   max-width:min(90%,760px);padding:8px 16px;background:#09080a77;border:0;color:#fff;
   font:850 clamp(21px,3.45vw,40px)/1.14 'Nunito Variable',sans-serif;
