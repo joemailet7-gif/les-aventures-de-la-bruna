@@ -1,11 +1,13 @@
 export const defaultMusic='soundtrack'
 export const defaultMusicVolume=20
+export const menuMusicScale=.75
 export const maxMusicGain=.45
 export function normalizeMusicVolume(value:unknown):number{
   return typeof value==='number'&&Number.isFinite(value)?Math.min(100,Math.max(0,Math.round(value))):defaultMusicVolume
 }
-export function musicGain(volume:number):number{
-  return Number(((normalizeMusicVolume(volume)/100)*maxMusicGain).toFixed(4))
+export function musicGain(volume:number,scene:'menu'|'adventure'|'silent'='adventure'):number{
+  const scale=scene==='menu'?menuMusicScale:1
+  return Number(((normalizeMusicVolume(volume)/100)*maxMusicGain*scale).toFixed(4))
 }
 export const menuTrack={id:'menu',name:'Capvespre daurat',description:'Música del menú principal.',file:'media/musica-menu.mp3'} as const
 export const adventureTracks=[

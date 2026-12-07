@@ -6,7 +6,7 @@ El vídeo d’introducció combinat (`public/media/bruna-introduccio.mp4`, ~20,5
 
 ## Música de fons del menú i de l’aventura
 
-El joc incorpora música de fons en MP3 a un volum suau (20% per defecte) perquè els efectes de so se sentin amb claredat: una melodia per al menú principal (`public/media/musica-menu.mp3`, *Capvespre daurat*) i quatre melodies que s’alternen contínuament durant l’aventura i els jocs (`public/media/musica-aventura-3.mp3`, `musica-aventura-1.mp3`, `musica-aventura-2.mp3` i `musica-aventura-4.mp3`). La música s’atura automàticament durant el vídeo d’introducció i els reptes musicals, i es pot activar, desactivar o ajustar en volum (del 0% al 100%) des d’**Opcions**, o triar per separat a **Administració → Música**.
+El joc incorpora música de fons en MP3 a un volum suau (20% per defecte a l’aventura i un nivell equivalent al 15% al menú principal) perquè els efectes de so se sentin amb claredat: una melodia per al menú principal (`public/media/musica-menu.mp3`, *Capvespre daurat*) i quatre melodies que s’alternen contínuament durant l’aventura i els jocs (`public/media/musica-aventura-3.mp3`, `musica-aventura-1.mp3`, `musica-aventura-2.mp3` i `musica-aventura-4.mp3`). La música s’atura automàticament durant el vídeo d’introducció i els reptes musicals, i es pot activar, desactivar o ajustar en volum (del 0% al 100%) des d’**Opcions**, o triar per separat a **Administració → Música**.
 
 ## Menú d’inici i partides de jocs
 

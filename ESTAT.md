@@ -1,8 +1,8 @@
 # Estat del projecte
 
-## Títol final a la introducció i nova música de menú (`Menu.mp3`)
+## Volum del menú al 15%, títol final a la introducció i música d’aventura
 
-S’ha eliminat l’aparició inicial del títol a `src/story-trailer.ts` perquè *Les aventures de la Bruna* només es mostri al tram final davant del llac (`14,2–18,2 s`). A més, `Menu.mp3` (*Capvespre daurat*) passa a ser `public/media/musica-menu.mp3` i l’anterior melodia del menú (*Aventura curiosa*) s’afegeix al final de la rotació de l’aventura com a `public/media/musica-aventura-4.mp3` (quatre pistes en bucle). Queda pendent la verificació física en Android.
+S’ha ajustat el nivell de la música del menú a un equivalent del `15%` (`menuMusicScale = 0,75`, guany `0,0675` sobre el `20%` per defecte de l’aventura) a `src/music.ts` i `src/audio.ts`. També es mantenen la introducció amb el títol *Les aventures de la Bruna* només al tram final (`14,2–18,2 s`), `Menu.mp3` com a `public/media/musica-menu.mp3` i la rotació de quatre pistes d’aventura (`musica-aventura-3.mp3`, `musica-aventura-1.mp3`, `musica-aventura-2.mp3` i `musica-aventura-4.mp3`). Queda pendent la verificació física en Android.
 
 ## Música de fons en MP3
 

@@ -77,7 +77,7 @@ export class ForestAudio {
     this.syncMusic()
   }
   musicGain():number{
-    return musicGain(this.musicVolume)
+    return musicGain(this.musicVolume,this.scene)
   }
   currentMusicFile():string|null{
     if(this.muted||this.music==='silent'||this.musicVolume<=0||this.challengeMute||this.scene==='silent'||this.hidden)return null

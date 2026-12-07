@@ -1,8 +1,8 @@
 # Decisions del projecte
 
-## Introducció sense títol inicial, `Menu.mp3` i cua de quatre pistes d’aventura
+## Volum del menú al 15%, introducció sense títol inicial i cua de quatre pistes
 
-A `src/story-trailer.ts`, `controls.title` arrenca ocult i s’avalua únicament amb `t >= titleAt && t < fadeOutAt` (`14,2–18,2 s`) perquè el títol no aparegui un instant abans de començar el vídeo. A `src/music.ts`, `menuTrack` adopta `Menu.mp3` (`Capvespre daurat`, `public/media/musica-menu.mp3`) i l’antiga pista del menú (`1Curious Adventure.mp3`) es conserva com a quarta melodia de l’aventura (`aventura-4`, `public/media/musica-aventura-4.mp3`) darrere de `musica-aventura-3.mp3`, `musica-aventura-1.mp3` i `musica-aventura-2.mp3`.
+A `src/music.ts` i `src/audio.ts`, `musicGain(volume, scene)` aplica `menuMusicScale = 0,75` quan l’escena és `'menu'`, de manera que amb l’ajust per defecte del `20%` (`0,09` a l’aventura) la música del menú sona al nivell del `15%` (`0,0675`) i escala proporcionalment si la jugadora canvia el control de volum a **Opcions**. A `src/story-trailer.ts`, `controls.title` arrenca ocult i només s’activa amb `t >= titleAt && t < fadeOutAt` (`14,2–18,2 s`), i `adventureTracks` rota `musica-aventura-3.mp3`, `musica-aventura-1.mp3`, `musica-aventura-2.mp3` i `musica-aventura-4.mp3`.
 
 ## Música de fons del menú i de l’aventura
 
