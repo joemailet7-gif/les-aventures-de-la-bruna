@@ -216,7 +216,7 @@ export class UI {
       switch(btn.dataset.action) {
         case 'menu-book':case 'menu-field':case 'menu-field-play':case 'field-exit':case 'field-play':
           actions.menu(btn.dataset.action,btn.dataset.value??'');break
-        case 'save':case 'restart':case 'restart-confirm':case 'menu-adventure':case 'adventure-continue':case 'adventure-new':case 'menu-games':case 'menu-back':case 'menu-controls':case 'menu-questions':case 'menu-mute':case 'menu-music':case 'menu-music-toggle':case 'menu-admin':case 'character-variant':case 'menu-admin-games':case 'menu-options':case 'menu-catalog':case 'menu-bedroom':case 'lab-new':case 'lab-existing':case 'lightwood-enter':case 'test-start':case 'test-valley':case 'test-completed':case 'test-exit':case 'story-intro':
+        case 'save':case 'restart':case 'restart-confirm':case 'menu-adventure':case 'adventure-continue':case 'adventure-new':case 'menu-games':case 'menu-back':case 'menu-controls':case 'menu-questions':case 'menu-mute':case 'menu-music':case 'menu-music-toggle':case 'menu-admin':case 'character-variant':case 'menu-admin-games':case 'menu-admin-music':case 'menu-options':case 'menu-catalog':case 'menu-bedroom':case 'lab-new':case 'lab-existing':case 'lightwood-enter':case 'test-start':case 'test-valley':case 'test-completed':case 'test-exit':case 'story-intro':
           actions.menu(btn.dataset.action,btn.dataset.value??'');break
         case 'journal-progress':actions.journal(false);break
         case 'journal-map':actions.journal(true);break
