@@ -2,11 +2,11 @@ import { asset } from './assets'
 
 const captions=[
   [0,'Tot comença amb una pàgina més.'],
-  [3.8,'Aquella nit, el bosc surt del llibre.'],
-  [8.05,'La Bruna fa un pas dins del conte.'],
-  [10.38,'El primer repte és travessar el riu.'],
-  [13.45,'I pel camí, fa nous amics.'],
-  [16.8,''],
+  [2.2,'Aquella nit, el bosc surt del llibre.'],
+  [5.8,'La Bruna fa un pas dins del conte.'],
+  [8.1,'El primer repte és travessar el riu.'],
+  [10.3,'I pel camí, fa nous amics.'],
+  [13.8,''],
 ] as const
 const titleAt=captions.at(-1)![0]
 
@@ -26,7 +26,7 @@ export function mountTrailer(controls:TrailerControls,muted:boolean,signal:Abort
   const track=document.createElement('progress')
   track.className='story-trailer-progress'
   track.setAttribute('aria-label','Temps de la introducció')
-  track.max=21.75;track.value=0
+  track.max=16.08;track.value=0
   controls.stage.classList.add('story-trailer')
   controls.stage.append(player,track)
   controls.title.innerHTML='<span>Les aventures de la</span><strong>Bruna</strong>'

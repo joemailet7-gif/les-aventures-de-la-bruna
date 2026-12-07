@@ -2,7 +2,7 @@
 
 ## Menú d’inici i partides de jocs
 
-En obrir el joc s’obre el menú principal amb dos accessos destacats: **Comença l’aventura** (o **Continua l’aventura** quan ja hi ha progrés) i **Partides de jocs**. Quan es prem **Comença l’aventura** en una partida nova, es reprodueix el vídeo d’introducció i s’entra directament a la primera pantalla (*El bosc dels nombres*). L’apartat **Partides de jocs** permet fer partides lliures a tots els tipus de jocs sense alterar el progrés de l’aventura.
+En obrir el joc s’obre el menú principal amb dos accessos curts i destacats: **Aventura** i **Jocs**. Dins d’**Aventura** pots triar entre començar una aventura nova (reproduint el vídeo d’introducció combinat de 16 segons fins a entrar a *El bosc dels nombres*) o continuar la partida desada. L’apartat **Jocs** permet fer partides lliures a tots els tipus de jocs sense alterar el progrés de l’aventura.
 
 ## Versió 0.101.0 · El molí i el Sender
 

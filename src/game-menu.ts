@@ -12,7 +12,7 @@ import { asset } from './assets'
 import { bookMarkup, unlockedBookChapters } from './adventure-book'
 import { ambientGroups, comparisonFlags, type AmbientGroup } from './ambient-25d-config'
 
-export type MenuPage='main'|'games'|'options'|'controls'|'restart'|'questions'|'admin'|'admin-music'|'admin-games'|'book'
+export type MenuPage='main'|'adventure'|'games'|'options'|'controls'|'restart'|'questions'|'admin'|'admin-music'|'admin-games'|'book'
 
 export function isFreshAdventure(progress:Progress){
   return progress.solved===0&&!progress.region&&!progress.atNightPassage&&!progress.grove&&!progress.story?.includes('intro')
@@ -110,8 +110,21 @@ export function gameMenu(page:MenuPage,progress:Progress,location:string,message
     </div>
     <div class="menu-footer menu-grid">${back}${button('menu-admin','compass','Administració')}
       ${testing?'':button('restart','restart','Reinicia la partida','caution')}${feedback}</div>`
+  if(page==='adventure'){
+    const fresh=isFreshAdventure(progress)&&!testing
+    return `
+    <header class="menu-header"><div class="menu-emblem">${icon('play',27)}</div><div><h2 id="panel-title">Aventura</h2>
+    <p>${fresh?'Comença una aventura nova des del principi.':`${location} · Nivell ${level}`}</p></div></header>
+    ${fresh?'':`<div class="menu-stats"><span>Nivell ${level}</span><span>${xp} XP</span><span>${icon('coin',16)} ${coins} monedes</span></div>`}
+    <div class="menu-grid">
+      <button type="button" class="menu-button ${fresh?'':'featured'}" data-action="adventure-continue"${fresh?' disabled':''}>${icon('play',21)}<span>Continua l’aventura</span></button>
+      ${testing?button('test-exit','back','Torna a la partida de la Bruna'):`<button type="button" class="menu-button ${fresh?'featured':''}" data-action="adventure-new">${icon('restart',21)}<span>${fresh?'Comença l’aventura':'Comença una aventura nova'}</span></button>`}
+    </div>
+    ${fresh&&!message?'<p class="menu-status">Encara no hi ha cap partida començada.</p>':feedback}
+    <div class="menu-footer">${back}</div>`
+  }
   if(page==='games')return `
-    <header class="menu-header"><div class="menu-emblem">${icon('star',27)}</div><div><h2 id="panel-title">Partides de jocs</h2><p>Tria qualsevol tipus de joc per fer una partida sense tocar l’aventura.</p></div></header>
+    <header class="menu-header"><div class="menu-emblem">${icon('star',27)}</div><div><h2 id="panel-title">Jocs</h2><p>Tria qualsevol tipus de joc per fer una partida sense tocar l’aventura.</p></div></header>
     <h3 class="lab-section-title">Jocs de tauler i lògica</h3>
     <div class="lab-catalog">${newGames.map(game=>`<button type="button" class="lab-card" data-action="lab-new" data-value="${game.id}"><span aria-hidden="true">${game.icon}</span><span><strong>${game.name}</strong><small>${game.description}</small></span><b aria-hidden="true">›</b></button>`).join('')}</div>
     <h3 class="lab-section-title">Reptes de l’aventura</h3>
@@ -119,16 +132,13 @@ export function gameMenu(page:MenuPage,progress:Progress,location:string,message
     <h3 class="lab-section-title">Jocs del camí</h3>
     <div class="lab-catalog">${fieldIds.map(id=>{const game=fieldGames[id];return `<button type="button" class="lab-card" data-action="menu-field-play" data-value="${id}"><span aria-hidden="true">${icon(game.symbol,24)}</span><span><strong>${game.name}</strong><small>${game.concept}</small></span><b aria-hidden="true">›</b></button>`}).join('')}</div>
     <div class="menu-footer">${back}</div>`
-  const fresh=isFreshAdventure(progress)
-  const adventureTitle=fresh?'Comença l’aventura':'Continua l’aventura'
-  const adventureSub=fresh?'Introducció i primera pantalla':location
   return `
     <img class="forest-menu-art" src="${asset('illustrat/menu-bosc.webp')}" alt="">
     <div class="forest-menu-layout">
       <h2 id="panel-title" class="forest-menu-title"><span>Les aventures de la</span><strong>Bruna</strong></h2>
       <nav class="forest-menu-signs" aria-label="Menú del joc">
-        <button type="button" class="forest-sign sign-play" data-action="menu-adventure">${icon('play',37)}<span class="sign-copy"><strong>${adventureTitle}</strong><small>${adventureSub}</small></span></button>
-        <button type="button" class="forest-sign sign-games" data-action="menu-games">${icon('star',30)}<span class="sign-copy"><strong>Partides de jocs</strong><small>Tots els tipus de jocs</small></span></button>
+        <button type="button" class="forest-sign sign-play" data-action="menu-adventure">${icon('play',37)}<span>Aventura</span></button>
+        <button type="button" class="forest-sign sign-games" data-action="menu-games">${icon('star',30)}<span>Jocs</span></button>
         <button type="button" class="forest-sign sign-catalog" data-action="menu-catalog">${icon('cart',29)}<span>Catàleg</span></button>
         <button type="button" class="forest-sign sign-room" data-action="menu-bedroom">${icon('bed',29)}<span>Habitació</span></button>
         <button type="button" class="forest-sign sign-options" data-action="menu-options">${icon('settings',28)}<span>Opcions</span></button>

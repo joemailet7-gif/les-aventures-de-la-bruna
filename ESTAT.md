@@ -2,7 +2,7 @@
 
 ## Menú d’inici i partides de jocs
 
-El menú principal separa **Comença / Continua l’aventura** i **Partides de jocs** (jocs de tauler i lògica, reptes de l’aventura i jocs del camí en mode de partida lliure). El vídeo d’introducció s’inicia en prémer **Comença l’aventura** i dona pas a la primera pantalla. Passen 175 de 176 proves automatitzades (es manté la fallada prèvia del voral de l’Hort) i la compilació de TypeScript i Vite ha passat.
+El menú principal mostra les dues opcions principals curtes (**Aventura** i **Jocs**). Dins d’**Aventura** es pot escollir entre continuar la partida existent o començar-ne una de nova amb el vídeo d’introducció continu de 16 segons (`Video 1` + `Video 2` sense talls a `public/media/bruna-introduccio.mp4`). Passen 175 de 176 proves automatitzades (es manté la fallada prèvia del voral de l’Hort) i la compilació de TypeScript i Vite ha passat.
 
 ## Versió completa 0.101.0
 

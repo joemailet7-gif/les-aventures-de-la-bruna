@@ -2,7 +2,7 @@
 
 ## Menú d’inici, vídeo d’introducció i partides de jocs
 
-L’aplicació arrenca al menú principal en lloc de reproduir la introducció automàticament en carregar la pàgina. Això permet triar entre iniciar o reprendre l’aventura (reproduint el vídeo `bruna-introduccio.mp4` en el primer inici amb interacció prèvia de la jugadora) o obrir **Partides de jocs**, que reuneix tots els minijocs del projecte sense modificar la partida principal de l’aventura.
+L’aplicació arrenca al menú principal amb els cartells curts **Aventura** i **Jocs**. Dins d’**Aventura**, la jugadora pot continuar la partida activa o començar-ne una de nova; en aquest cas (amb confirmació si ja hi havia progrés), es reprodueix `public/media/bruna-introduccio.mp4`, generat enllaçant sense pauses `Video 1.mp4` i `Video 2.mp4` (1280×720, ~16,09 s), abans d’entrar a *El bosc dels nombres*. **Jocs** reuneix tots els minijocs del projecte sense modificar la partida principal.
 
 ## Integració del Sender i el molí
 

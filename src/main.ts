@@ -106,6 +106,7 @@ let groveStoryClose:(()=>void)|undefined
 let returnMode:Mode='play'
 let menuPage:MenuPage='main'
 let inAdventure=false
+let restartStartsAdventure=false
 let labReturnPage:MenuPage='games'
 let labGameActive=false
 let fieldReturnPage:MenuPage|null=null
@@ -255,11 +256,22 @@ function menuAction(action:string,value:string) {
     return
   }
   if(mode!=='pause')return
-  if(action==='menu-adventure'&&menuPage==='main'){
-    const needsIntro=!inAdventure&&!save.temporary&&!region&&!groveWorld&&!passageWorld&&!lightWorld&&isFreshAdventure(save.current)
+  if(action==='menu-adventure'&&menuPage==='main'){showMenu('adventure');return}
+  if(action==='adventure-continue'&&menuPage==='adventure'){
+    if(isFreshAdventure(save.current)&&!save.temporary)return
     inAdventure=true
-    if(needsIntro)playFilm('intro',()=>{save.seeStory('intro');setMode(freeMode())},true)
-    else setMode(returnMode)
+    setMode(returnMode)
+    return
+  }
+  if(action==='adventure-new'&&menuPage==='adventure'&&!save.temporary){
+    if(isFreshAdventure(save.current)){
+      inAdventure=true
+      playFilm('intro',()=>{save.seeStory('intro');setMode(freeMode())},true)
+    }else{
+      restartStartsAdventure=true
+      menuMessage=''
+      showMenu('restart')
+    }
     return
   }
   if(action==='menu-games'&&menuPage==='main'){showMenu('games');return}
@@ -283,6 +295,7 @@ function menuAction(action:string,value:string) {
   if(action==='menu-book'&&(menuPage==='options'||menuPage==='main')){showMenu('book');return}
   if(action==='story-intro'){playFilm('intro',()=>showMenu('main'),true);return}
   if(action==='menu-back'){
+    restartStartsAdventure=false
     menuMessage=''
     showMenu('main')
   }
@@ -357,10 +370,13 @@ function menuAction(action:string,value:string) {
     ui.menuStatus(menuMessage)
   }
   if(action==='restart'&&!save.temporary){
+    restartStartsAdventure=false
     menuMessage=''
     showMenu('restart')
   }
   if(action==='restart-confirm'&&menuPage==='restart'&&!save.temporary){
+    const launchAdventure=restartStartsAdventure
+    restartStartsAdventure=false
     if(!save.restart()){
       ui.menuStatus('El navegador no ha pogut reiniciar la partida.')
       return
@@ -371,7 +387,12 @@ function menuAction(action:string,value:string) {
     audio.setMusic(save.current.music??defaultMusic)
     ui.clearNotice()
     journalFromMenu=false
-    void startWorld(root.dataset.graphics==='webgl').then(openStartMenu)
+    if(launchAdventure){
+      void startWorld(root.dataset.graphics==='webgl').then(()=>{
+        inAdventure=true
+        playFilm('intro',()=>{save.seeStory('intro');setMode(freeMode())},true)
+      })
+    }else void startWorld(root.dataset.graphics==='webgl').then(openStartMenu)
   }
 }
 

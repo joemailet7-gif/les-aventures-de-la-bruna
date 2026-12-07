@@ -48,10 +48,6 @@
   --face:#ffe093;--shade:#e3a93f;--edge:#f8d16f;min-height:clamp(60px,11dvh,94px);
   color:#523520;text-shadow:0 1px #ffeab9;font-size:clamp(30px,4.5vw,56px);
 }
-.forest-sign .sign-copy{display:grid;gap:2px;line-height:1.06}
-.forest-sign .sign-copy strong{font-size:clamp(21px,2.4vw,31px);font-weight:800}
-.forest-sign .sign-copy small{font:700 clamp(12px,1.1vw,14px)/1.15 Nunito,sans-serif;opacity:.88;text-shadow:none}
-.forest-sign.sign-play .sign-copy strong{font-size:clamp(23px,2.7vw,34px)}
 .sign-play svg{fill:#86531c;stroke:#62431d}
 .forest-sign.sign-games{--face:#76b078;--shade:#477d52;--edge:#b5e0aa}
 .sign-catalog{--face:#a879a8;--shade:#7d4e83;--edge:#d5a0cd}
@@ -75,9 +71,6 @@
   .forest-menu-signs{width:min(100%,390px);padding:0;gap:8px}
   .forest-sign{min-height:48px;grid-template-columns:30px 1fr;gap:10px;padding:5px 17px;font-size:24px;border-width:3px}
   .forest-sign.sign-play{min-height:56px;font-size:31px}
-  .forest-sign .sign-copy strong{font-size:20px}
-  .forest-sign.sign-play .sign-copy strong{font-size:22px}
-  .forest-sign .sign-copy small{font-size:12px}
   .forest-sign svg{width:25px;height:25px}
 }
 .panel.game-menu{display:block;width:min(470px,100%);padding:clamp(15px,4vw,25px);border-radius:24px;max-height:min(100%,calc(100dvh - 32px));overflow:auto}
