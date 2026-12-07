@@ -81,7 +81,7 @@ const millPreview=root.dataset.scenePreview==='mill'
 chooseBruna('current',false)
 const previewStage=senderPreview?nightPassage:millPreview?'workshop':undefined
 const playerSave=previewStage
-  ?new Save(adventurePreview(previewStage,false,testProgress('forest',false,{variant:0,muted:true,music:'off'})))
+  ?new Save(adventurePreview(previewStage,false,testProgress('forest',false,{variant:0,muted:true,music:'silent'})))
   :new Save()
 if(previewStage)root.setAttribute('data-test-session','')
 let mapVisitBase:Save|undefined
@@ -215,6 +215,11 @@ function setMode(next:Mode) {
   if(next!=='marc-intro'&&next!=='marc-rescue'&&regionalWorld instanceof RegionWorld)regionalWorld.clearFootballScene()
   if(next!=='chapter')audio.setChallengeMute(false)
   audio.setPaused(mode==='pause'||mode==='film'||(mode==='journal'&&journalFromMenu))
+  audio.setScene(mode==='film'||mode==='loading'||mode==='error'
+    ?'silent'
+    :(mode==='pause'&&!labGameActive)||(mode==='journal'&&journalFromMenu)||(mode==='cottage'&&catalogFromMenu)||(mode==='decor-room'&&bedroomFromMenu)
+      ?'menu'
+      :'adventure')
   ui.mode(mode)
   if(!passageWorld&&!groveWorld&&!lightWorld)ui.objective(mode,save.current,region,regionalWorld instanceof RegionWorld&&regionalWorld.valleyMission)
 }
@@ -304,6 +309,7 @@ function menuAction(action:string,value:string) {
   if(action==='lab-new'&&(menuPage==='games'||menuPage==='admin-games')&&isNewGame(value)){
     labReturnPage=menuPage
     labGameActive=true
+    audio.setScene('adventure')
     ui.gameLab(value,()=>{labGameActive=false;showMenu(labReturnPage)},menuPage)
     return
   }
@@ -328,8 +334,18 @@ function menuAction(action:string,value:string) {
     return
   }
   if(action==='menu-admin-music'){showMenu('admin-music');return}
+  if(action==='menu-music-toggle'){
+    const next=(save.current.music??defaultMusic)==='silent'?'soundtrack':'silent'
+    if(save.setMusic(next)){
+      audio.setMusic(next)
+      audio.start()
+      menuMessage=next==='silent'?'Música desactivada.':save.current.muted?'El so general està silenciat. Activa’l per escoltar la música.':'Música activada.'
+      showMenu('options')
+    }else ui.menuStatus('No s’ha pogut desar la selecció.')
+    return
+  }
   if(action==='menu-music'&&(menuPage==='admin'||menuPage==='admin-music')&&isMusicId(value)){
-    if(save.setMusic(value)){audio.setMusic(value);audio.start();ui.menuMusic(value,save.current.muted?'El so general està silenciat. Activa’l per escoltar la música.':value==='off'?'Música desactivada.':'Melodia seleccionada.')}
+    if(save.setMusic(value)){audio.setMusic(value);audio.start();ui.menuMusic(value,save.current.muted?'El so general està silenciat. Activa’l per escoltar la música.':value==='silent'?'Música desactivada.':value==='soundtrack'?'Banda sonora activada.':'Melodia seleccionada.')}
     else ui.menuMusic(save.current.music??defaultMusic,'No s’ha pogut desar la selecció.')
     return
   }

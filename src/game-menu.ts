@@ -9,6 +9,7 @@ import { questionBankPanel } from './question-bank'
 import { icon } from './icons'
 import { stats, type Progress } from './progress'
 import { asset } from './assets'
+import { defaultMusic, musicTracks } from './music'
 import { bookMarkup, unlockedBookChapters } from './adventure-book'
 import { ambientGroups, comparisonFlags, type AmbientGroup } from './ambient-25d-config'
 
@@ -49,9 +50,32 @@ export function gameMenu(page:MenuPage,progress:Progress,location:string,message
     <header class="menu-header"><div class="menu-emblem">🎲</div><div><h2 id="panel-title">Assignació de jocs</h2><p>Mou els jocs a una altra pantalla. Si mous un joc assignat, s’intercanvia amb el de la destinació.</p></div></header>
     ${adminTabs('admin-games')}
     ${gameAssignmentMenu()}<div class="menu-footer">${back}</div>`
-  if(page==='admin-music')return `
-    <header class="menu-header"><div class="menu-emblem">🎵</div><div><h2 id="panel-title">Administració · Música</h2><p>Les cançons de fons estan retirades per reduir la mida del joc. Els efectes i els reptes musicals continuen disponibles.</p></div></header>
-    ${adminTabs('admin-music')}<div class="menu-grid">${back}</div>`
+  if(page==='admin-music'){
+    const selected=progress.music??defaultMusic
+    return `
+    <header class="menu-header"><div class="menu-emblem">🎵</div><div><h2 id="panel-title">Administració · Música</h2><p>Escull la banda sonora automàtica o una melodia concreta.</p></div></header>
+    ${adminTabs('admin-music')}
+    <section class="admin-music">
+      <h3>Música de fons</h3>
+      <p>Al menú sona la melodia del menú i a l’aventura s’alternen les dues melodies del bosc.</p>
+      <div class="music-track-list">
+        <button type="button" class="music-track" data-action="menu-music" data-value="soundtrack" aria-pressed="${selected==='soundtrack'}">
+          <span aria-hidden="true">🎶</span>
+          <span><strong>Banda sonora completa</strong><small>Música del menú i dues melodies d’aventura</small></span>
+        </button>
+        ${musicTracks.map(track=>`<button type="button" class="music-track" data-action="menu-music" data-value="${track.id}" aria-pressed="${selected===track.id}">
+          <span aria-hidden="true">🎵</span>
+          <span><strong>${track.name}</strong><small>${track.description}</small></span>
+        </button>`).join('')}
+        <button type="button" class="music-track" data-action="menu-music" data-value="silent" aria-pressed="${selected==='silent'}">
+          <span aria-hidden="true">🔇</span>
+          <span><strong>Sense música</strong><small>Només efectes de so</small></span>
+        </button>
+      </div>
+      <p class="music-status" role="status">${message}</p>
+    </section>
+    <div class="menu-grid">${back}</div>`
+  }
   if(page==='admin')return `
     <header class="menu-header"><div class="menu-emblem">${icon('compass',27)}</div><div><h2 id="panel-title">Administració</h2>
     <p>Prova les pantalles, els jocs i les preguntes.</p></div></header>
@@ -105,6 +129,7 @@ export function gameMenu(page:MenuPage,progress:Progress,location:string,message
       ${button('journal-progress','scroll','El meu quadern')}
       ${button('menu-book','scroll','El meu llibre d’aventures')}
       <button type="button" class="menu-button" data-action="menu-mute" aria-pressed="${!progress.muted}">${icon(progress.muted?'mute':'sound',21)}<span>So ${progress.muted?'desactivat':'activat'}</span></button>
+      <button type="button" class="menu-button" data-action="menu-music-toggle" aria-pressed="${(progress.music??defaultMusic)!=='silent'}">${icon((progress.music??defaultMusic)==='silent'?'mute':'sound',21)}<span>Música ${(progress.music??defaultMusic)==='silent'?'desactivada':'activada'}</span></button>
       ${button('menu-controls','help','Com es juga')}
       ${button('story-intro','play','Veure la introducció')}
     </div>

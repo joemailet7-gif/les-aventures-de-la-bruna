@@ -1,5 +1,9 @@
 # Decisions del projecte
 
+## Música de fons del menú i de l’aventura
+
+`ForestAudio` gestiona una pista `<audio>` d’MP3 amb memòria de posició per pista, canvi d’escena (`menu`, `adventure`, `silent`) i alternança automàtica de les dues melodies d’aventura (`musica-aventura-1.mp3` i `musica-aventura-2.mp3`). El mode per defecte passa a `soundtrack` i les partides antigues amb `music: 'off'` migren automàticament a `soundtrack`, mentre que el silenci explícit de música es desa com a `'silent'`.
+
 ## Menú d’inici, vídeo d’introducció i partides de jocs
 
 L’aplicació arrenca al menú principal amb els cartells curts **Aventura** i **Jocs**. Dins d’**Aventura**, la jugadora pot continuar la partida activa o començar-ne una de nova; en aquest cas (amb confirmació si ja hi havia progrés), es reprodueix `public/media/bruna-introduccio.mp4`, generat enllaçant sense pauses `Video 1.mp4` i `Video 2.mp4` (1280×720, ~16,09 s), abans d’entrar a *El bosc dels nombres*. **Jocs** reuneix tots els minijocs del projecte sense modificar la partida principal.

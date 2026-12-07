@@ -1,5 +1,9 @@
 # Les aventures de la Bruna
 
+## Música de fons del menú i de l’aventura
+
+El joc incorpora música de fons en MP3: una melodia per al menú principal (`public/media/musica-menu.mp3`) i dues melodies que s’alternen contínuament durant l’aventura i els jocs (`public/media/musica-aventura-1.mp3` i `public/media/musica-aventura-2.mp3`). La música s’atura automàticament durant el vídeo d’introducció i els reptes musicals, i es pot activar o desactivar des d’**Opcions** o triar per separat a **Administració → Música**.
+
 ## Menú d’inici i partides de jocs
 
 En obrir el joc s’obre el menú principal amb dos accessos curts i destacats: **Aventura** i **Jocs**. Dins d’**Aventura** pots triar entre començar una aventura nova (reproduint el vídeo d’introducció combinat de 16 segons fins a entrar a *El bosc dels nombres*) o continuar la partida desada. L’apartat **Jocs** permet fer partides lliures a tots els tipus de jocs sense alterar el progrés de l’aventura.

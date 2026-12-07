@@ -1,4 +1,6 @@
-import { defaultMusic } from './music'
+import { asset } from './assets'
+import { adventureTracks, defaultMusic, isMusicId, menuTrack, musicTracks } from './music'
+export type AudioScene='menu'|'adventure'|'silent'
 export class ForestAudio {
   private context?:AudioContext
   private volume?:GainNode
@@ -6,22 +8,39 @@ export class ForestAudio {
   private muted=false
   private paused=false
   private challengeMute=false
+  private music=defaultMusic
+  private scene:AudioScene='silent'
+  private adventureIndex=0
+  private bgm?:HTMLAudioElement
+  private bgmFile=''
+  private trackTimes=new Map<string,number>()
+  private hidden=false
+  private readonly bgmVolume=.34
   private birdAt=0
   private stepAt=0
   constructor(muted:boolean,music=defaultMusic) {
-    void music
     this.muted=muted
+    this.music=isMusicId(music)?music:defaultMusic
+    if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
+      this.hidden=Boolean(document.hidden)
+      document.addEventListener('visibilitychange',()=>{
+        this.hidden=Boolean(document.hidden)
+        this.syncMusic()
+      })
+    }
   }
   start(ambient=true) {
     if (!this.context) {
-      if (!window.AudioContext) return
-      const ctx=this.context=new AudioContext()
-      const master=this.volume=ctx.createGain()
-      master.gain.value=this.muted?0:.65
-      master.connect(ctx.destination)
-      if(ambient)this.startBreeze(ctx,master)
+      if (window.AudioContext) {
+        const ctx=this.context=new AudioContext()
+        const master=this.volume=ctx.createGain()
+        master.gain.value=this.muted?0:.65
+        master.connect(ctx.destination)
+        if(ambient)this.startBreeze(ctx,master)
+      }
     }
-    void this.context.resume().catch(()=>{})
+    void this.context?.resume().catch(()=>{})
+    this.syncMusic()
   }
   private startBreeze(ctx:AudioContext,master:GainNode){
     const buffer=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate)
@@ -42,16 +61,77 @@ export class ForestAudio {
     air.connect(filter).connect(this.breeze).connect(master)
     air.start()
   }
-  setMusic(_id:string) {}
+  setScene(scene:AudioScene){
+    if(this.scene===scene)return
+    this.scene=scene
+    this.syncMusic()
+  }
+  setMusic(id:string) {
+    this.music=isMusicId(id)?id:defaultMusic
+    this.syncMusic()
+  }
+  currentMusicFile():string|null{
+    if(this.muted||this.music==='silent'||this.challengeMute||this.scene==='silent'||this.hidden)return null
+    if(this.music==='soundtrack')return this.scene==='menu'?menuTrack.file:adventureTracks[this.adventureIndex].file
+    return musicTracks.find(track=>track.id===this.music)?.file??null
+  }
+  private syncMusic(){
+    if(typeof Audio==='undefined')return
+    const target=this.currentMusicFile()
+    if(!target){
+      if(this.bgm&&!this.bgm.paused){
+        this.trackTimes.set(this.bgmFile,this.bgm.currentTime)
+        this.bgm.pause()
+      }
+      return
+    }
+    if(!this.bgm){
+      this.bgm=new Audio()
+      this.bgm.preload='auto'
+      this.bgm.volume=this.bgmVolume
+      this.bgm.addEventListener('ended',()=>{
+        this.trackTimes.delete(this.bgmFile)
+        if(this.music==='soundtrack'&&this.scene==='adventure'){
+          this.adventureIndex=(this.adventureIndex+1)%adventureTracks.length
+          this.syncMusic()
+        }else if(this.bgm){
+          this.bgm.currentTime=0
+          void this.bgm.play().catch(()=>{})
+        }
+      })
+    }
+    if(this.bgmFile!==target){
+      if(this.bgmFile&&!this.bgm.paused)this.trackTimes.set(this.bgmFile,this.bgm.currentTime)
+      this.bgmFile=target
+      this.bgm.src=asset(target)
+      this.bgm.loop=false
+      const saved=this.trackTimes.get(target)??0
+      if(saved>0){
+        const apply=()=>{
+          if(this.bgm&&this.bgmFile===target){
+            const limit=Number.isFinite(this.bgm.duration)&&this.bgm.duration>0?Math.max(0,this.bgm.duration-.5):saved
+            this.bgm.currentTime=Math.min(saved,limit)
+          }
+        }
+        this.bgm.addEventListener('loadedmetadata',apply,{once:true})
+      }
+    }
+    this.bgm.volume=this.bgmVolume
+    if(this.bgm.paused)void this.bgm.play().catch(()=>{})
+  }
   setMuted(muted:boolean) {
     this.muted=muted
     if(this.context && this.volume) this.volume.gain.setTargetAtTime(muted?0:.65,this.context.currentTime,.09)
+    this.syncMusic()
   }
   setPaused(paused:boolean) {
     this.paused=paused
     if(this.context && this.breeze) this.breeze.gain.setTargetAtTime(paused?.034:.12,this.context.currentTime,.12)
   }
-  setChallengeMute(active:boolean) { this.challengeMute=active }
+  setChallengeMute(active:boolean) {
+    this.challengeMute=active
+    this.syncMusic()
+  }
   private note(hz:number,delay:number,duration:number,volume:number,type:OscillatorType='sine',endHz=hz) {
     if(!this.context || !this.volume || this.muted) return
     const ctx=this.context

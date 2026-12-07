@@ -45,7 +45,7 @@ import { marcelMotion } from '../src/marcel-motion'
 import { ribbonSequence, ribbonAnswer } from '../src/festival-ribbons'
 import { coneSequence, coneAnswer } from '../src/hockey-cones'
 import { ForestAudio } from '../src/audio'
-import { musicTracks } from '../src/music'
+import { adventureTracks, defaultMusic, menuTrack, musicTracks } from '../src/music'
 import { shareCount, shareCounts, shareMatches } from '../src/cave-share'
 import { gardenPattern, patternAnswer } from '../src/garden-pattern'
 import { musicNotes, musicPattern, musicAnswer, musicPage } from '../src/cave-music'
@@ -1933,12 +1933,12 @@ test('les cuques es poden repartir en qualsevol ordre i calen dos grups iguals',
   }
 })
 
-test('les cançons anteriors es desactiven i es conserva la partida',()=>{
+test('els desaments anteriors adopten la nova banda sonora i es conserva la partida',()=>{
   memory.clear()
   const save=new Save(),before=stats(save.current)
   memory.set(key,JSON.stringify({...save.current,music:'forest',muted:true}))
   const old=new Save()
-  assert.equal(old.current.music,'off');assert.equal(old.current.muted,true)
+  assert.equal(old.current.music,'soundtrack');assert.equal(old.current.muted,true)
   assert.deepEqual(stats(old.current),before)
 })
 
@@ -1997,7 +1997,6 @@ test('els jocs nous reaccionen i validen sense modificar la partida',()=>{
     assert.equal(memory.get(key),oldStorage)
   }finally{globalThis.window=oldWindow;globalThis.document=oldDocument}
 })
-
 
 test('els amics avancen per l’excursió i la bota apareix mentre la busquen',()=>{
   assert.equal(mountainStory(0).friends.length,2)
@@ -3142,4 +3141,40 @@ test('el menú principal separa l’aventura i les partides de jocs', () => {
     for(const game of labExistingGames)assert.ok(games.includes(`data-action="lab-existing" data-value="${game.id}"`),game.id)
     for(const id of fieldIds)assert.ok(games.includes(`data-action="menu-field-play" data-value="${id}"`),id)
   }finally{globalThis.window=oldWindow;globalThis.document=oldDocument}
+})
+
+test('la música de fons combina el tema del menú amb les dues melodies d’aventura',()=>{
+  assert.equal(defaultMusic,'soundtrack')
+  assert.equal(menuTrack.file,'media/musica-menu.mp3')
+  assert.deepEqual(adventureTracks.map(t=>t.file),['media/musica-aventura-1.mp3','media/musica-aventura-2.mp3'])
+
+  const player=new ForestAudio(false,'soundtrack')
+  assert.equal(player.currentMusicFile(),null)
+  player.setScene('menu')
+  assert.equal(player.currentMusicFile(),'media/musica-menu.mp3')
+  player.setScene('adventure')
+  assert.equal(player.currentMusicFile(),'media/musica-aventura-1.mp3')
+  player.setChallengeMute(true)
+  assert.equal(player.currentMusicFile(),null)
+  player.setChallengeMute(false)
+  assert.equal(player.currentMusicFile(),'media/musica-aventura-1.mp3')
+  player.setMuted(true)
+  assert.equal(player.currentMusicFile(),null)
+  player.setMuted(false)
+  player.setScene('silent')
+  assert.equal(player.currentMusicFile(),null)
+  player.setScene('menu')
+  player.setMusic('silent')
+  assert.equal(player.currentMusicFile(),null)
+
+  const prev=memory.get(key)
+  try{
+    memory.set(key,JSON.stringify({...testProgress('forest',false,{variant:0,muted:false,music:'off'}),music:'off'}))
+    assert.equal(new Save().current.music,'soundtrack')
+    memory.set(key,JSON.stringify({...testProgress('forest',false,{variant:0,muted:false,music:'silent'}),music:'silent'}))
+    assert.equal(new Save().current.music,'silent')
+  }finally{
+    if(prev===undefined)memory.delete(key)
+    else memory.set(key,prev)
+  }
 })
