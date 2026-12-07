@@ -1,5 +1,9 @@
 # Les aventures de la Bruna
 
+## Menú d’inici i partides de jocs
+
+En obrir el joc s’obre el menú principal amb dos accessos destacats: **Comença l’aventura** (o **Continua l’aventura** quan ja hi ha progrés) i **Partides de jocs**. Quan es prem **Comença l’aventura** en una partida nova, es reprodueix el vídeo d’introducció i s’entra directament a la primera pantalla (*El bosc dels nombres*). L’apartat **Partides de jocs** permet fer partides lliures a tots els tipus de jocs sense alterar el progrés de l’aventura.
+
 ## Versió 0.101.0 · El molí i el Sender
 
 L’HTML complet incorpora el Sender de Mitjanit amb el seu horitzó en capes i les cuques guia, i el Turó dels Molins amb el taller de nou reptes, les aspes, el llibre i el cartell de les Parades. La Bruna original és la protagonista del joc complet. Administració permet obrir els trams amb una partida temporal.

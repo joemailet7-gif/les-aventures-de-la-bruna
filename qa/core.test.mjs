@@ -23,7 +23,8 @@ import { hillMatches } from '../src/mill-hill-figures'
 import { hillFrame,hillTrail } from '../src/mill-hill-layout'
 import { depthScale } from '../src/illustrated-camera'
 import { TransformationSequence } from '../src/transformations'
-import { assignedGame, editableScreens, moveGame, nativeExercise, passageGame, readGameAssignments, saveGameAssignments } from '../src/game-assignments'
+import { assignedGame, editableScreens, labExistingGames, moveGame, nativeExercise, passageGame, readGameAssignments, saveGameAssignments } from '../src/game-assignments'
+import { gameMenu, isFreshAdventure } from '../src/game-menu'
 import { memoryDeck, trivialRound } from '../src/game-table'
 import { arcadeChallenge, arcadeMelodyLength, arcadeEntryPrice } from '../src/arcade-difficulty.ts'
 import { serpentShopDoor, serpentWalkable, serpentWalkPath, parkObjects } from '../src/serpent-terrain'
@@ -3107,4 +3108,31 @@ test('a les restes de les Espurnes es valida el nombre que queda al fanalet', ()
       assert.equal(sparkMatches(task,removed),false)
     }
   }
+})
+
+test('el menú principal separa l’aventura i les partides de jocs', () => {
+  const oldWindow=globalThis.window,oldDocument=globalThis.document
+  globalThis.window={}
+  globalThis.document={baseURI:'https://bruna.test/'}
+  try{
+    const fresh=testProgress('forest',false,{variant:0,muted:false,music:'off'})
+    assert.equal(isFreshAdventure(fresh),true)
+    const freshMain=gameMenu('main',fresh,'El bosc dels nombres','',false,false)
+    assert.match(freshMain,/data-action="menu-adventure"/)
+    assert.match(freshMain,/Comença l’aventura/)
+    assert.match(freshMain,/data-action="menu-games"/)
+    assert.match(freshMain,/Partides de jocs/)
+    assert.doesNotMatch(freshMain,/data-action="resume"/)
+
+    const started={...fresh,solved:1}
+    assert.equal(isFreshAdventure(started),false)
+    const startedMain=gameMenu('main',started,'El bosc dels nombres','',false,true)
+    assert.match(startedMain,/Continua l’aventura/)
+    assert.match(startedMain,/data-action="resume"/)
+
+    const games=gameMenu('games',fresh,'El bosc dels nombres','',false,false)
+    for(const game of newGames)assert.ok(games.includes(`data-action="lab-new" data-value="${game.id}"`),game.id)
+    for(const game of labExistingGames)assert.ok(games.includes(`data-action="lab-existing" data-value="${game.id}"`),game.id)
+    for(const id of fieldIds)assert.ok(games.includes(`data-action="menu-field-play" data-value="${id}"`),id)
+  }finally{globalThis.window=oldWindow;globalThis.document=oldDocument}
 })

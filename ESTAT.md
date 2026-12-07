@@ -1,5 +1,9 @@
 # Estat del projecte
 
+## Menú d’inici i partides de jocs
+
+El menú principal separa **Comença / Continua l’aventura** i **Partides de jocs** (jocs de tauler i lògica, reptes de l’aventura i jocs del camí en mode de partida lliure). El vídeo d’introducció s’inicia en prémer **Comença l’aventura** i dona pas a la primera pantalla. Passen 175 de 176 proves automatitzades (es manté la fallada prèvia del voral de l’Hort) i la compilació de TypeScript i Vite ha passat.
+
 ## Versió completa 0.101.0
 
 L’HTML autocontingut incorpora el Sender i el Turó. A Chrome, amb la xarxa bloquejada, s’ha completat el novè repte del Turó, l’engegada del molí i l’estrena del llibre. El cartell ha obert el mapa i ha portat a les Parades. En recarregar, s’han conservat la pàgina i les monedes. L’inventari del fitxer inclou la Bruna original i l’art del Turó. Es manté la fallada prèvia de la prova del voral de l’Hort.

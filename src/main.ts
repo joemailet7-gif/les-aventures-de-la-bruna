@@ -54,7 +54,7 @@ import './story.css'
 import { mainStoryComplete, roadsideClues, storyClues } from './story'
 import { endingCaption, endingLength, renderEnding } from './story-film'
 import { mountTrailer } from './story-trailer'
-import type { MenuPage } from './game-menu'
+import { isFreshAdventure, type MenuPage } from './game-menu'
 import { RegionWorld } from './region-world'
 import { SerpentWorld } from './serpent-world'
 import { serpentShopDoor } from './serpent-terrain'
@@ -105,6 +105,10 @@ let groveEntry=0
 let groveStoryClose:(()=>void)|undefined
 let returnMode:Mode='play'
 let menuPage:MenuPage='main'
+let inAdventure=false
+let labReturnPage:MenuPage='games'
+let labGameActive=false
+let fieldReturnPage:MenuPage|null=null
 let fieldScope:FieldScope='all'
 let fieldPreview=false
 let fieldBack:Mode='play'
@@ -220,8 +224,9 @@ function toggleMute() {
   ui.progress(save.current)
 }
 function showMenu(page:MenuPage){
+  labGameActive=false
   menuPage=page
-  ui.pause(page,save.current,region,menuMessage,save.temporary)
+  ui.pause(page,save.current,region,menuMessage,save.temporary,inAdventure)
   setMode('pause')
 }
 
@@ -250,9 +255,25 @@ function menuAction(action:string,value:string) {
     return
   }
   if(mode!=='pause')return
+  if(action==='menu-adventure'&&menuPage==='main'){
+    const needsIntro=!inAdventure&&!save.temporary&&!region&&!groveWorld&&!passageWorld&&!lightWorld&&isFreshAdventure(save.current)
+    inAdventure=true
+    if(needsIntro)playFilm('intro',()=>{save.seeStory('intro');setMode(freeMode())},true)
+    else setMode(returnMode)
+    return
+  }
+  if(action==='menu-games'&&menuPage==='main'){showMenu('games');return}
+  if(action==='menu-field-play'&&menuPage==='games'&&isFieldId(value)){
+    fieldScope='all'
+    fieldPreview=true
+    fieldReturnPage='games'
+    openFieldGame(value)
+    return
+  }
   if(action==='menu-field'&&((menuPage==='main'&&region)||['admin','admin-games'].includes(menuPage))){
     fieldScope='all'
     fieldPreview=menuPage!=='main'
+    fieldReturnPage=null
     showFieldCatalog()
     return
   }
@@ -260,17 +281,23 @@ function menuAction(action:string,value:string) {
   if(action==='menu-catalog'&&menuPage==='main'){openCatalog(true);return}
   if(action==='menu-bedroom'&&menuPage==='main'){openBedroom(true);return}
   if(action==='menu-book'&&(menuPage==='options'||menuPage==='main')){showMenu('book');return}
-  if(action==='story-intro'){playFilm('intro',()=>showMenu('main'));return}
+  if(action==='story-intro'){playFilm('intro',()=>showMenu('main'),true);return}
   if(action==='menu-back'){
     menuMessage=''
     showMenu('main')
   }
   if(action==='menu-admin'){showMenu('admin');return}
   if(action==='menu-admin-games'){showMenu('admin-games');return}
-  if(action==='lab-new'&&menuPage==='admin-games'&&isNewGame(value)){ui.gameLab(value,()=>showMenu('admin-games'));return}
-  if(action==='lab-existing'&&menuPage==='admin-games'){
+  if(action==='lab-new'&&(menuPage==='games'||menuPage==='admin-games')&&isNewGame(value)){
+    labReturnPage=menuPage
+    labGameActive=true
+    ui.gameLab(value,()=>{labGameActive=false;showMenu(labReturnPage)},menuPage)
+    return
+  }
+  if(action==='lab-existing'&&(menuPage==='games'||menuPage==='admin-games')){
     const game=labExistingGames.find(item=>item.id===value)
     if(!game)return
+    labReturnPage=menuPage
     const previous=save
     const progress=testProgress(game.chapter,false,save.current)
     progress[game.chapter]=game.index
@@ -344,11 +371,12 @@ function menuAction(action:string,value:string) {
     audio.setMusic(save.current.music??defaultMusic)
     ui.clearNotice()
     journalFromMenu=false
-    void startWorld(root.dataset.graphics==='webgl').then(showInitialIntro)
+    void startWorld(root.dataset.graphics==='webgl').then(openStartMenu)
   }
 }
 
 async function switchSave(next:Save) {
+  inAdventure=true
   clearLightwood();lightPreview=undefined
   clearGrove()
   save=next
@@ -382,7 +410,7 @@ function returnToGameLab(){
   orchardSudokuIndex=null
   audio.setChallengeMute(false)
   ui.progress(save.current)
-  showMenu('admin-games')
+  showMenu(labReturnPage)
 }
 function resume() {
   if(mode==='field-game'){closeField();return}
@@ -392,10 +420,14 @@ function resume() {
   if((nativeArcade&&mode==='chapter')||(arcadeSource&&mode==='cottage')){returnToArcade();return}
   if(labPreviousSave&&(mode==='chapter'||mode==='sudoku'||mode==='sudoku-reward'||mode==='chapter-reward'||mode==='baskets'||mode==='basket-reward')){returnToGameLab();return}
   if(mode==='pause'){
-    if(menuPage==='book')setMode(returnMode)
+    if(labGameActive){
+      const exit=root.querySelector<HTMLButtonElement>('[data-lab="exit"]')
+      if(exit)exit.click()
+      else{labGameActive=false;showMenu(labReturnPage)}
+    }else if(menuPage==='book'){if(inAdventure)setMode(returnMode);else showMenu('options')}
     else if(menuPage==='questions')showMenu('admin')
     else if(menuPage!=='main')menuAction('menu-back','')
-    else setMode(returnMode)
+    else if(inAdventure)setMode(returnMode)
     return
   }
   if(mode==='challenge'&&right){next(false);return}
@@ -428,14 +460,20 @@ function showFieldCatalog(){
 }
 function openFieldGame(id:FieldId){
   if(fieldRun||!availableField(fieldScope,save.current,fieldPreview).includes(id))return
+  if(mode!=='field-game')setMode('field-game')
   fieldRun=ui.fieldGame(id,fieldPreview,()=>save.current,entry=>{
     const coins=save.finishFieldRound(entry)
     ui.progress(save.current)
     return coins
-  },()=>audio.play(id==='box'||id==='detective'?'chest':id==='glass'?'lock-open':'correct'),showFieldCatalog)
+  },()=>audio.play(id==='box'||id==='detective'?'chest':id==='glass'?'lock-open':'correct'),()=>{
+    fieldRun=null
+    if(fieldReturnPage){const target=fieldReturnPage;fieldReturnPage=null;showMenu(target)}
+    else showFieldCatalog()
+  })
 }
 function closeField(){
   if(fieldRun){fieldRun.exit();return}
+  if(fieldReturnPage){const target=fieldReturnPage;fieldReturnPage=null;showMenu(target);return}
   if(fieldScope==='all'){showMenu(fieldPreview?'admin-games':'main');return}
   setMode(fieldBack)
 }
@@ -2370,10 +2408,12 @@ async function startWorld(try3D:boolean) {
   if(!save.available&&!save.temporary)ui.notify('El progrés es conservarà mentre tinguis el joc obert.')
 }
 
-function showInitialIntro(){
-  if(mode==='play'&&world&&!save.temporary&&save.current.solved===0&&!save.current.story?.includes('intro')){
-    playFilm('intro',()=>{save.seeStory('intro');setMode(freeMode())},true)
-  }
+function openStartMenu(){
+  if(previewStage){inAdventure=true;return}
+  inAdventure=false
+  returnMode=freeMode()
+  menuMessage=''
+  showMenu('main')
 }
 
-void startWorld(true).then(showInitialIntro)
+void startWorld(true).then(openStartMenu)

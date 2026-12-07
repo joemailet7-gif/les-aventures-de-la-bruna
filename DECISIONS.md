@@ -1,5 +1,9 @@
 # Decisions del projecte
 
+## Menú d’inici, vídeo d’introducció i partides de jocs
+
+L’aplicació arrenca al menú principal en lloc de reproduir la introducció automàticament en carregar la pàgina. Això permet triar entre iniciar o reprendre l’aventura (reproduint el vídeo `bruna-introduccio.mp4` en el primer inici amb interacció prèvia de la jugadora) o obrir **Partides de jocs**, que reuneix tots els minijocs del projecte sense modificar la partida principal de l’aventura.
+
 ## Integració del Sender i el molí
 
 El Sender fa servir el vol autònom i les tres capes de l’horitzó de la prova aprovada. El Turó adopta la missió de nou reptes amb el sistema de desament de l’aventura. El molí complet de les partides anteriors es pot revisitar i la pàgina corresponent es pot consultar al llibre. La Bruna original és el model de l’edició completa.

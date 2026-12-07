@@ -214,9 +214,9 @@ export class UI {
       const btn=(event.target as HTMLElement).closest<HTMLButtonElement>('button')
       if(!btn || btn.disabled) return
       switch(btn.dataset.action) {
-        case 'menu-book':case 'menu-field':case 'field-exit':case 'field-play':
+        case 'menu-book':case 'menu-field':case 'menu-field-play':case 'field-exit':case 'field-play':
           actions.menu(btn.dataset.action,btn.dataset.value??'');break
-        case 'save':case 'restart':case 'restart-confirm':case 'menu-back':case 'menu-controls':case 'menu-questions':case 'menu-mute':case 'menu-music':case 'menu-admin':case 'character-variant':case 'menu-admin-games':case 'menu-options':case 'menu-catalog':case 'menu-bedroom':case 'lab-new':case 'lab-existing':case 'lightwood-enter':case 'test-start':case 'test-valley':case 'test-completed':case 'test-exit':case 'story-intro':
+        case 'save':case 'restart':case 'restart-confirm':case 'menu-adventure':case 'menu-games':case 'menu-back':case 'menu-controls':case 'menu-questions':case 'menu-mute':case 'menu-music':case 'menu-admin':case 'character-variant':case 'menu-admin-games':case 'menu-options':case 'menu-catalog':case 'menu-bedroom':case 'lab-new':case 'lab-existing':case 'lightwood-enter':case 'test-start':case 'test-valley':case 'test-completed':case 'test-exit':case 'story-intro':
           actions.menu(btn.dataset.action,btn.dataset.value??'');break
         case 'journal-progress':actions.journal(false);break
         case 'journal-map':actions.journal(true);break
@@ -1769,14 +1769,14 @@ export class UI {
       this.updateFullscreen()
     }
   }
-  pause(page:MenuPage,progress:Progress,region:NewChapter|null,message:string,testing:boolean) {
+  pause(page:MenuPage,progress:Progress,region:NewChapter|null,message:string,testing:boolean,inAdventure=false) {
     this.bookDispose?.()
     this.bookDispose=undefined
     const chapters=page==='book'?unlockedBookChapters(progress):[]
     this.modal.className=chapters.length?'panel adventure-book-view':
       page==='main'?'panel game-menu forest-menu':'panel game-menu'
     this.modal.dataset.page=page
-    this.modal.innerHTML=gameMenu(page,progress,region?regions[region].name:'El bosc dels nombres',message,testing,region!==null)
+    this.modal.innerHTML=gameMenu(page,progress,region?regions[region].name:'El bosc dels nombres',message,testing,inAdventure)
     this.modal.scrollTop=0
     if(chapters.length){
       const other=$<HTMLButtonElement>(this.modal,'.book-other')
@@ -1797,9 +1797,9 @@ export class UI {
     }
     if(page==='admin-games')bindGameAssignmentMenu(this.modal,()=>this.pause(page,progress,region,message,testing))
   }
-  gameLab(id:NewGameId,onExit:()=>void) {
+  gameLab(id:NewGameId,onExit:()=>void,page:MenuPage='admin-games') {
     this.modal.className='panel game-menu lab-game'
-    this.modal.dataset.page='admin-games'
+    this.modal.dataset.page=page
     this.modal.scrollTop=0
     mountGameLab(this.modal,id,onExit)
   }
