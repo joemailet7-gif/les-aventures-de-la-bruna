@@ -3143,10 +3143,10 @@ test('el menú principal separa l’aventura i les partides de jocs', () => {
   }finally{globalThis.window=oldWindow;globalThis.document=oldDocument}
 })
 
-test('la música de fons combina el tema del menú amb les dues melodies d’aventura',()=>{
+test('la música de fons combina el tema del menú amb les tres melodies d’aventura',()=>{
   assert.equal(defaultMusic,'soundtrack')
   assert.equal(menuTrack.file,'media/musica-menu.mp3')
-  assert.deepEqual(adventureTracks.map(t=>t.file),['media/musica-aventura-1.mp3','media/musica-aventura-2.mp3'])
+  assert.deepEqual(adventureTracks.map(t=>t.file),['media/musica-aventura-3.mp3','media/musica-aventura-1.mp3','media/musica-aventura-2.mp3'])
 
   const player=new ForestAudio(false,'soundtrack')
   assert.equal(defaultMusicVolume,20)
@@ -3161,11 +3161,11 @@ test('la música de fons combina el tema del menú amb les dues melodies d’ave
   assert.equal(player.musicGain(),musicGain(50))
   assert.equal(player.currentMusicFile(),'media/musica-menu.mp3')
   player.setScene('adventure')
-  assert.equal(player.currentMusicFile(),'media/musica-aventura-1.mp3')
+  assert.equal(player.currentMusicFile(),'media/musica-aventura-3.mp3')
   player.setChallengeMute(true)
   assert.equal(player.currentMusicFile(),null)
   player.setChallengeMute(false)
-  assert.equal(player.currentMusicFile(),'media/musica-aventura-1.mp3')
+  assert.equal(player.currentMusicFile(),'media/musica-aventura-3.mp3')
   player.setMuted(true)
   assert.equal(player.currentMusicFile(),null)
   player.setMuted(false)

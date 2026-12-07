@@ -1,8 +1,8 @@
 # Decisions del projecte
 
-## Banda sonora i fosa final de la introducció
+## Introducció sense subtítols, final allargat i `2Woodland Daylight.mp3`
 
-A `public/media/bruna-introduccio.mp4` s’ha substituït l’àudio original dels clips per la pista `Introduccio.mp3` (mapant explícitament el flux d’àudio `[2:a:0]` sense la caràtula incrustada), amb entrada suau (`0,35 s`), fosa a negre progressiva del vídeo (`fade=t=out:st=13.7:d=2.25`), atenuació d’àudio en corba suau (`afade=t=out:st=13.4:d=2.65:curve=qsin`) i transició d’opacitat sincronitzada del títol i subtítols (`src/story-trailer.ts` i `src/story.css`, fons `#000`) perquè la transició a *El bosc dels nombres* sigui progressiva.
+A `public/media/bruna-introduccio.mp4` s’ha allargat l’escena final al llac amb càmera lenta suau (`minterpolate`) fins als `20,5 s` d’àudio (`20,25 s` de vídeo), eliminant tots els subtítols inferiors de `src/story-trailer.ts` perquè només hi llueixi el títol *Les aventures de la Bruna* (`14,2–18,2 s`, transició d’1 s a `src/story.css`) amb una fosa a negre final (`17,8–20,2 s`) i una baixada d’àudio molt més progressiva de 5 segons en corba sinusoidal (`afade=t=out:st=15.3:d=5.0:curve=hsin`). A `src/music.ts`, s’ha afegit `musica-aventura-3.mp3` (`2Woodland Daylight.mp3`, *Llum del bosc*) al principi d’`adventureTracks` davant d’`aventura-1` i `aventura-2` (conservant la compatibilitat de les partides anteriors i el volum inicial `defaultMusicVolume = 20`).
 
 ## Música de fons del menú i de l’aventura
 

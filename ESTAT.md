@@ -1,8 +1,8 @@
 # Estat del projecte
 
-## Vídeo d’introducció amb `Introduccio.mp3` i fosa final
+## Vídeo d’introducció sense subtítols, final allargat i música d’aventura
 
-Reenderitzat `public/media/bruna-introduccio.mp4` (`16,08 s`, 1280×720 H.264 + AAC) substituint la pista original per `Introduccio.mp3`, amb fosa gradual de vídeo i títol a negre (`13,7–15,95 s`) i atenuació progressiva del so fins al silenci (`13,4–16,05 s`) abans d’entrar a la primera pantalla (`src/story-trailer.ts` i `src/story.css`). Queda pendent la verificació física en Android.
+Reenderitzat `public/media/bruna-introduccio.mp4` (`20,5 s`, 1280×720 H.264 + AAC) amb `Introduccio.mp3`, sense subtítols inferiors a `src/story-trailer.ts`, escena final al llac ampliada fins als 20,25 s amb el títol *Les aventures de la Bruna* (transició `1 s` a `src/story.css`), fosa a negre gradual (`17,8–20,2 s`) i baixada progressiva de so de `5 s` (`afade` `hsin` `15,3–20,3 s`). També s’ha integrat `2Woodland Daylight.mp3` com a `public/media/musica-aventura-3.mp3` al capdavant de les tres melodies de l’aventura, mantenint el volum per defecte al `20%`. Queda pendent la verificació física en Android.
 
 ## Música de fons en MP3
 

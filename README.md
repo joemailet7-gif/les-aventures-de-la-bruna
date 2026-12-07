@@ -2,11 +2,11 @@
 
 ## Vídeo d’introducció amb banda sonora i fosa final
 
-El vídeo d’introducció combinat (`public/media/bruna-introduccio.mp4`, ~16,08 s) incorpora `Introduccio.mp3` com a banda sonora pròpia i acaba amb una fosa gradual del vídeo i del títol a negre mentre el so s’apaga a poc a poc (`src/story-trailer.ts` i `src/story.css`).
+El vídeo d’introducció combinat (`public/media/bruna-introduccio.mp4`, ~20,5 s) incorpora `Introduccio.mp3` com a banda sonora pròpia, prescindeix dels subtítols inferiors i allarga l’escena final davant del llac amb el títol *Les aventures de la Bruna*, acabant amb una fosa gradual a negre i una atenuació progressiva del so de 5 segons (`src/story-trailer.ts` i `src/story.css`).
 
 ## Música de fons del menú i de l’aventura
 
-El joc incorpora música de fons en MP3 a un volum suau (20% per defecte) perquè els efectes de so se sentin amb claredat: una melodia per al menú principal (`public/media/musica-menu.mp3`) i dues melodies que s’alternen contínuament durant l’aventura i els jocs (`public/media/musica-aventura-1.mp3` i `public/media/musica-aventura-2.mp3`). La música s’atura automàticament durant el vídeo d’introducció i els reptes musicals, i es pot activar, desactivar o ajustar en volum (del 0% al 100%) des d’**Opcions**, o triar per separat a **Administració → Música**.
+El joc incorpora música de fons en MP3 a un volum suau (20% per defecte) perquè els efectes de so se sentin amb claredat: una melodia per al menú principal (`public/media/musica-menu.mp3`) i tres melodies que s’alternen contínuament durant l’aventura i els jocs (`public/media/musica-aventura-3.mp3` en primer lloc, seguida de `musica-aventura-1.mp3` i `musica-aventura-2.mp3`). La música s’atura automàticament durant el vídeo d’introducció i els reptes musicals, i es pot activar, desactivar o ajustar en volum (del 0% al 100%) des d’**Opcions**, o triar per separat a **Administració → Música**.
 
 ## Menú d’inici i partides de jocs
 

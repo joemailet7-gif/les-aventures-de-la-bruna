@@ -38,7 +38,7 @@
 .story-film h2.story-trailer-title{
   top:max(10%,env(safe-area-inset-top));width:min(92%,800px);color:#fff;opacity:0;pointer-events:none;
   padding:0;border:0;background:none;text-shadow:0 3px 18px #140e15,0 2px 3px #21131a;
-  transition:opacity .65s ease;font:950 clamp(20px,3.25vw,45px)/1 'Nunito Variable',sans-serif;
+  transition:opacity 1s ease;font:950 clamp(20px,3.25vw,45px)/1 'Nunito Variable',sans-serif;
 }
 .story-trailer-title span,.story-trailer-title strong{display:block}
 .story-trailer-title strong{font-size:2.15em;line-height:.98;letter-spacing:-.04em}
