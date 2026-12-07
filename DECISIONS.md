@@ -1,5 +1,9 @@
 # Decisions del projecte
 
+## Medallons SVG i botons de fusta del menú principal
+
+Les icones del menú principal s’han separat a `src/menu-icons.ts` com a SVG en línia d’una sola línia amb identificadors de gradient únics per botó perquè no hi hagi col·lisions ni salts de línia en les proves automatitzades (`qa/core.test.mjs`). `src/game-menu.css` manté totes les opcions del menú amb fusta càlida arrodonida, reblons, sanefa gravada i medalló sobresortint tant en escriptori apaïsat com en mòbil vertical.
+
 ## Volum del menú al 15%, introducció sense títol inicial i cua de quatre pistes
 
 A `src/music.ts` i `src/audio.ts`, `musicGain(volume, scene)` aplica `menuMusicScale = 0,75` quan l’escena és `'menu'`, de manera que amb l’ajust per defecte del `20%` (`0,09` a l’aventura) la música del menú sona al nivell del `15%` (`0,0675`) i escala proporcionalment si la jugadora canvia el control de volum a **Opcions**. A `src/story-trailer.ts`, `controls.title` arrenca ocult i només s’activa amb `t >= titleAt && t < fadeOutAt` (`14,2–18,2 s`), i `adventureTracks` rota `musica-aventura-3.mp3`, `musica-aventura-1.mp3`, `musica-aventura-2.mp3` i `musica-aventura-4.mp3`.

@@ -1,5 +1,9 @@
 # Les aventures de la Bruna
 
+## Redisseny dels botons del menú principal
+
+Els botons del menú principal s’han renovat amb taulons arrodonits de fusta tallada, rivet daurat, reblons als extrems, sanefa botànica gravada a la dreta i medallons circulars il·lustrats amb fulles verdes (brúixola per **Aventura**, peça de trencaclosques per **Jocs**, llibre obert per **Catàleg**, llit per **Habitació**, roda dentada per **Opcions** i fletxa de retorn per **Sortir**), juntament amb el cartell d’inici i la píndola verda i daurada d’**Administració** (`src/menu-icons.ts`, `src/game-menu.ts` i `src/game-menu.css`).
+
 ## Vídeo d’introducció amb banda sonora i fosa final
 
 El vídeo d’introducció combinat (`public/media/bruna-introduccio.mp4`, ~20,5 s) incorpora `Introduccio.mp3` com a banda sonora pròpia, prescindeix dels subtítols inferiors i mostra el títol *Les aventures de la Bruna* només a l’escena final davant del llac (`14,2–18,2 s`), acabant amb una fosa gradual a negre i una atenuació progressiva del so de 5 segons (`src/story-trailer.ts` i `src/story.css`).

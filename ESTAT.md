@@ -1,5 +1,9 @@
 # Estat del projecte
 
+## Botons del menú principal amb medallons il·lustrats
+
+Redissenyat el menú principal (`src/menu-icons.ts`, `src/game-menu.ts` i `src/game-menu.css`) perquè coincideixi amb la maqueta de referència: píndoles de fusta amb doble vora daurada, sanefa floral gravada i medallons a tot color envoltats de fulles per a cada botó, cartell recte amb flor morada i píndola verda i daurada per a **Administració**. Queda pendent la verificació física en Android.
+
 ## Volum del menú al 15%, títol final a la introducció i música d’aventura
 
 S’ha ajustat el nivell de la música del menú a un equivalent del `15%` (`menuMusicScale = 0,75`, guany `0,0675` sobre el `20%` per defecte de l’aventura) a `src/music.ts` i `src/audio.ts`. També es mantenen la introducció amb el títol *Les aventures de la Bruna* només al tram final (`14,2–18,2 s`), `Menu.mp3` com a `public/media/musica-menu.mp3` i la rotació de quatre pistes d’aventura (`musica-aventura-3.mp3`, `musica-aventura-1.mp3`, `musica-aventura-2.mp3` i `musica-aventura-4.mp3`). Queda pendent la verificació física en Android.

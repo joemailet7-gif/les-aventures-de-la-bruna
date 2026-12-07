@@ -10,6 +10,7 @@ import { icon } from './icons'
 import { stats, type Progress } from './progress'
 import { asset } from './assets'
 import { defaultMusic, musicTracks, normalizeMusicVolume } from './music'
+import { menuAdminLeaves, menuAdminShield, menuBadge, menuTitleFlower, menuTitleLeaf, menuVine } from './menu-icons'
 import { bookMarkup, unlockedBookChapters } from './adventure-book'
 import { ambientGroups, comparisonFlags, type AmbientGroup } from './ambient-25d-config'
 
@@ -174,15 +175,15 @@ export function gameMenu(page:MenuPage,progress:Progress,location:string,message
   return `
     <img class="forest-menu-art" src="${asset('illustrat/menu-bosc.webp')}" alt="">
     <div class="forest-menu-layout">
-      <h2 id="panel-title" class="forest-menu-title"><span>Les aventures de la</span><strong>Bruna</strong></h2>
+      <h2 id="panel-title" class="forest-menu-title"><span class="forest-title-sub">Les aventures de la</span><span class="forest-title-brand">${menuTitleLeaf('left')}<strong>Bruna</strong>${menuTitleLeaf('right')}</span><i class="forest-title-flower" aria-hidden="true">${menuTitleFlower()}</i></h2>
       <nav class="forest-menu-signs" aria-label="Menú del joc">
-        <button type="button" class="forest-sign sign-play" data-action="menu-adventure">${icon('play',37)}<span>Aventura</span></button>
-        <button type="button" class="forest-sign sign-games" data-action="menu-games">${icon('star',30)}<span>Jocs</span></button>
-        <button type="button" class="forest-sign sign-catalog" data-action="menu-catalog">${icon('cart',29)}<span>Catàleg</span></button>
-        <button type="button" class="forest-sign sign-room" data-action="menu-bedroom">${icon('bed',29)}<span>Habitació</span></button>
-        <button type="button" class="forest-sign sign-options" data-action="menu-options">${icon('settings',28)}<span>Opcions</span></button>
-        ${inAdventure?`<button type="button" class="forest-sign sign-exit" data-action="resume" aria-label="Sortir del menú">${icon('back',28)}<span>Sortir</span></button>`:''}
-        <button type="button" class="forest-admin" data-action="menu-admin">${icon('compass',18)} Administració</button>
+        <button type="button" class="forest-sign sign-play" data-action="menu-adventure"><i class="forest-sign-badge" aria-hidden="true">${menuBadge('adventure')}</i><span>Aventura</span><i class="forest-sign-vine" aria-hidden="true">${menuVine()}</i></button>
+        <button type="button" class="forest-sign sign-games" data-action="menu-games"><i class="forest-sign-badge" aria-hidden="true">${menuBadge('games')}</i><span>Jocs</span><i class="forest-sign-vine" aria-hidden="true">${menuVine()}</i></button>
+        <button type="button" class="forest-sign sign-catalog" data-action="menu-catalog"><i class="forest-sign-badge" aria-hidden="true">${menuBadge('catalog')}</i><span>Catàleg</span><i class="forest-sign-vine" aria-hidden="true">${menuVine()}</i></button>
+        <button type="button" class="forest-sign sign-room" data-action="menu-bedroom"><i class="forest-sign-badge" aria-hidden="true">${menuBadge('room')}</i><span>Habitació</span><i class="forest-sign-vine" aria-hidden="true">${menuVine()}</i></button>
+        <button type="button" class="forest-sign sign-options" data-action="menu-options"><i class="forest-sign-badge" aria-hidden="true">${menuBadge('options')}</i><span>Opcions</span><i class="forest-sign-vine" aria-hidden="true">${menuVine()}</i></button>
+        ${inAdventure?`<button type="button" class="forest-sign sign-exit" data-action="resume" aria-label="Sortir del menú"><i class="forest-sign-badge" aria-hidden="true">${menuBadge('exit')}</i><span>Sortir</span><i class="forest-sign-vine" aria-hidden="true">${menuVine()}</i></button>`:''}
+        <button type="button" class="forest-admin" data-action="menu-admin"><i class="forest-admin-sprig is-left" aria-hidden="true">${menuAdminLeaves('left')}</i>${menuAdminShield()}<span>Administració</span><i class="forest-admin-sprig is-right" aria-hidden="true">${menuAdminLeaves('right')}</i></button>
       </nav>
     </div>`
 }
