@@ -9,7 +9,7 @@ export function musicGain(volume:number,scene:'menu'|'adventure'|'silent'='adven
   const scale=scene==='menu'?menuMusicScale:1
   return Number(((normalizeMusicVolume(volume)/100)*maxMusicGain*scale).toFixed(4))
 }
-export const menuTrack={id:'menu',name:'Capvespre daurat',description:'Música del menú principal.',file:'media/musica-menu.mp3'} as const
+export const menuTrack={id:'menu',name:'Murmuris del bosc',description:'Música del menú principal.',file:'media/musica-menu.mp3'} as const
 export const adventureTracks=[
   {id:'aventura-3',name:'Llum del bosc',description:'Primera melodia suau de l’aventura.',file:'media/musica-aventura-3.mp3'},
   {id:'aventura-1',name:'Camí fresc del bosc',description:'Segona melodia de l’aventura.',file:'media/musica-aventura-1.mp3'},
