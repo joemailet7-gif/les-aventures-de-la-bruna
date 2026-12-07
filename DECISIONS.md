@@ -1,8 +1,8 @@
 # Decisions del projecte
 
-## Introducció sense subtítols, final allargat i `2Woodland Daylight.mp3`
+## Introducció sense títol inicial, `Menu.mp3` i cua de quatre pistes d’aventura
 
-A `public/media/bruna-introduccio.mp4` s’ha allargat l’escena final al llac amb càmera lenta suau (`minterpolate`) fins als `20,5 s` d’àudio (`20,25 s` de vídeo), eliminant tots els subtítols inferiors de `src/story-trailer.ts` perquè només hi llueixi el títol *Les aventures de la Bruna* (`14,2–18,2 s`, transició d’1 s a `src/story.css`) amb una fosa a negre final (`17,8–20,2 s`) i una baixada d’àudio molt més progressiva de 5 segons en corba sinusoidal (`afade=t=out:st=15.3:d=5.0:curve=hsin`). A `src/music.ts`, s’ha afegit `musica-aventura-3.mp3` (`2Woodland Daylight.mp3`, *Llum del bosc*) al principi d’`adventureTracks` davant d’`aventura-1` i `aventura-2` (conservant la compatibilitat de les partides anteriors i el volum inicial `defaultMusicVolume = 20`).
+A `src/story-trailer.ts`, `controls.title` arrenca ocult i s’avalua únicament amb `t >= titleAt && t < fadeOutAt` (`14,2–18,2 s`) perquè el títol no aparegui un instant abans de començar el vídeo. A `src/music.ts`, `menuTrack` adopta `Menu.mp3` (`Capvespre daurat`, `public/media/musica-menu.mp3`) i l’antiga pista del menú (`1Curious Adventure.mp3`) es conserva com a quarta melodia de l’aventura (`aventura-4`, `public/media/musica-aventura-4.mp3`) darrere de `musica-aventura-3.mp3`, `musica-aventura-1.mp3` i `musica-aventura-2.mp3`.
 
 ## Música de fons del menú i de l’aventura
 

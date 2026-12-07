@@ -1,8 +1,8 @@
 # Estat del projecte
 
-## Vídeo d’introducció sense subtítols, final allargat i música d’aventura
+## Títol final a la introducció i nova música de menú (`Menu.mp3`)
 
-Reenderitzat `public/media/bruna-introduccio.mp4` (`20,5 s`, 1280×720 H.264 + AAC) amb `Introduccio.mp3`, sense subtítols inferiors a `src/story-trailer.ts`, escena final al llac ampliada fins als 20,25 s amb el títol *Les aventures de la Bruna* (transició `1 s` a `src/story.css`), fosa a negre gradual (`17,8–20,2 s`) i baixada progressiva de so de `5 s` (`afade` `hsin` `15,3–20,3 s`). També s’ha integrat `2Woodland Daylight.mp3` com a `public/media/musica-aventura-3.mp3` al capdavant de les tres melodies de l’aventura, mantenint el volum per defecte al `20%`. Queda pendent la verificació física en Android.
+S’ha eliminat l’aparició inicial del títol a `src/story-trailer.ts` perquè *Les aventures de la Bruna* només es mostri al tram final davant del llac (`14,2–18,2 s`). A més, `Menu.mp3` (*Capvespre daurat*) passa a ser `public/media/musica-menu.mp3` i l’anterior melodia del menú (*Aventura curiosa*) s’afegeix al final de la rotació de l’aventura com a `public/media/musica-aventura-4.mp3` (quatre pistes en bucle). Queda pendent la verificació física en Android.
 
 ## Música de fons en MP3
 

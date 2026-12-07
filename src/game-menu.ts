@@ -57,11 +57,11 @@ export function gameMenu(page:MenuPage,progress:Progress,location:string,message
     ${adminTabs('admin-music')}
     <section class="admin-music">
       <h3>Música de fons</h3>
-      <p>Al menú sona la melodia del menú i a l’aventura s’alternen les tres melodies del bosc.</p>
+      <p>Al menú sona la melodia del menú i a l’aventura s’alternen les quatre melodies del bosc.</p>
       <div class="music-track-list">
         <button type="button" class="music-track" data-action="menu-music" data-value="soundtrack" aria-pressed="${selected==='soundtrack'}">
           <span aria-hidden="true">🎶</span>
-          <span><strong>Banda sonora completa</strong><small>Música del menú i tres melodies d’aventura</small></span>
+          <span><strong>Banda sonora completa</strong><small>Música del menú i quatre melodies d’aventura</small></span>
         </button>
         ${musicTracks.map(track=>`<button type="button" class="music-track" data-action="menu-music" data-value="${track.id}" aria-pressed="${selected===track.id}">
           <span aria-hidden="true">🎵</span>

@@ -25,9 +25,9 @@ export function mountTrailer(controls:TrailerControls,muted:boolean,signal:Abort
   controls.caption.textContent=''
   controls.title.innerHTML='<span>Les aventures de la</span><strong>Bruna</strong>'
   controls.title.classList.add('story-trailer-title')
+  controls.title.classList.remove('trailer-title-visible')
   controls.play.textContent='Veure la introducció'
   controls.skip.textContent='Comença a jugar'
-  let started=false
   const failed=()=>{
     if(signal.aborted)return
     controls.caption.textContent='El vídeo no es pot reproduir en aquest navegador. Pots començar a jugar.'
@@ -36,14 +36,13 @@ export function mountTrailer(controls:TrailerControls,muted:boolean,signal:Abort
   const sync=()=>{
     const t=player.currentTime
     track.value=t
-    controls.title.classList.toggle('trailer-title-visible',!started||(t>=titleAt&&t<fadeOutAt))
+    controls.title.classList.toggle('trailer-title-visible',t>=titleAt&&t<fadeOutAt)
   }
   controls.play.onclick=()=>{
     if(!player.paused){player.pause();return}
     void player.play().catch(failed)
   }
   player.addEventListener('playing',()=>{
-    started=true
     controls.play.textContent='Pausa'
     controls.skip.textContent='Salta la introducció'
     sync()
@@ -59,7 +58,6 @@ export function mountTrailer(controls:TrailerControls,muted:boolean,signal:Abort
     player.load()
     player.remove()
   },{once:true})
-  controls.title.classList.add('trailer-title-visible')
   if(autoplay)void player.play().catch(async(error:unknown)=>{
     if(signal.aborted||!(error instanceof DOMException)||error.name!=='NotAllowedError'||muted)return
     player.muted=true
