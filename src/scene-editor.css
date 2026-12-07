@@ -1,0 +1,27 @@
+.scene-editor{position:absolute;z-index:12;bottom:max(9px,env(safe-area-inset-bottom));left:10px;width:min(390px,calc(100% - 20px));max-height:36dvh;overflow:auto;border:1px solid #81998c;border-radius:12px;background:#102b27f6;color:#fff5dd;font-size:.82rem;pointer-events:auto}
+.scene-editor summary{padding:8px 12px;cursor:pointer;font-weight:800}
+.scene-editor-controls{display:grid;gap:7px;padding:0 10px 10px}
+.scene-editor-controls label{display:flex;align-items:center;gap:6px}
+.scene-editor-controls [hidden]{display:none}
+.scene-editor-controls input[type=number]{width:5rem}
+.scene-editor-controls button,.scene-editor-controls select,.scene-editor-controls input[type=number]{color:#142c23;background:#f5edce;border:1px solid #c4b788;border-radius:5px;padding:4px}
+.scene-editor-controls output{min-height:1em}
+.scene-editor-viewport,.scene-editor-legend{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.scene-editor-viewport{position:sticky;top:0;background:#102b27;z-index:1;padding:4px 0}
+.scene-editor-viewport button{min-height:36px;min-width:30px}
+.scene-editor-viewport output{min-width:3.4em;text-align:center;font-weight:800}
+.scene-editor-viewport small{color:#b2e2ca;font-weight:800}
+.scene-editor-controls button[aria-pressed=true]{color:#0b2821;background:#83e0bb}
+.scene-editor-controls button:disabled{opacity:.45}
+.scene-editor-legend label{padding:3px 5px;border:1px solid currentColor;border-radius:6px}
+.guide-walk{color:#51faad}.guide-obstacles{color:#ff9a87;border-style:dashed!important}
+.guide-layers{color:#d8adff}.guide-depth{color:#87d9ff}.guide-scale{color:#ffe676}
+.valley-overview:has(~.scene-editor[open]){display:none}
+.region-world:has(.scene-editor[open][data-editing=true]) .region-marker{pointer-events:none}
+.valley-ambient-comparison{display:flex;flex-wrap:wrap;gap:.45em 1em;border:1px solid #81998c;border-radius:10px;padding:.5em .8em}
+.scene-ambient-editor{border:1px solid #81998c;border-radius:8px;padding:5px}
+.scene-ambient-editor summary{padding:5px}
+.scene-ambient-editor>div{display:grid;gap:7px}
+.scene-ambient-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.scene-ambient-values input{min-width:0}
+.scene-ambient-toggles{display:flex;flex-wrap:wrap;gap:6px}

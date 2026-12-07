@@ -1,0 +1,42 @@
+.region-world{overflow:hidden}
+.marker.near{border-color:#ffe6a2;box-shadow:0 0 0 3px #f2d48951,0 5px 14px #192c2a}
+[data-region] .quest{pointer-events:none}
+[data-region] .game .location{background:#183337eb}
+@media(max-width:520px){
+  [data-region] .quest{width:min(215px,calc(100% - 105px));padding:8px 10px}
+  [data-region] .quest h2{font-size:17px}
+  [data-region] .quest-heading{display:none}
+}
+.region-world canvas{animation:region-arrival .45s ease-out}
+@keyframes region-arrival{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.region-world canvas{animation:none}}
+@media(max-width:370px){.brand .crest{display:none}.hud .control{width:34px}}
+@media(max-width:480px){
+  .brand .crest,.score-book{display:none}
+  .brand{min-width:0}
+  .hud .control{width:36px}
+}
+.cottage-portrait{width:140px;height:125px;object-fit:contain;display:block;margin:0 auto 5px}
+/* The illustrated objects live on the canvas. These buttons only receive input. */
+.marker.region-marker,.marker.region-marker:hover{
+  z-index:1;display:block;transform:none;min-height:0;margin:0;padding:0;border:0;
+  border-radius:5px;background:none;box-shadow:none
+}
+.marker.region-marker::after{display:none}
+.marker.region-marker[hidden]{display:none}
+.marker.region-marker:focus-visible{outline:2px solid #f8e2a8;outline-offset:-2px}
+.marker.scenery-hit,.marker.scenery-hit:hover{
+  width:clamp(60px,9vw,110px);min-height:48px;transform:translate(-50%,-50%);
+  padding:0;border:0;background:none;box-shadow:none;
+}
+.marker.scenery-hit::after{display:none}
+.marker.scenery-hit:focus-visible{outline:2px solid #ffe6a2;outline-offset:2px}
+
+
+/* Intensitat de color més propera al bosc inicial. */
+.region-world canvas{filter:saturate(1.22) brightness(1.05)}
+
+/* Etiqueta tàctil visible quan la Bruna s'acosta al senyal. */
+.action-label{position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);display:flex;align-items:center;justify-content:center;min-width:148px;min-height:44px;padding:8px 12px;border:2px solid #f8dda0;border-radius:14px;background:#274f3c;color:#fff6d8;font-size:14px;font-weight:900;white-space:nowrap;box-shadow:0 4px 12px #17332788,0 0 15px #ffe99b88;pointer-events:auto}
+.marker.region-marker,.marker.scenery-hit{pointer-events:none}
+.marker.region-marker .action-label,.marker.scenery-hit .action-label{pointer-events:auto}

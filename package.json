@@ -1,0 +1,25 @@
+{
+  "name": "les-aventures-de-la-bruna",
+  "version": "0.101.0",
+  "description": "",
+  "scripts": {
+    "test": "rolldown qa/core.test.mjs --platform node --external three --file qa/.core.mjs && node --test qa/.core.mjs",
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "package": " node art/empaqueta.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/nunito": "^5.3.0",
+    "@fontsource/fraunces": "^5.3.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8"
+  }
+}

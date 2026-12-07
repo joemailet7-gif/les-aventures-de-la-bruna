@@ -1,0 +1,47 @@
+.hill-puzzle{display:grid;gap:clamp(5px,1.3vh,12px);touch-action:pan-y}
+.hill-instruction{margin:0;padding:8px 12px;text-align:center;font-size:clamp(.93rem,3.8vw,1.15rem);font-weight:850;line-height:1.26}
+.hill-boards{--hill-board-size:min(51vw,205px,27vh);display:flex;align-items:center;justify-content:center;gap:10px;padding:8px;background:linear-gradient(145deg,#fff1bc55,#5a251c1f),repeating-linear-gradient(3deg,#873d25 0 2px,#9e502c 4px,#ac6439 9px,#9c512d 13px);border:2px solid #c99353;border-radius:20px;box-shadow:inset 0 2px 3px #ffd79799,0 2px 3px #6d3d3750}
+.hill-boards[data-axis]{flex-wrap:nowrap}
+.hill-boards[data-axis=vertical],.hill-boards[data-axis=horizontal]{--hill-board-size:min(36vw,155px,21vh)}
+.hill-boards[data-axis=horizontal]{flex-direction:column;gap:5px;--hill-board-size:min(33vw,125px,15vh)}
+.hill-board{position:relative;width:var(--hill-board-size);aspect-ratio:1;border:2px solid #e6b77d;border-radius:13px;background:radial-gradient(ellipse at 34% 26%,#ffe8ba,#e6a56a);box-shadow:inset 0 0 0 3px #7f4e2e4d,inset 0 9px 16px #80502c52,0 3px 4px #44241c77}
+.hill-board>svg,.hill-drawing,.hill-drawing>svg,.hill-grid{position:absolute;inset:0;width:100%;height:100%}
+.hill-boards:has(.hill-grid){--hill-board-size:min(63vw,240px,32vh)}
+.hill-boards:has(.hill-grid) .hill-board{background-size:25% 25%,25% 25%,100% 100%;background-image:linear-gradient(90deg,transparent 97%,#94653466 97%),linear-gradient(0deg,transparent 97%,#94653466 97%),radial-gradient(ellipse at 34% 26%,#ffe8ba,#e6a56a);}
+.hill-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr)}
+.hill-grid button{border:0;background:none;color:#614324;padding:0;display:grid;place-items:start;touch-action:manipulation;min-height:0;min-width:0}
+.hill-grid button i{border-radius:50%;width:7px;height:7px;margin:4px;background:#ffeac4;box-shadow:0 0 0 1px #70472ebd;opacity:.8}
+.hill-grid button:disabled i,.hill-joined .hill-grid i{visibility:hidden}
+.hill-grid button:focus-visible,.hill-grid button:active{outline:2px solid #fafaed;outline-offset:-3px;background:#ffe2ae59}
+.hill-mirror{width:7px;height:calc(var(--hill-board-size)*.9);border-radius:8px;background:#ffe7a4;box-shadow:0 0 8px #f4c246,inset 0 0 1px #9a6b24}
+.hill-boards[data-axis=horizontal] .hill-mirror{width:calc(var(--hill-board-size)*.9);height:5px}
+.hill-cutout{fill:#4a2b2570;stroke:#654127;stroke-width:2;stroke-dasharray:4 2;stroke-linejoin:round}
+.hill-wood{--grain:#b86e34;fill:var(--grain);stroke:#62371d;stroke-width:1.7;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #48261c72)}
+.hill-wood.tone-0{--grain:#edbe76}.hill-wood.tone-1{--grain:#c88046}.hill-wood.tone-2{--grain:#d9a06b}
+.hill-wood.hill-selected{stroke:#fff4bb;stroke-width:2.5}
+.hill-pieces,.hill-tools{display:flex;justify-content:center;gap:10px}
+.hill-pieces button{width:clamp(52px,20vw,91px);height:clamp(45px,9vh,70px);border:1px solid #b88e51;border-radius:12px;background:linear-gradient(#fff4d8,#edcca1);box-shadow:0 3px 0 #ab8251;padding:2px;touch-action:manipulation}
+.hill-pieces button svg{width:100%;height:100%}.hill-pieces button[aria-pressed=true]{background:linear-gradient(#ffedb4,#e9ba62);border-color:#9c611b;outline:2px solid #b57928;outline-offset:1px}
+.hill-pieces button.hill-used:not([aria-pressed=true]){background:linear-gradient(#d7dfc2,#b6c09e)}
+.hill-tools button{min-height:42px;padding:5px 15px;display:inline-flex;align-items:center;gap:5px}
+.hill-seal{justify-self:center;align-self:center}.hill-puzzle .storybook-actions{margin-top:0}
+.hill-earned{filter:drop-shadow(0 0 5px #ffe685)}
+.hill-joined .hill-board{outline:3px solid #ffdc79;outline-offset:2px;box-shadow:0 0 26px #ffc758}
+.hill-joined .hill-work .hill-wood{animation:hill-seat .72s ease-out both;stroke:#ffe487}
+@keyframes hill-seat{0%{transform:translate(-.1px,-.2px);opacity:.58}38%{transform:translate(0,0);opacity:1;filter:drop-shadow(0 0 4px #fff3a7)}100%{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.hill-joined .hill-work .hill-wood{animation:none}}
+
+.hill-materials{position:absolute;pointer-events:none}
+.hill-puzzle[hidden]{display:none}
+.hill-pieces button,.hill-part{touch-action:none;cursor:grab}
+.hill-drawing{z-index:1;pointer-events:none;touch-action:none}
+.hill-part{pointer-events:visiblePainted}
+.hill-dragging .hill-drawing{opacity:.79}
+.hill-drag-ghost{position:fixed;z-index:10000;pointer-events:none;filter:drop-shadow(0 5px 5px #3425198c)}
+.hill-drag-ghost svg{width:100%;height:100%;overflow:visible}
+.hill-demo{display:grid;gap:12px;align-content:center;justify-items:center;padding:6px 0 12px}
+.hill-demo .hill-boards{width:100%;perspective:520px}
+.hill-demo-reflection{transform-origin:left center;animation:hill-mirror-open 1.5s cubic-bezier(.39,.02,.23,1) both}
+.hill-demo button{min-height:44px}
+@keyframes hill-mirror-open{0%,24%{transform:rotateY(-91deg);opacity:.2}65%,100%{transform:rotateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.hill-demo-reflection{animation:none}}

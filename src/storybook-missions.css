@@ -1,0 +1,262 @@
+/* El mercat fa servir euros com a unitat de l’exercici. */
+.storybook-market .forest-market{grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto}
+.storybook-market .storybook-icon{font-size:0}
+.storybook-market .storybook-icon::after{
+  content:"";width:92%;aspect-ratio:1;background:var(--market-art) center/contain no-repeat;
+}
+.storybook-market .market-awning{
+  position:relative;height:clamp(17px,4.4dvh,34px);border:0;border-radius:19px 19px 12px 12px;
+  background:linear-gradient(#fff4d340,transparent 58%,#6c250539),repeating-linear-gradient(90deg,#d96246 0 9.1%,#ffe7b6 9.1% 18.2%);
+  box-shadow:inset 0 2px #fff0b29b,0 3px #a65e488c,0 5px 8px #80502c3f;
+}
+.storybook-market .forest-market>p:not(.chapter-feedback){
+  margin:0 auto;text-align:center;color:#23513b;font:850 clamp(12px,2.7dvh,21px)/1.11 'Nunito Variable',Nunito,sans-serif;
+}
+.storybook-market .market-goods{
+  position:relative;isolation:isolate;min-height:0;min-width:0;align-items:center;
+  gap:6px;margin:0;padding:3px 4px;border-radius:16px;
+  background:linear-gradient(#fff6d900,#e7eecc66),#fff3d4;
+}
+.storybook-market .market-goods::before,.storybook-market .market-goods::after{
+  content:"";position:absolute;z-index:-1;bottom:0;width:clamp(48px,28%,150px);max-height:100%;aspect-ratio:1;pointer-events:none;
+  background:var(--market-art) center/contain no-repeat;
+}
+.storybook-market .market-goods::before{left:0}
+.storybook-market .market-goods::after{right:0;background:var(--storybook-art) 100% 100%/200% 200% no-repeat}
+.storybook-market .market-goods li{
+  width:min(39%,155px);max-width:none;gap:3px;padding:clamp(5px,1.6dvh,12px) 4px;border-radius:14px;color:#24523d;
+  border:1px solid #c6a271;background:linear-gradient(#fffbeb,#fff1cd);
+  box-shadow:inset 0 1px #fffbee,0 3px #ad86594a;
+}
+.storybook-market .market-product{width:auto;height:auto;background:none!important;font-size:clamp(26px,8dvh,62px);line-height:1.1;filter:drop-shadow(0 2px 2px #895c303d)}
+.storybook-market .market-goods strong{font:700 clamp(10px,3.3vw,17px)/1.08 Fraunces,Georgia,serif}
+.storybook-market .market-goods small{padding:2px 5px;border-radius:8px;background:#e1ebc0;color:#214d38;font-weight:950;font-size:clamp(15px,4.5vw,25px);line-height:1.08}
+.storybook-market .market-tray{
+  margin:0;max-width:none;padding:4px 10px;border-radius:999px;border:1px solid #b2c89e;
+  background:linear-gradient(#e9f4d1,#cce0ad);color:#214d38;box-shadow:inset 0 0 0 2px #f6f7d8,0 2px #a3b986;
+  font:700 clamp(12px,3.9vw,20px)/1.12 Fraunces,Georgia,serif;
+}
+.storybook-market .market-coins{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(4px,1.5vw,10px);align-items:center;justify-items:center;padding:clamp(5px,1.5dvh,12px) 4px}
+.storybook-market .market-coin{
+  width:100%;max-width:78px;height:auto;min-height:44px;aspect-ratio:1;
+  font:700 clamp(16px,min(5.5vw,4.8dvh),30px)/1 Fraunces,Georgia,serif;
+}
+.market-coin small{margin-left:1px;font-size:.62em}
+.storybook-market .market-euros .market-money-face{
+  background:radial-gradient(circle,#edf1df 0 51%,#bbbea8 52% 62%,#ebbd5e 65%);
+  box-shadow:inset 0 0 0 2px #ffe6a0,inset 0 0 0 4px #cc9a44,0 3px #a7773c;
+}
+.market-cents .market-money-face{
+  width:75%;font-size:.77em;
+  background:radial-gradient(circle at 31% 22%,#ffdfae,#dd9c68 57%,#bd7649);
+  border-color:#985d38;color:#4f2c1d;
+  box-shadow:inset 0 0 0 2px #ffe6b2,inset 0 0 0 4px #c48754,0 3px #98633e;
+}
+.market-cents:not([data-amount="50"]) .market-money-face{width:68%}
+
+/* Cuques i llums dels fanalets. */
+:is(.storybook-series,.storybook-share) .storybook-icon{font-size:0}
+:is(.storybook-series,.storybook-share) .storybook-icon::after{
+  content:"";width:94%;aspect-ratio:1;background:var(--activity-art) 0 100%/200% 200% no-repeat;
+}
+.storybook-share .storybook-header{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.storybook-share .cave-share,.storybook-series .firefly-garden{
+  color:#fff3ce;padding:clamp(6px,2.4vw,17px);border:2px solid #adaad1;border-radius:18px;
+  background:radial-gradient(circle at 10% 11%,#fff4a6 0 1px,transparent 5px),
+    radial-gradient(circle at 93% 42%,#f5eb8b 0 2px,transparent 6px),
+    radial-gradient(circle at 14% 85%,#e8e786 0 2px,transparent 6px),
+    radial-gradient(ellipse at 50% 80%,#34436e,#1b264b);
+  box-shadow:inset 0 0 0 2px #d5d5f64a,0 3px #8597ae38;text-align:center;
+}
+.storybook-share .cave-share{grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto auto auto}
+.storybook-share .share-title{font:700 clamp(13px,4.1vw,25px)/1.05 Fraunces,Georgia,serif;color:#ffe38a}
+.storybook-share .cave-share>p{margin:0;font-size:clamp(10px,1.98dvh,16px);line-height:1.13}
+.storybook-share .cave-share>p:not(.share-guide){font-weight:900}
+.storybook-share .share-guide{color:#d6d6f3}
+.storybook-share .share-lanterns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:1px 2px}
+.storybook-share .share-lantern{
+  align-content:center;gap:1px;min-width:0;min-height:clamp(53px,11.5dvh,96px);padding:3px;
+  border:2px solid #d8e9ed90;border-radius:14px;font-size:clamp(10px,3vw,16px);line-height:1.05;
+  box-shadow:inset 0 0 0 2px #ffffff31,0 3px #1328397f;
+}
+.storybook-share .share-lantern.blue{background:linear-gradient(#4c88a5,#286181)}
+.storybook-share .share-lantern.pink{background:linear-gradient(#a77aab,#83557e)}
+.storybook-share .share-lantern[aria-pressed=true]{outline:2px solid #ffe79b;outline-offset:1px}
+.storybook-share .share-lantern span{font-size:clamp(14px,4.7dvh,30px)}
+.storybook-share .share-bugs{
+  width:min(100%,390px);min-height:0;align-self:center;justify-self:center;align-content:center;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0 auto;
+}
+.storybook-share .share-bug{
+  width:100%;height:clamp(24px,7.2dvh,59px);padding:2px;min-height:0;background:#24365e;
+  border:1px solid #d3cdf1;border-radius:11px;
+}
+.storybook-share .share-bug.in-blue{background:#327b9d}
+.storybook-share .share-bug.in-pink{background:#8d537d}
+.storybook-share .share-bug svg{width:100%;height:100%;filter:drop-shadow(0 1px 4px #ffdf6570)}
+.storybook-share .share-status{color:#ffe6a2}
+.storybook-share .share-actions{grid-template-columns:1fr auto 1fr;border:0;padding:0;background:none}
+.storybook-share .share-actions::before,.storybook-share .share-actions::after{display:none}
+.storybook-share .share-reset{
+  min-height:35px;padding:3px 5px;border:1px solid #b8abd1;border-radius:12px;background:#514a72;color:#fff6e3;font-size:clamp(10px,3vw,15px);
+}
+.storybook-share .chapter-exit{justify-self:center;min-height:29px;background:#263c61;color:#fff4db;border-color:#929bba;box-shadow:none}
+.storybook-series .firefly-garden{
+  grid-template-rows:auto minmax(0,1fr) auto auto auto;border-color:#aec79e;
+  background:linear-gradient(#0b293ece,#103e3fdd),var(--storybook-landscape) center center/cover;
+}
+.storybook-series .firefly-garden>p:not(.chapter-feedback){margin:0;color:#fff8d7;font:700 clamp(13px,4.1vw,23px)/1.1 Fraunces,Georgia,serif}
+.storybook-series .chapter-feedback{color:#ffe2a2}
+.storybook-series .lantern-line{position:relative;align-self:center;display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:clamp(4px,2.2vw,14px);width:100%;min-height:0;padding:7px 3px;margin:0}
+.storybook-series .lantern-line::before{content:"";position:absolute;inset:2px 0 auto;height:14%;border-bottom:2px solid #ca9b54;border-radius:50%}
+.storybook-series .lantern{
+  justify-self:center;width:min(100%,83px);height:auto;aspect-ratio:.82;border:2px solid #df982e;border-radius:38%;
+  background:repeating-linear-gradient(0deg,#a86a2423 0 1px,transparent 1px 7px),radial-gradient(ellipse,#fff8aa,#ffd460 56%,#eaaa3d);
+  color:#235038;font:700 clamp(12px,5vw,31px)/1 Fraunces,Georgia,serif;box-shadow:0 0 14px #f8cb5d83;
+}
+.storybook-series .chapter-options{margin:0;gap:9px}
+.storybook-series .chapter-options button{
+  min-width:clamp(44px,16vw,77px);min-height:clamp(39px,7.9dvh,63px);padding:3px 5px;border:1px solid #f5e2a6;
+  border-radius:12px;background:#123c48;color:#fff7da;font-size:clamp(15px,5vw,25px);
+}
+.storybook-series .chapter-options button[aria-pressed=true]{background:#dcca80;color:#214837;outline-color:#ffe68b}
+.storybook-series .storybook-actions{background:none;border-color:#9cae8777}
+.storybook-series .storybook-actions::before,.storybook-series .storybook-actions::after{opacity:.75}
+
+/* La reserva i els cistells mantenen el seu espai mentre s’omplen. */
+.basket-storybook.storybook-game{flex:1;min-height:0;grid-template-rows:auto auto minmax(0,1fr) auto auto}
+.storybook-baskets .storybook-header{padding-right:27px}
+.storybook-baskets .storybook-header h2{font-size:clamp(17px,5.2vw,31px)}
+.basket-panel.storybook-panel .panel-mute{z-index:2;width:34px;height:34px;top:9px;right:9px}
+.storybook-baskets .basket-instruction{
+  margin:0;padding:5px 8px;text-align:center;color:#255240;font-weight:900;font-size:clamp(11px,2.3dvh,17px);line-height:1.13;
+}
+.storybook-baskets .basket-board{
+  display:grid;grid-template-rows:minmax(0,.75fr) minmax(0,1fr);gap:4px;min-height:0;container-type:size;
+  --acorn-size:clamp(18px,min(15.1cqw,14cqh),58px);
+}
+.storybook-baskets .acorn-stock{
+  position:relative;min-height:0;isolation:isolate;padding:3px 5px;border:1px solid #dac394;border-radius:14px;
+  background:linear-gradient(#fffae4,#f4e5bc);box-shadow:inset 0 0 0 2px #fff8dc;
+}
+.storybook-baskets .acorn-stock .acorn-row{
+  width:100%;display:grid;grid-template-columns:repeat(var(--stock-columns,6),var(--acorn-size));justify-content:center;grid-auto-rows:var(--acorn-size);min-height:0;gap:3px;
+}
+.storybook-baskets .acorn-stock[data-stock="8"]{--stock-columns:4;--acorn-size:clamp(18px,min(17cqw,14cqh),60px)}
+.storybook-baskets .stock-label,.storybook-baskets .basket-tray>button{font-size:clamp(10px,2.95vw,16px);padding:2px 5px}
+.storybook-baskets .basket-trays{margin:0;gap:5px;min-height:0}
+.storybook-baskets .basket-tray{display:flex;flex-direction:column;min-height:0;padding:0 3px 3px}
+.storybook-baskets .basket-tray>button{min-height:23px;margin:0 0 2px}
+.storybook-baskets .woven-basket{
+  display:grid;flex:1;min-height:0;margin:12px 0 0;padding:7px 5px 5px;border-top-width:5px;border-radius:18% 18% 29% 29% / 16% 16% 29% 29%;
+  box-shadow:inset 0 7px 10px #3929143b,0 4px 0 #49362088,0 7px 8px #49362038;
+}
+.storybook-baskets .basket-handle{height:17px;top:-14px;border-width:3px}
+.storybook-baskets .basket-tray .acorn-row{
+  display:flex;align-content:center;align-items:center;justify-content:center;gap:2px;min-height:0;padding:2px;
+}
+.storybook-baskets .basket-trays:has(.basket-1){--acorn-size:clamp(15px,min(8.3cqw,9.7cqh),37px)}
+.storybook-baskets .acorn-piece{width:var(--acorn-size);height:var(--acorn-size);border-radius:8px}
+.storybook-baskets .acorn-art{width:65%;height:68%}
+.storybook-baskets .acorn-art::before{height:45%;left:-2px;right:-2px}
+.storybook-baskets .acorn-art::after{left:41%}
+.storybook-baskets .basket-status{
+  min-height:1em;margin:0;padding:3px 5px;text-align:center;border-radius:99px;color:#31583d;background:#e4efd1;
+  font-size:clamp(10px,1.9dvh,15px);line-height:1.12;
+}
+.storybook-baskets .basket-status.basket-hint{background:#fff0c6;color:#674a27;border:1px solid #d8b77b;border-radius:12px}
+.storybook-baskets .basket-confirm{margin:0}
+.storybook-baskets .basket-support .lab-btn{width:100%}
+
+/* Il·lustracions de preguntes i cares de les cartes. */
+.trivial-explanation:not(:empty){
+  padding:5px 8px;border:1px solid #a7c49e;border-radius:12px;background:#e7efd4;color:#254f39;
+}
+.trivial-explanation[data-result=retry]:not(:empty){border-color:#d1b285;background:#fff0d1;color:#634827}
+.storybook-trivial .trivial-question{container-type:size;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:5px;align-items:center}
+.trivial-illustration{
+  display:block;width:min(75cqw,71cqh,270px);aspect-ratio:1;
+  object-fit:contain;border-radius:12px;filter:drop-shadow(0 3px 2px #5d754630);
+}
+.storybook-memory .memory-card.face-up{padding:2px}
+.memory-face-art{
+  display:block;width:min(98%,100px);aspect-ratio:1;object-fit:contain;border-radius:6px;
+}
+.storybook-measure .marc-branch{
+  position:absolute;left:45%;width:56%;bottom:var(--goal);height:clamp(4px,5cqh,9px);
+  background:linear-gradient(#b47e42,#784c28);border-radius:100% 40% 50% 100%;transform:rotate(5deg);
+}
+.storybook-measure .marc-branch::after{
+  content:"";position:absolute;left:29%;bottom:58%;width:39%;height:150%;
+  border-radius:100% 0 100% 0;background:linear-gradient(135deg,#a5bd59,#56814c);transform:rotate(-20deg);
+}
+.storybook-measure .marc-measure-illustrations .marc-ball{
+  position:absolute;left:66%;bottom:calc(var(--goal) + 2px);z-index:2;
+  width:clamp(14px,14cqh,29px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;color:#233631;
+  background:radial-gradient(circle at 33% 28%,#fffef6 24%,#e4e7da 64%,#a6b5a7 100%);
+  box-shadow:inset 0 0 0 1px #31463b,0 2px 3px #533c2380;pointer-events:none;
+}
+.storybook-measure .marc-ball svg{width:92%;height:auto;stroke-width:1.45}
+.storybook-measure .measure-success .marc-ball{animation:marc-ball-drop .86s ease-in both}
+@keyframes marc-ball-drop{
+  0%{transform:translate(0,0) rotate(0)}
+  60%{transform:translate(13cqw,56cqh) rotate(140deg)}
+  100%{transform:translate(23cqw,80cqh) rotate(260deg)}
+}
+@media(prefers-reduced-motion:reduce){.storybook-measure .measure-success .marc-ball{animation:none}}
+@media(max-height:540px) and (orientation:landscape){
+  .storybook-market .forest-market{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto auto}
+  .storybook-market .market-goods{grid-column:1;grid-row:1/5}
+  .storybook-market .forest-market>:not(.market-goods):not(.chapter-feedback):not(.storybook-actions){grid-column:2}
+  .storybook-market .market-coins{align-self:start}
+  .storybook-market .market-coin{max-width:45px}
+  .storybook-market :is(.chapter-feedback,.storybook-actions){grid-column:1/-1}
+  .storybook-share .cave-share{grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto minmax(0,1fr) auto auto}
+  .storybook-share .share-title{grid-column:1/-1}
+  .storybook-share .share-bugs{grid-column:2;grid-row:2/5}
+  .storybook-share .share-guide{grid-column:1}
+  .storybook-share .share-status{grid-column:2;grid-row:5}
+  .storybook-share .share-actions{grid-column:1;grid-row:5/7}
+  .storybook-share .chapter-feedback{grid-column:2;grid-row:4;align-self:end}
+  .storybook-share .chapter-exit{grid-column:2;grid-row:6}
+  .storybook-series .firefly-garden{grid-template-columns:1.3fr 1fr;grid-template-rows:auto minmax(0,1fr) auto auto}
+  .storybook-series .lantern-line{grid-column:1;grid-row:1/3}
+  .storybook-series .chapter-options{grid-column:2;align-self:center}
+  .storybook-series :is(.chapter-feedback,.storybook-actions){grid-column:1/-1}
+  .storybook-baskets .basket-board{grid-template-columns:.9fr 1.1fr;grid-template-rows:minmax(0,1fr);--acorn-size:clamp(15px,min(6.5cqw,18cqh),43px)}
+  .storybook-baskets .acorn-stock[data-stock="8"]{--acorn-size:clamp(18px,min(9.6cqw,20cqh),48px)}
+  .storybook-baskets .basket-trays:has(.basket-1){--acorn-size:clamp(14px,min(4cqw,12cqh),27px)}
+  .storybook-trivial .trivial-question{grid-template-columns:1fr 1.5fr;grid-template-rows:1fr}
+  .trivial-illustration{width:min(40cqw,87cqh,165px)}
+}
+
+/* Lletra arrodonida als controls, les instruccions i els missatges de joc. */
+.storybook-game :is(button,summary,.seal-label,p,.clock-target,.memory-instruction,.trivial-question,.trivial-result,.workshop-mission strong,.mine-mission strong,.train-mission strong,.pattern-intro h3,.share-title){
+  font-family:'Nunito Variable',Nunito,system-ui,sans-serif;
+}
+.storybook-game :is(button,summary,.seal-label){font-weight:900}
+.storybook-game .storybook-actions :is(.lab-btn,.lab-btn:nth-child(2)){
+  font-family:'Nunito Variable',Nunito,system-ui,sans-serif;
+  font-weight:900;
+  font-size:clamp(11px,3.4vw,17px);line-height:1.1;
+}
+.storybook-game .storybook-actions .seal-label{font-family:inherit;font-weight:900;font-size:clamp(10px,2.9vw,15px)}
+.storybook-game :is(.workshop-mission p,.trivial-question,.story-instruction,.potion-instruction,.clock-target,.memory-instruction,.share-guide){
+  font-weight:780;
+}
+.storybook-panel .storybook-share .share-title{font-weight:950}
+
+.market-banknote .market-money-face{
+  aspect-ratio:1.24;border-radius:17%;border-color:#2f714a;color:#143d28;
+  background:repeating-linear-gradient(125deg,#e6f7c840 0 2px,transparent 2px 8px),linear-gradient(150deg,#dff3b4,#72b583);
+  box-shadow:inset 0 0 0 2px #dcf2c5,inset 0 0 0 4px #5d9e68,0 3px #3c744b;
+}
+.market-coin[aria-pressed=true] .market-money-face{
+  outline:3px solid #ffda43;outline-offset:1px;
+  filter:drop-shadow(0 0 3px #ad691f);
+}
+.market-coin[aria-pressed=true] .market-money-face::after{
+  content:"✓";position:absolute;top:-6px;right:-5px;display:grid;place-items:center;
+  width:clamp(15px,3.6vw,21px);aspect-ratio:1;border:1px solid #8f551b;border-radius:50%;
+  background:#ffe05b;color:#422a16;font:950 clamp(11px,2.6vw,15px)/1 'Nunito Variable',sans-serif;
+}

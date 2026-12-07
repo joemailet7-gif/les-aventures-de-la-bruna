@@ -1,0 +1,120 @@
+import { adventurePreviewStages } from './test-screens'
+import { stageName } from './interstage'
+import { forestStoryStart } from './lake-story'
+import { gameAssignmentMenu } from './game-assignment-menu'
+import { questionBankPanel } from './question-bank'
+import { icon } from './icons'
+import { stats, type Progress } from './progress'
+import { asset } from './assets'
+import { bookMarkup, unlockedBookChapters } from './adventure-book'
+import { ambientGroups, comparisonFlags, type AmbientGroup } from './ambient-25d-config'
+
+export type MenuPage='main'|'options'|'controls'|'restart'|'questions'|'admin'|'admin-music'|'admin-games'|'book'
+
+export function gameMenu(page:MenuPage,progress:Progress,location:string,message:string,testing=false,showField=true){
+  const {level,xp,coins}=stats(progress)
+  const button=(action:string,glyph:string,label:string,style='')=>
+    `<button type="button" class="menu-button ${style}" data-action="${action}">${icon(glyph,21)}<span>${label}</span></button>`
+  const back=button('menu-back','back','Torna al menú')
+  const feedback=`<p class="menu-status" role="status">${message}</p>`
+  if(page==='book'&&unlockedBookChapters(progress).length)return `
+    <h2 id="panel-title">El meu llibre d’aventures</h2>
+    ${bookMarkup()}
+    <div class="book-actions"><button type="button" class="primary book-other" hidden></button>
+    <button type="button" class="primary book-close" data-action="resume">Torna al camí</button></div>`
+  if(page==='book')return `
+    <header class="menu-header"><div class="menu-emblem">${icon('scroll',26)}</div><h2 id="panel-title">El meu llibre d’aventures</h2></header>
+    <p>El conte té pàgines en blanc. Quan obris la porta del bosc, hi apareixerà la teva primera aventura.</p>
+    <div class="menu-footer menu-grid">${back}${button('resume','play','Continua l’aventura','featured')}</div>`
+  if(page==='restart')return `
+    <header class="menu-header"><div class="menu-emblem">${icon('restart',27)}</div><div><h2 id="panel-title">Comencem de nou?</h2>
+    <p>Perdràs els reptes resolts, els punts i les monedes d’aquesta partida.</p></div></header>
+    <div class="menu-grid">${button('menu-back','back','Conserva la partida','featured')}
+    ${button('restart-confirm','restart','Sí, reinicia','caution')}</div>${feedback}`
+  const adminTabs=(active:MenuPage)=>`
+    <nav class="admin-tabs" aria-label="Seccions d’administració">
+      <button type="button" class="admin-tab" data-action="menu-admin" aria-selected="${active==='admin'}">Pantalles</button>
+      <button type="button" class="admin-tab" data-action="menu-admin-games" aria-selected="${active==='admin-games'}">🎲 Jocs</button>
+      <button type="button" class="admin-tab" data-action="menu-admin-music" aria-selected="${active==='admin-music'}">🎵 Música</button>
+      <button type="button" class="admin-tab" data-action="menu-questions" aria-selected="${active==='questions'}">Preguntes</button>
+    </nav>`
+  if(page==='admin-games')return `
+    <header class="menu-header"><div class="menu-emblem">🎲</div><div><h2 id="panel-title">Assignació de jocs</h2><p>Mou els jocs a una altra pantalla. Si mous un joc assignat, s’intercanvia amb el de la destinació.</p></div></header>
+    ${adminTabs('admin-games')}
+    ${gameAssignmentMenu()}<div class="menu-footer">${back}</div>`
+  if(page==='admin-music')return `
+    <header class="menu-header"><div class="menu-emblem">🎵</div><div><h2 id="panel-title">Administració · Música</h2><p>Les cançons de fons estan retirades per reduir la mida del joc. Els efectes i els reptes musicals continuen disponibles.</p></div></header>
+    ${adminTabs('admin-music')}<div class="menu-grid">${back}</div>`
+  if(page==='admin')return `
+    <header class="menu-header"><div class="menu-emblem">${icon('compass',27)}</div><div><h2 id="panel-title">Administració</h2>
+    <p>Prova les pantalles, els jocs i les preguntes.</p></div></header>
+    ${adminTabs('admin')}
+    <section class="character-variants" aria-labelledby="character-variants-title">
+      <h3 id="character-variants-title">Personatges</h3>
+      <p>La Bruna original, en Roc i la Gla.</p>
+    </section>
+    <h3>Vall dels Fanalets · Aventura 2.5D</h3>
+    <div class="menu-grid">
+      <button class="menu-button" data-action="test-valley" data-value="original">Versió original</button>
+      <button class="menu-button" data-action="test-valley" data-value="play">Prova la missió dels fanalets</button>
+      <button class="menu-button" data-action="test-valley" data-value="edit">Editor d’escenaris 2.5D</button>
+    </div>
+    <fieldset class="valley-ambient-comparison">
+      <legend>Animacions ambientals · Comparació 2.5D</legend>
+      ${Object.entries(ambientGroups).map(([group,label])=>`<label><input type="checkbox" data-valley-ambient="${group}" ${comparisonFlags()?.[group as AmbientGroup]!==false?'checked':''}> ${label}</label>`).join('')}
+    </fieldset>
+    <h3>Ordre de les pantalles</h3>
+    <p>Obre una partida de prova amb els reptes pendents o amb la pantalla completada.</p>
+    <ol class="admin-stages">${adventurePreviewStages.map((stage,index)=>{
+      const label=stageName(stage,{story:forestStoryStart()})
+      return `<li>
+        <strong>${index+1}. ${label}</strong>
+        <div class="admin-actions">
+          <button type="button" class="menu-button" data-action="test-start" data-value="${stage}" aria-label="Reptes pendents · ${label}">Reptes pendents</button>
+          <button type="button" class="menu-button" data-action="test-completed" data-value="${stage}" aria-label="Completada · ${label}">Completada</button>
+        </div>
+      </li>`
+    }).join('')}</ol>
+    ${feedback}<div class="menu-grid">${back}</div>
+    ${testing?`<div class="menu-footer">${button('test-exit','back','Torna a la partida de la Bruna','featured')}</div>`:''}`
+  if(page==='questions')return `
+    <header class="menu-header"><div class="menu-emblem">${icon('scroll',27)}</div><div><h2 id="panel-title">Preguntes i respostes</h2><p>Tria una aventura per veure’n els reptes, les solucions i les pistes.</p></div></header>
+    ${adminTabs('questions')}
+    ${questionBankPanel(progress.variant)}${back}`
+  if(page==='controls')return `
+    <header class="menu-header"><div class="menu-emblem">${icon('hand',27)}</div><div><h2 id="panel-title">Com es juga</h2></div></header>
+    <dl class="menu-controls">
+      <div><dt>Camina</dt><dd>Toca el camí, mou el joystick o fes servir les fletxes.</dd></div>
+      <div><dt>Obre un repte</dt><dd>Acosta la Bruna a la marca i toca-la.</dd></div>
+      <div><dt>Viatja</dt><dd>Tria una destinació oberta al mapa.</dd></div>
+      <div><dt>Fes una pausa</dt><dd>Toca el menú o prem Esc.</dd></div>
+    </dl>${back}`
+  if(page==='options')return `
+    <header class="menu-header"><div class="menu-emblem">${icon('settings',27)}</div><div><h2 id="panel-title">Opcions</h2><p>${location}</p></div></header>
+    <div class="menu-stats"><span>Nivell ${level}</span><span>${xp} XP</span><span>${icon('coin',16)} ${coins} monedes</span></div>
+    <div class="menu-grid">
+      ${testing?button('test-exit','back','Torna a la partida de la Bruna'):button('save','save','Desa la partida')}
+      ${button('journal-map','map','Mapa d’aventures')}
+      ${button('journal-progress','scroll','El meu quadern')}
+      ${button('menu-book','scroll','El meu llibre d’aventures')}
+      <button type="button" class="menu-button" data-action="menu-mute" aria-pressed="${!progress.muted}">${icon(progress.muted?'mute':'sound',21)}<span>So ${progress.muted?'desactivat':'activat'}</span></button>
+      ${button('menu-controls','help','Com es juga')}
+      ${button('story-intro','play','Veure la introducció')}
+    </div>
+    <div class="menu-footer menu-grid">${back}${button('menu-admin','compass','Administració')}
+      ${testing?'':button('restart','restart','Reinicia la partida','caution')}${feedback}</div>`
+  return `
+    <img class="forest-menu-art" src="${asset('illustrat/menu-bosc.webp')}" alt="">
+    <div class="forest-menu-layout">
+      <h2 id="panel-title" class="forest-menu-title"><span>Les aventures de la</span><strong>Bruna</strong></h2>
+      <nav class="forest-menu-signs" aria-label="Menú del joc">
+        <button type="button" class="forest-sign sign-play" data-action="resume">${icon('play',37)}<span>Jugar</span></button>
+        ${showField?`<button type="button" class="forest-sign sign-games" data-action="menu-field">${icon('leaf',28)}<span>Jocs del camí</span></button>`:''}
+        <button type="button" class="forest-sign sign-catalog" data-action="menu-catalog">${icon('cart',29)}<span>Catàleg</span></button>
+        <button type="button" class="forest-sign sign-room" data-action="menu-bedroom">${icon('bed',29)}<span>Habitació</span></button>
+        <button type="button" class="forest-sign sign-options" data-action="menu-options">${icon('settings',28)}<span>Opcions</span></button>
+        <button type="button" class="forest-sign sign-exit" data-action="resume" aria-label="Sortir del menú">${icon('back',28)}<span>Sortir</span></button>
+        <button type="button" class="forest-admin" data-action="menu-admin">${icon('compass',18)} Administració</button>
+      </nav>
+    </div>`
+}

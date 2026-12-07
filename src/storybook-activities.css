@@ -1,0 +1,198 @@
+.activity-sprite{aspect-ratio:1;background:var(--activity-art) 0 0/200% 200% no-repeat}
+.sprite-soap{background-position:100% 0}
+.sprite-potion{background-position:100% 100%}
+.sprite-book{background:var(--storybook-art) 100% 100%/200% 200% no-repeat}
+.workshop-mission .activity-sprite{flex:none;width:clamp(40px,16vw,75px)}
+
+/* Un metre de fusta i un esquema que creix amb el marcador. */
+.storybook-measure .football-scene{grid-template-rows:auto minmax(0,1.43fr) auto minmax(0,1fr) auto auto}
+.storybook-measure .measure-question,.storybook-scale .scale-question{
+  margin:0;text-align:center;padding:7px 10px;color:#244d38;font:850 clamp(12px,2.25dvh,18px)/1.16 'Nunito Variable',sans-serif;
+}
+.storybook-measure .marc-board{
+  grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);min-height:0;max-width:none;width:100%;margin:0;gap:6px;
+  border-color:#ddc49b;border-radius:15px;box-shadow:inset 0 0 0 2px #fff9e5;
+}
+.storybook-measure .marc-measure-illustrations{
+  position:relative;display:block;min-width:0;min-height:0;margin:9px 0 16px 7px;
+  padding:0;border-bottom:2px solid #604b34;container-type:size;
+  background:radial-gradient(ellipse at 50% 102%,#b9cd8459,transparent 65%);
+}
+.storybook-measure .marc-measure-illustrations .marc-with-stick{
+  position:absolute;bottom:0;left:52%;height:84%;width:auto;max-width:89%;transform:translateX(-50%);
+  object-fit:contain;object-position:center bottom;
+}
+.storybook-measure .marc-measure-plot{height:auto;margin:9px 9px 16px 0;min-height:0}
+.storybook-measure .marc-length{font-size:clamp(10px,3.2vw,17px)}
+.storybook-measure .marc-length-0{background:linear-gradient(#a6c885,#83ad73)}
+.storybook-measure .marc-goal-value{font-size:clamp(9px,3vw,15px)}
+.storybook-measure .marc-guide{
+  justify-self:center;margin:0;padding:3px 10px;border-radius:999px;background:#e4efd1;
+  color:#315640;font-size:clamp(10px,2.7vw,16px);box-shadow:0 2px #b9c9a2;
+}
+.storybook-measure .marc-instrument{position:relative;width:100%;min-height:0;margin:0;container-type:size;gap:clamp(6px,4vw,21px)}
+.storybook-measure .marc-instrument>*{z-index:1}
+.storybook-measure .marc-dial{
+  width:min(60cqw,99cqh,245px);border:clamp(3px,3cqh,9px) solid #8a5d38;
+  background:radial-gradient(circle,#f9dfa2 0 34%,#fff1c7 35% 70%,#d6a260 71%);
+  box-shadow:inset 0 0 0 2px #fff1ba,inset 0 0 0 4px #c58e51,0 3px #62412a,0 5px 7px #85603a69;color:#25513c;
+}
+.storybook-measure .marc-tick b{font-size:clamp(8px,6cqh,15px)}
+.storybook-measure .marc-reading{font-size:clamp(12px,12cqh,26px);line-height:1.05}
+.storybook-measure .marc-adjust{width:clamp(32px,12cqw,58px);height:auto;aspect-ratio:1;background:linear-gradient(#448965,#23543f);border:1px solid #245641;box-shadow:inset 0 1px #8cb88a,0 3px #173f31}
+.storybook-measure .marc-needle{background:linear-gradient(90deg,#ab4b29,#e48439)}
+
+/* Frases per arrossegar o col·locar tocant-les. */
+.storybook-rescue-plan .storybook-board{grid-template-rows:auto auto minmax(0,1fr)}
+.storybook-rescue-plan .story-instruction{margin:0;text-align:center;color:#315440;font-size:clamp(10px,1.95dvh,15px);font-weight:800;line-height:1.16}
+.story-sequence{display:grid;grid-template-rows:minmax(0,4fr) minmax(0,var(--story-tray-share));min-height:0;gap:clamp(4px,1dvh,8px)}
+.story-sequence:has(.story-cards:empty){grid-template-rows:minmax(0,1fr)}
+.story-sequence .story-cards:empty{display:none}
+.storybook-rescue-plan :is(.story-slots,.story-cards){grid-auto-rows:minmax(0,1fr);gap:clamp(3px,.8dvh,7px);margin:0}
+.storybook-rescue-plan :is(.story-slot,.story-card){
+  min-height:0;min-width:0;padding:2px 6px;gap:6px;border-radius:clamp(8px,3vw,15px);
+  color:#214c37;font-size:clamp(10px,1.92dvh,15px);line-height:1.11;box-shadow:inset 0 0 0 1px #fff9e7;
+}
+.storybook-rescue-plan .story-slot{border:1px dashed #83a180;background:#fff9e6}
+.storybook-rescue-plan .story-slot b{width:clamp(18px,4.3dvh,32px);height:auto;aspect-ratio:1;background:#d9ebbc;color:#205039}
+.storybook-rescue-plan .story-slot small,.storybook-rescue-plan .story-card>span{font-size:clamp(12px,3dvh,20px);color:#907147;line-height:1}
+.storybook-rescue-plan .story-card{background:linear-gradient(#fff7d9,#f4e0af);border:1px solid #c8a46b;box-shadow:inset 0 0 0 1px #fff8df,0 2px #ac8855}
+.storybook-rescue-plan :is(.story-card,.story-slot).chosen{background:#d7ebc4;border-color:#649574;box-shadow:inset 0 0 0 1px #f1f9da,0 2px #8cb68e}
+
+.storybook-rescue-plan .story-drag-ghost{
+  position:fixed;z-index:20;pointer-events:none;width:min(62vw,235px);min-height:34px;
+  transform:translate(-50%,-65%);opacity:.94;
+}
+.storybook-rescue-plan .story-slot.step-drop-ready{border-style:solid;border-color:#48826b;box-shadow:0 0 0 2px #88b68c;background:#dcebc8}
+
+/* Vitrall del bosc nocturn i botons de Sol, Fulla i Lluna. */
+.storybook-pattern .storybook-icon{font-size:0}
+.storybook-pattern .storybook-icon::after{content:"";width:92%;aspect-ratio:1;background:var(--activity-art) 0 100%/200% 200% no-repeat}
+.storybook-pattern .pattern-game{grid-template-rows:auto minmax(0,1fr) auto auto auto auto;box-shadow:none}
+.pattern-intro{text-align:center;padding:6px 8px}
+.pattern-intro h3{margin:0;font:700 clamp(14px,4vw,23px)/1.07 Fraunces,Georgia,serif}
+.pattern-intro p,.storybook-pattern .pattern-tip{margin:2px 0 0;color:#2d563d;font-size:clamp(10px,2dvh,16px);line-height:1.15}
+.storybook-pattern .pattern-tip{text-align:center;margin:0 5px}
+.storybook-pattern .pattern-line{
+  position:relative;align-items:center;justify-content:center;width:100%;min-height:0;margin:0;padding:clamp(4px,2vw,13px);gap:clamp(3px,1.2vw,10px);
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:2px solid #b6cc9e;border-radius:18px;
+  background:radial-gradient(circle at 15% 17%,#ffe87d 0 2px,transparent 5px),
+    radial-gradient(circle at 71% 12%,#fff2a0 0 2px,transparent 6px),
+    radial-gradient(circle at 86% 79%,#ffef9b 0 2px,transparent 5px),
+    linear-gradient(#082b41bc,#0b3035db),var(--storybook-landscape) center center/cover;
+}
+.storybook-pattern .pattern-line .lantern{
+  display:grid;place-items:center;position:relative;width:100%;min-width:0;height:auto;min-height:0;aspect-ratio:.8;
+  margin:0;border-radius:30%;border:2px solid currentColor;background:#082e3b;box-shadow:0 0 12px color-mix(in srgb,currentColor 52%,transparent);
+  font-size:clamp(14px,5vw,31px);line-height:1;
+}
+.storybook-pattern .pattern-line .lantern-gap{border-style:dashed;color:#fff3c3;box-shadow:none}
+.storybook-pattern .pattern-line :is(.lantern svg,.pattern-slot svg){width:66%;height:auto}
+.storybook-pattern .pattern-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.storybook-pattern .pattern-choice{
+  min-width:0;min-height:clamp(39px,8dvh,70px);padding:2px;gap:1px;border:1px solid currentColor;
+  box-shadow:inset 0 0 0 2px #fffcea,0 3px color-mix(in srgb,currentColor 48%,#bda47a);
+}
+.storybook-pattern .pattern-choice svg{width:clamp(15px,5vw,34px);height:auto}
+.storybook-pattern .pattern-choice span{font:700 clamp(11px,3.5vw,19px)/1 Fraunces,Georgia,serif}
+.storybook-pattern .pattern-choice.glow-0{background:linear-gradient(#fff3c3,#efd888);color:#79541b;text-shadow:none}
+.storybook-pattern .pattern-choice.glow-1{background:linear-gradient(#e8f5cf,#c6e3ad);color:#2c653c;text-shadow:none}
+.storybook-pattern .pattern-choice.glow-2{background:linear-gradient(#e3eefc,#c7ddf0);color:#2e5376;text-shadow:none}
+
+/* Bàscula de llautó. */
+.storybook-scale .storybook-board{grid-template-rows:auto minmax(0,1fr) auto auto}
+.storybook-scale .balance-scene{
+  container-type:size;height:auto;min-height:0;border:2px solid #a8c697;border-radius:17px;
+  background:linear-gradient(180deg,#e9f6a800 50%,#7ea1554a),var(--storybook-landscape) center center/100% 100%;
+}
+.storybook-scale .balance-badge{top:5%;color:#244d38;background:#fff6d5;font-size:clamp(10px,2.1dvh,16px)}
+.storybook-scale .balance-base{bottom:7%;width:43%;height:8%;background:linear-gradient(#f1b752,#b7782d);border-color:#9a5d28}
+.storybook-scale .balance-column{left:47.5%;bottom:12%;width:5%;height:55%;background:linear-gradient(90deg,#a6632b,#f7ca65 49%,#bf7e30)}
+.storybook-scale .balance-beam{top:32%;width:64%;margin-left:-32%;height:5%;max-height:13px}
+.storybook-scale .balance-arm{height:100%;background:linear-gradient(#f9cc66,#bc7b2c);box-shadow:0 2px #8b5627}
+.storybook-scale .balance-pivot{top:50%;left:50%;translate:-50% -50%;width:clamp(10px,12cqh,26px);height:auto;aspect-ratio:1}
+.storybook-scale .balance-pan{height:48cqh;width:42%}
+.storybook-scale .balance-left{left:-13%}
+.storybook-scale .balance-right{right:-13%}
+.storybook-scale .balance-string{left:12%;right:12%;height:83%;background:#95682e}
+.storybook-scale .balance-dish{bottom:5%;height:13%;background:linear-gradient(#f3c259,#b77829);box-shadow:inset 0 2px #ffe18c,0 2px #805027}
+.storybook-scale .balance-load{bottom:20%;height:60%;font-size:clamp(8px,6cqh,13px);padding:0 4%}
+.storybook-scale .balance-fruit{font-size:clamp(14px,16cqh,38px)}
+.storybook-scale .balance-load b,.storybook-scale .scale-empty{font-size:clamp(7px,5.8cqh,13px);padding-inline:3px}
+.storybook-scale .scale-piece{width:clamp(10px,11cqh,26px);height:auto;aspect-ratio:1;font-size:clamp(7px,5.5cqh,12px)}
+.storybook-scale .balance-reading{
+  position:static;width:auto;justify-self:center;padding:4px 9px;border:1px solid #c89446;border-radius:99px;
+  background:#fff0be;box-shadow:inset 0 0 0 2px #fff9d5,0 2px #c9a667;color:#264e39;font-weight:900;font-size:clamp(10px,2.9vw,15px);
+}
+.scale-tools{padding:3px 5px 6px;border:1px solid #e2cea4;border-radius:13px;background:#fff7df}
+.storybook-scale .scale-tools p{margin:0 0 5px!important;text-align:center;color:#355640;font-size:clamp(10px,1.8dvh,14px)!important;line-height:1.13}
+.storybook-scale .weight-tray{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(3px,1.4vw,9px);padding-top:5px}
+.storybook-scale .weight-button{width:100%;min-width:0;height:clamp(33px,7dvh,61px);padding:2px;background:linear-gradient(120deg,#90bac7,#4f7c8b 45%,#28515f);border-color:#325360;box-shadow:inset 0 1px #bcd6d9,0 3px #244853}
+.storybook-scale .weight-button[aria-pressed=true]{background:linear-gradient(#66a47a,#376d50);border-color:#2d684b;box-shadow:inset 0 1px #9bc29a,0 3px #284e3b}
+.storybook-scale .weight-button span{font-size:clamp(12px,4.6vw,22px)}
+.storybook-scale .weight-button small{font-size:clamp(8px,2.6vw,12px);line-height:1}
+
+/* Prestatge de vidre i taller de pocions. */
+.storybook-liquid .storybook-board{grid-template-rows:auto auto minmax(132px,1fr) auto}
+.storybook-liquid .potion-heading{
+  margin:0;padding:4px 10px;border:1px solid #c3b2d8;background:linear-gradient(#f1e7f6,#e6d9ec);
+  color:#503973;box-shadow:inset 0 0 0 2px #faf1ff,0 2px #d3bbdf;
+}
+.storybook-liquid .potion-instruction,.storybook-liquid .lab-hint{
+  margin:0!important;text-align:center;color:#31533e;font-size:clamp(10px,1.95dvh,15px)!important;line-height:1.14;
+}
+.storybook-liquid .potion-instruction{font-weight:850}
+.storybook-liquid .potion-workbench{
+  display:grid;min-height:0;container-type:size;padding:0 3px 11px;border:2px solid #ccd4ed;
+  border-radius:17px;background:radial-gradient(ellipse at 51% 82%,#f3e8fc,#bdbfe9 68%,#91acd5);
+  box-shadow:inset 0 0 0 2px #f3eeff,0 2px #c1c9e2;
+}
+.storybook-liquid .potion-stars{position:absolute;inset:5% 0 auto;font-size:clamp(12px,13cqh,24px)}
+.storybook-liquid .potion-bottles{min-height:0;gap:clamp(3px,4cqw,16px)}
+.storybook-liquid .potion-bottles[data-count="6"]{gap:clamp(2px,2.6cqw,11px)}
+.storybook-liquid .potion-bottles .potion-bottle{min-width:37px}
+.storybook-liquid .potion-neck{width:clamp(11px,5.4cqw,24px);height:clamp(12px,10.5cqh,26px);background:linear-gradient(90deg,#b5d4ee,#e5f9ff,#9aafdb)}
+.storybook-liquid .potion-bottles .potion-glass{
+  width:clamp(25px,11.8cqw,65px);height:clamp(76px,70cqh,235px);border:2px solid #f0f9ff;border-radius:27% 27% 21% 21% / 15% 15% 11% 11%;
+  background:linear-gradient(90deg,#e6f6ff8c,#c9ddf791);box-shadow:inset 0 0 7px #fff9,0 3px 5px #5a597b59;
+}
+.storybook-liquid .potion-bottles[data-count="6"] .potion-glass{width:clamp(21px,9.9cqw,54px)}
+.storybook-liquid .potion-bottle.selected .potion-glass{box-shadow:inset 0 0 4px #fff,0 0 0 3px #ffe08c,0 0 13px #e2b459}
+.storybook-liquid .potion-label{margin-top:2px;min-width:18px;font-size:clamp(9px,3vw,15px);color:#27543c}
+.storybook-liquid .potion-shelf{bottom:10px;height:11px;background:linear-gradient(#d4a169,#a46f42);box-shadow:0 4px #70492a60}
+.storybook-liquid .storybook-actions [data-lab=reset]{grid-column:3;grid-row:1;min-height:42px;padding:4px;font-size:clamp(10px,3vw,15px);background:linear-gradient(#fcfae4,#e5efd3);white-space:normal;}
+.storybook-liquid .storybook-actions .extra-next{grid-column:1/-1;justify-self:center;}
+.storybook-liquid .potion-glass .potion-shine{background:linear-gradient(180deg,#fffdfcdd,#ffffff23);}
+@media(max-height:540px) and (orientation:landscape){
+  .storybook-measure .football-scene{grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr) auto auto}
+  .storybook-measure .measure-question,.storybook-measure .marc-board{grid-column:1}
+  .storybook-measure .marc-guide,.storybook-measure .marc-instrument{grid-column:2}
+  .storybook-measure .marc-guide{grid-row:1;align-self:center}
+  .storybook-measure .marc-instrument{grid-row:2}
+  .storybook-measure :is(.chapter-feedback,.storybook-actions){grid-column:1/-1}
+  .storybook-rescue-plan .storybook-board{grid-template-columns:1fr 1.8fr;grid-template-rows:auto minmax(0,1fr)}
+  .storybook-rescue-plan .story-sequence{grid-column:2;grid-row:1/-1;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr)}
+  .storybook-rescue-plan .story-instruction{align-self:start;padding:3px}
+  .storybook-rescue-plan .story-mission .activity-sprite{width:40px}
+  .storybook-rescue-plan .story-sequence:has(.story-cards:empty){grid-template-columns:1fr}
+  .storybook-pattern .pattern-game{grid-template-columns:1.45fr 1fr;grid-template-rows:auto minmax(24px,1fr) auto auto auto}
+  .storybook-pattern .pattern-line{grid-column:1;grid-row:1/4}
+  .storybook-pattern .pattern-intro{grid-column:2;grid-row:1}
+  .storybook-pattern .pattern-tip{grid-column:2;grid-row:2;align-self:center}
+  .storybook-pattern .pattern-choices{grid-column:2;grid-row:3}
+  .storybook-pattern .pattern-intro h3{font-size:16px}
+  .storybook-pattern .pattern-intro p,.storybook-pattern .pattern-tip{font-size:11px}
+  .storybook-pattern .pattern-choice{min-height:38px}
+  .storybook-pattern .pattern-choice svg{width:22px}
+  .storybook-pattern .pattern-choice span{font-size:14px}
+  .storybook-pattern .chapter-feedback{grid-column:1/-1;grid-row:4}
+  .storybook-pattern .storybook-actions{grid-column:1/-1;grid-row:5}
+  .storybook-scale .storybook-board{grid-template-columns:1.15fr 1fr;grid-template-rows:auto auto minmax(0,1fr)}
+  .storybook-scale .balance-scene{grid-column:1;grid-row:1/-1}
+  .storybook-scale .balance-reading,.storybook-scale .scale-question,.storybook-scale .scale-tools{grid-column:2}
+  .storybook-scale .scale-tools{align-self:start}
+  .storybook-liquid .storybook-board{grid-template-columns:1.15fr 1fr;grid-template-rows:auto auto auto minmax(0,1fr)}
+  .storybook-liquid .potion-workbench{grid-column:1;grid-row:1/-1}
+  .storybook-liquid .storybook-board>:not(.potion-workbench){grid-column:2;align-self:start}
+  .storybook-liquid .workshop-mission .activity-sprite{width:40px}
+}

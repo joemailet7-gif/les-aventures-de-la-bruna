@@ -1,0 +1,21 @@
+// Recursos originals del joc. El primer retrat és el de la graella.
+export const personatges=[
+  {name:'La Bruna',zone:'L’aventura',model:'bruna-exploradora',art:['bruna-exploradora-0.webp','bruna-exploradora-2.webp','bruna-exploradora-4.webp']},
+  {name:'En Roc',zone:'El bosc',model:'roc',art:['roc.webp','roc-atent.webp']},
+  {name:'La Gla',zone:'La clariana dels retrobaments',model:'gla',art:['gla.webp']},
+  {name:'En Marc',zone:'La clariana del futbol',model:'marc',art:['marc.webp','marc-assenyala.webp','marc-atrapa.webp']},
+  {name:'L’Abril',zone:'La placeta de l’Abril',model:'abril',art:['abril.webp','abril-gest.webp','abril-festa.webp']},
+  {name:'En Martí',zone:'La muntanya dels amics',art:['marti-excursio.webp']},
+  {name:'La Martina',zone:'La muntanya dels amics',art:['martina-excursio.webp']},
+  {name:'En Marcel',zone:'El jardí dels estels',art:['marcel.webp','marcel-telescopi.webp','marcel-saluda.webp']},
+  {name:'En Benet',zone:'La pista d’hoquei patins',art:['benet.webp']},
+  {name:'La Nerine',zone:'La pista de patins de rodes',model:'nerine-patinatge',art:['nerine-rodes-retrat.webp']},
+  {name:'En Magí',zone:'El circuit de trial',model:'magi-trial',art:['magi-trial-retrat.webp','magi-trial-cavallet.webp']},
+  {name:'En Leo',zone:'El prat del festival',art:['festival-leo.webp']},
+  {name:'La Clàudia',zone:'El prat del festival',art:['festival-claudia.webp']},
+  {name:'L’Àlex',zone:'El prat del festival',art:['festival-alex.webp']},
+  {name:'L’Aina',zone:'El prat del festival · La placeta de l’Abril',art:['festival-aina.webp']},
+  {name:'La Jana',zone:'El prat del festival · El parc del Serpent',art:['festival-jana.webp','serpent-jana-0.png']},
+  {name:'La Berta',zone:'El prat del festival · El parc del Serpent',art:['festival-berta.webp','serpent-berta-0.png']},
+  {name:'En Jan',zone:'El parc del Serpent',art:['serpent-joan-0.png','serpent-joan-1.png','serpent-joan-2.png']},
+]

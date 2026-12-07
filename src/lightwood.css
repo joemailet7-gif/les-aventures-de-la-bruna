@@ -1,0 +1,73 @@
+.region-world.lightwood-active{background:#11162d}
+.lightwood-active .lightwood-canvas{display:block;width:100%;height:100%;touch-action:none}
+.lightwood-marker,.lightwood-overview,.lightwood-exit{
+  position:absolute;z-index:3;pointer-events:auto;border:1px solid #d6bd86;border-radius:999px;background:#243447;color:#fff2cb;
+  font:850 13px/1.1 'Nunito Variable',system-ui,sans-serif;box-shadow:0 3px 13px #06091473;
+}
+.lightwood-marker{
+  display:grid;place-items:center;min-width:45px;min-height:45px;
+  transform:translate(-50%,-67%);
+}
+.lightwood-marker[hidden]{display:none}
+.lightwood-marker[data-state=waiting]{min-width:33px;min-height:33px;border-color:#667494;color:#c7d1ee;background:#252b49;opacity:.82}
+.lightwood-marker[data-state=lit]{min-width:30px;min-height:30px;color:#304024;background:#e9e59a;border-color:#fff1af;opacity:1}
+.lightwood-marker[data-state=next]{background:#f5d991;color:#53361e;border:2px solid #fff4cb;box-shadow:0 3px 9px #060914a0}
+.lightwood-marker.near::after{
+  content:"Resol el repte";position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%);
+  white-space:nowrap;background:#172738;color:#fff3cf;padding:6px 10px;border:1px solid #bda878;border-radius:10px;
+}
+.lightwood-exit,.lightwood-overview{padding:8px 11px;min-height:39px;top:clamp(100px,17dvh,150px)}
+.lightwood-exit{left:10px}
+.night-passage-exit{white-space:nowrap;transform:translate(-50%,-50%)}
+.night-passage-exit[hidden]{display:none}
+.lightwood-overview{right:10px}
+.lightwood-overview[aria-pressed=true]{background:#e6d08e;color:#33412b}
+.game[data-region=lightwood] .quest{background:#192e41e8;border-color:#8c83a1;color:#fff5de}
+.game[data-region=lightwood] .quest-steps .done{background:#ffd978}
+.game[data-region=lightwood] .location{background:#233450e8}
+.lightwood-quiz .lightwood-count{grid-template-rows:auto minmax(0,1fr) auto auto auto}
+.lightwood-quiz .lightwood-question-text{
+  margin:0;padding:7px 9px;font-weight:900;color:#255240;text-align:center;background:#e7efd3;border:1px solid #b0c69e;border-radius:13px;
+}
+.lightwood-bug-board{
+  display:flex;align-items:center;align-content:center;justify-content:center;flex-wrap:wrap;gap:clamp(6px,2vw,13px);min-height:0;
+  padding:7px 8px;border:1px solid #627288;border-radius:16px;background:radial-gradient(ellipse at 50% 85%,#34575a,#24344a 66%,#1b263f);
+}
+.lightwood-bug-board .count-bug{width:clamp(37px,15vw,64px);height:clamp(37px,8.1dvh,63px);padding:1px}
+.lightwood-count .chapter-options button{
+  min-width:clamp(45px,16vw,88px);min-height:40px;border-radius:12px;background:#fff3d0;color:#25513f;border:1px solid #c9b078;
+}
+.lightwood-count .chapter-options button[aria-pressed=true]{background:#cbe5ad;outline:2px solid #679f75}
+.lightwood-quiz .chapter-scene>.primary{justify-self:center;min-height:34px;padding:4px 12px}
+@media(max-height:520px) and (orientation:landscape){
+  .lightwood-exit,.lightwood-overview{top:69px}
+  .lightwood-quiz .lightwood-count{grid-template-columns:1.1fr 1fr;grid-template-rows:auto minmax(0,1fr) auto auto}
+  .lightwood-count .lightwood-bug-board{grid-column:1;grid-row:1/3}
+  .lightwood-count .chapter-options,.lightwood-count .lightwood-question-text{grid-column:2}
+  .lightwood-count .storybook-actions,.lightwood-count .chapter-feedback{grid-column:1/-1}
+}
+
+.valley-overview{
+  position:absolute;z-index:3;right:12px;top:112px;padding:8px 12px;min-height:38px;
+  border:1px solid #ae9870;border-radius:999px;color:#fff1c8;background:#1a2f46e8;
+  font:850 13px/1.1 'Nunito Variable',system-ui,sans-serif;box-shadow:0 3px 11px #0d142e75;
+}
+.valley-overview[aria-pressed=true]{background:#f4dea6;color:#344932}
+.game .quest-steps .done{background:#f3cd77}
+@media(max-height:520px) and (orientation:landscape){.valley-overview{top:64px}}
+
+.marker.region-marker.path-lantern-hit{pointer-events:auto}
+
+.world canvas.night-overlay{width:100%;height:100%;pointer-events:none;filter:none;animation:none}
+
+.path-lantern-hit .action-label{background:linear-gradient(160deg,#386753,#22483f);color:#fff3cb;border-color:#f7cf78;box-shadow:0 4px 12px #0f2329aa,0 0 14px #f8d48570}
+
+.game[data-region=night-passage] .quest-link small {display:block;font-size:.8em;line-height:1.15;}
+.game[data-region=night-passage] .quest-link svg {flex:none;}
+
+.game[data-region=night-passage]:not(.dialog-open) .quest-link{pointer-events:auto;}
+.game[data-region=night-passage] .marker.passage-hit{pointer-events:auto;touch-action:manipulation;}
+.marker.passage-hit[data-near=false] .action-label{visibility:hidden;}
+.night-passage-exit{touch-action:manipulation;}
+.night-passage-exit[data-near=true]{border-color:#ffe3a4;box-shadow:0 0 15px #f8cf7a65;}
+.night-passage-exit[data-near=false]{opacity:.9;}

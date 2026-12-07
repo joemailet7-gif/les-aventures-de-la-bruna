@@ -1,0 +1,18 @@
+.morning-transition {
+  position:absolute;
+  inset:0;
+  z-index:4;
+  pointer-events:none;
+  background:radial-gradient(ellipse at 70% 8%,#fff1bcd4,transparent 55%),
+    linear-gradient(158deg,#72517c8c,#efb37882 55%,#ffe9b430);
+  animation:bruna-morning 2.15s ease-out both;
+}
+@keyframes bruna-morning {
+  0% {opacity:1;background-color:#152641;}
+  32% {opacity:.75;background-color:#845c83;}
+  64% {opacity:.43;background-color:#f4bb76;}
+  100% {opacity:0;background-color:transparent;}
+}
+@media (prefers-reduced-motion:reduce){
+  .morning-transition {display:none;}
+}

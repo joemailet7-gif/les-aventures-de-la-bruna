@@ -1,0 +1,6 @@
+.mill-hill .sample-hit .action-label{display:none}
+.mill-hill .sample-hit[aria-label^="Entra a la botiga"][data-near=true] .action-label{display:block}
+.mill-hill .sample-hit[aria-label^="Obre la parada"][data-near=true] .action-label{display:flex;left:clamp(calc(83px - var(--x)),50%,calc(100vw - 83px - var(--x)))}
+.mill-hill canvas{filter:none}
+.mill-hill .sample-hit:focus-visible{outline:2px solid #fff1ad;border-radius:20px}
+.scene-sample .overlay:has(.chapter-workshop.storybook-panel){background:linear-gradient(180deg,#173e2960,#143d34d8),var(--storybook-woods) 70% center/cover}

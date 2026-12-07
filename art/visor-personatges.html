@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Personatges · Les aventures de la Bruna</title>
+<style>
+@font-face{font-family:Nunito;src:url("__NUNITO__") format("woff2");font-weight:200 1000;font-display:swap}
+@font-face{font-family:Fraunces;src:url("__FRAUNCES__") format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:light;color:#234639;background:#f5f0df;font:600 16px/1.45 Nunito,system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0}button{font:inherit;cursor:pointer;color:inherit}
+.shell{max-width:1360px;margin:auto;padding:25px clamp(14px,4vw,58px) 42px}
+header{border-bottom:1px solid #a690584f;padding:0 0 16px;margin:0 0 20px}
+.brand{font-size:.8rem;font-weight:900;letter-spacing:.13em;text-transform:uppercase;color:#557052}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.06;margin:0}
+h1{font-size:clamp(2.25rem,6vw,4rem);margin-top:6px}h2{font-size:clamp(1.65rem,4vw,2.45rem)}
+.layout{display:grid;grid-template-columns:minmax(280px,1fr) minmax(0,1fr);gap:clamp(14px,3vw,32px);align-items:start}
+.detail{position:sticky;top:14px;border:1px solid #b29f6e;background:#fffaf0;border-radius:20px;overflow:hidden;box-shadow:0 6px 18px #4c392218}
+.stage{height:clamp(260px,50vh,540px);position:relative;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 38%,#f4f6d8 0%,#dbe7c8 60%,#abc4a6 100%);overflow:hidden}
+.stage canvas,.stage>div,.stage>img{display:block;width:100%;height:100%;min-height:0;touch-action:none}
+.stage>img{object-fit:contain;position:absolute;inset:0;padding:20px}
+.stage [hidden],[hidden]{display:none!important}
+.detail-footer{padding:16px 18px 18px}.type{font-size:.78rem;font-weight:900;letter-spacing:.08em;color:#567150;text-transform:uppercase}
+.zone{margin:5px 0 10px;color:#567150}
+.tools,.gallery-controls,.poses,.exports{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+button.control{border:1px solid #b0bc9a;background:#fbf7e8;border-radius:10px;min-height:42px;padding:4px 11px;font-weight:850}
+button.control[aria-pressed=true]{background:#254e3a;color:#fff7da;border-color:#254e3a}
+.exports{margin-top:10px}.exports a{color:inherit;font-weight:850;text-underline-offset:3px}.exports a.control{display:inline-flex;align-items:center;text-decoration:none}button:focus-visible,a:focus-visible{outline:3px solid #a76f26;outline-offset:2px}
+.hint{margin:0 0 8px;color:#4c644b;font-size:.88rem}
+.gallery-controls{margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,127px),1fr));gap:11px}
+.card{position:relative;display:grid;grid-template-rows:1fr auto;justify-items:center;text-align:center;min-height:126px;padding:6px 6px 8px;background:#fffbef;border:1px solid #c6bd9a;border-radius:14px;font-weight:900;box-shadow:0 3px 0 #dfd4b3;transition:background .15s,border-color .15s}
+.card:hover{background:#f7edcf}.card[aria-pressed=true]{border-color:#527c53;background:#e1edce;box-shadow:0 3px 0 #84a575}
+.card img{width:100%;height:94px;object-fit:contain}.card small{position:absolute;top:5px;right:5px;font-size:.65rem;background:#eef2d8;border-radius:5px;padding:1px 4px;color:#385940}
+@media(max-width:720px){.shell{padding-top:14px}.layout{grid-template-columns:1fr}.detail{position:static}.stage{height:clamp(200px,36dvh,355px)}.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,98px),1fr))}.card img{height:75px}.card{min-height:105px}.detail-footer{padding:12px}}
+</style>
+</head>
+<body><main class="shell">
+<header><div class="brand">Les aventures de la Bruna</div><h1>Personatges</h1></header>
+<div class="layout">
+  <section class="detail" id="detail" aria-labelledby="name">
+    <div class="stage"><img id="portrait" alt=""><div id="render" hidden></div></div>
+    <div class="detail-footer">
+      <div class="type" id="kind"></div><h2 id="name" aria-live="polite"></h2><p class="zone" id="zone"></p>
+      <p class="hint" id="hint"></p>
+      <div class="tools" id="tools" aria-label="Controls del model 3D" hidden>
+        <button class="control" data-angle="0">Davant</button><button class="control" data-angle="90">Perfil</button><button class="control" data-angle="180">Darrere</button>
+        <button class="control" data-zoom=".8" aria-label="Apropa">＋</button><button class="control" data-zoom="1.25" aria-label="Allunya">−</button>
+      </div>
+      <div class="poses" id="poses" aria-label="Poses de referència" hidden></div>
+      <div class="exports"><a class="control" id="export-model" download hidden>Descarrega el GLB</a><a id="export-art" download>Descarrega la imatge</a></div>
+    </div>
+  </section>
+  <section aria-label="Galeria de personatges">
+    <div class="gallery-controls" aria-label="Filtra els personatges">
+      <button class="control" data-filter="all" aria-pressed="true">Tots</button>
+      <button class="control" data-filter="3D" aria-pressed="false">Models 3D</button>
+      <button class="control" data-filter="2D" aria-pressed="false">Il·lustracions</button>
+    </div>
+    <div class="grid" id="gallery"></div>
+  </section>
+</div></main></body></html>

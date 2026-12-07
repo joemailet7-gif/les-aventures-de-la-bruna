@@ -1,0 +1,12 @@
+.scene-sample .topbar{padding-block:max(13px,env(safe-area-inset-top)) 0;align-items:flex-start}
+.scene-sample .location{top:max(20px,env(safe-area-inset-top))}
+.scene-sample .sample-controls{display:flex;gap:7px}
+.scene-sample .sample-controls .control{display:grid;place-items:center;width:44px;height:44px}
+.scene-sample .joystick{display:block;z-index:3}
+.scene-sample .world{position:absolute;inset:0}
+.scene-sample .sample-actions{display:flex;flex-wrap:wrap;gap:8px}
+.scene-sample .marker.sample-hit{pointer-events:auto}
+.scene-sample .marker.sample-hit[data-near=false] .action-label{visibility:hidden}
+.scene-sample .marker[data-near=true] .action-label{visibility:visible}
+@media(max-width:650px){.scene-sample .location{top:calc(max(13px,env(safe-area-inset-top)) + 53px);padding:6px 12px}}
+@media(max-height:500px){.scene-sample .joystick{transform:scale(.84);transform-origin:bottom right}}

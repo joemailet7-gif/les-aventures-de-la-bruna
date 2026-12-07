@@ -1,0 +1,52 @@
+.game[data-region="workshop"] .marker.region-marker.passage-hit{pointer-events:auto;touch-action:manipulation}
+.marker.mill-spot:focus-visible{outline:2px solid #fff0a5;border-radius:20px}
+.marker.mill-spot .action-label{min-width:0;padding:7px 12px;left:clamp(calc(83px - var(--x)),50%,calc(100vw - 83px - var(--x)))}
+.marker.mill-spot[data-near=false] .action-label{visibility:hidden}
+.panel.mill-repair-panel{width:min(100%,36rem);max-height:calc(100dvh - max(24px,env(safe-area-inset-top)) - max(18px,env(safe-area-inset-bottom)));overflow:auto}
+.mill-repair-panel .panel-content{gap:0}
+.mill-repair-panel h2{margin-bottom:8px}
+.mill-station,.mill-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.mill-station{margin:0;color:#315b43;font-weight:840}
+.mill-station strong{font-size:.875em}
+.mill-instruction{background:#e5eed2;border:1px solid #abbc92;border-radius:14px;padding:9px 10px;margin:9px 0 11px;text-align:center;color:#234635;font-weight:860;line-height:1.26}
+.mill-board{position:relative;display:grid;place-items:center;min-height:clamp(124px,24dvh,208px);overflow:hidden;border:3px solid #b87e44;border-radius:21px;padding:16px 21px;background:
+  radial-gradient(ellipse at 42% 0%,#e0ad5d91,transparent 65%),
+  repeating-linear-gradient(3deg,#47281814 0 2px,transparent 3px 8px),
+  linear-gradient(168deg,#986032,#663b25 72%,#53301f);
+  box-shadow:inset 0 2px 0 #f1c379,inset 0 0 22px #4425197a,0 4px 0 #c49355;color:#fff4d0}
+.mill-definitions{position:absolute;width:0;height:0;pointer-events:none}
+.mill-rivet{position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 34% 29%,#fff5b4,#ca883f 49%,#57371f 78%);box-shadow:0 2px 3px #371a14}
+.mill-rivet:nth-of-type(1){top:9px;left:9px}.mill-rivet:nth-of-type(2){top:9px;right:9px}
+.mill-rivet:nth-of-type(3){bottom:9px;left:9px}.mill-rivet:nth-of-type(4){bottom:9px;right:9px}
+.mill-wheel-frame{display:grid;place-items:center;width:clamp(104px,19dvh,145px);aspect-ratio:1;border:8px solid #b97d40;border-radius:50%;background:radial-gradient(circle at 40% 43%,#8c5c37,#462a1c 76%);box-shadow:inset 0 0 0 2px #e9af61,inset 0 0 12px #2c160e,0 3px 0 #5c301c,0 8px 13px #32180e88}
+.mill-pocket{position:relative;width:81%;aspect-ratio:1;display:grid;place-items:center}
+.mill-pocket>*{grid-area:1/1}
+.mill-part{display:block;width:100%;height:auto;overflow:visible;fill:url(#mill-brass);stroke:#84532c;stroke-width:2.4;stroke-linejoin:round;filter:drop-shadow(0 3px 1.5px #34201280)}
+.mill-cog{fill:url(#mill-steel);stroke:#535b46}
+.mill-plate{fill:#c39867;stroke:#78543a}
+.mill-bore{fill:#5e3a23;stroke:#f9ce7a80;stroke-width:1.5}
+.mill-silhouette{fill:#3d271e;stroke:#ffd581;stroke-width:1.7;filter:none}
+.mill-orientation{transform:rotate(90deg)}
+.mill-turning{display:grid;place-items:center;transform:rotate(var(--mill-turn));transition:transform .28s cubic-bezier(.16,.76,.32,1)}
+.mill-turning svg{width:100%}
+.mill-fitted{opacity:0;transform:translateY(-13px);transition:transform .22s ease-out,opacity .22s ease-out}
+.mill-board[data-fitted=true] .mill-fitted{opacity:1;transform:none}
+.mill-board[data-locked=true] .mill-pocket,.mill-board[data-locked=true] .mill-track-slot:last-child{filter:drop-shadow(0 0 7px #ffe6a285)}
+.mill-point{position:absolute;left:calc(50% + clamp(63px,11dvh,84px));font-size:clamp(20px,5vw,36px);color:#ffdc81;text-shadow:0 2px 1px #642e1c}
+.mill-pattern{width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.mill-track-slot{display:grid;place-items:center;aspect-ratio:1;border:1px solid #da9a53;border-radius:10px;background:#57311f;box-shadow:inset 0 1px 5px #2f1b1a99;padding:5px}
+.mill-track-slot.missing{border:2px dashed #ffd482}
+.mill-slot-empty{font-weight:900;font-size:clamp(20px,4vw,36px)}
+.mill-feedback{color:#395741;font-size:.94rem;text-align:center;font-weight:810;margin:9px 0;min-height:1.3em;line-height:1.25}
+.mill-options,.mill-interactions{display:grid;gap:8px;justify-content:center}
+.mill-options{grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+.mill-options[hidden],.mill-start[hidden]{display:none}
+.mill-choice{display:grid;justify-items:center;gap:3px;align-content:center;min-height:68px;border:1px solid #bfa172;border-radius:13px;background:linear-gradient(#fffaff,#f4e3bf);box-shadow:0 3px 0 #cfb181;color:#273d32;font:inherit;font-weight:800;font-size:clamp(.65rem,2.7vw,.88rem);padding:4px;line-height:1.14;touch-action:manipulation}
+.mill-choice:focus-visible,.mill-turn:focus-visible{outline:3px solid #c2832b;outline-offset:2px}
+.mill-choice svg{width:clamp(30px,7vw,46px)}
+.mill-turn,.mill-start{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px}
+.mill-actions{justify-content:center;margin-top:12px}
+.mill-actions button{margin:0;min-height:44px}
+.mill-start{background:linear-gradient(#e9b64d,#d99935);color:#284332;box-shadow:0 3px 0 #ab7235}
+@media(prefers-reduced-motion:reduce){.mill-turning,.mill-fitted{transition:none}}
+@media(max-height:500px){.mill-board{min-height:108px;padding-block:8px}.mill-wheel-frame{width:88px}}

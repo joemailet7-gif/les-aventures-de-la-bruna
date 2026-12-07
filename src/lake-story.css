@@ -1,0 +1,186 @@
+/* Els reptes de la porta i el mapa de la clariana. */
+.lake-puzzle{flex:1;min-height:0;grid-template-rows:auto minmax(0,1fr) auto;text-align:center}
+.lake-puzzle .storybook-header{text-align:left}
+.lake-puzzle-board{
+  display:flex;flex-direction:column;justify-content:center;gap:var(--story-gap);min-height:0;
+  overflow:auto;padding:4px;scrollbar-width:thin
+}
+.lake-puzzle-board>.storybook-inset{
+  margin:0;padding:8px 11px;font-size:clamp(13px,3.65vw,20px);font-weight:850
+}
+.gate-inscription{
+  display:flex;justify-content:space-evenly;align-items:center;gap:4px;
+  min-height:clamp(45px,11dvh,90px);border:3px solid #c69258;border-radius:13px;
+  background:repeating-linear-gradient(5deg,#fff0 0 7px,#1a100518 9px 13px),linear-gradient(#844b32,#5f3927);
+  box-shadow:inset 0 2px #e6b88770,0 4px 0 #9a6a47;color:#ffdf91
+}
+.gate-inscription span{font:750 clamp(22px,8vw,46px)/1 Georgia,serif;text-shadow:0 2px #31190e}
+.gate-legend,.gate-phrase,.lost-tools{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+.gate-legend .lab-btn,.gate-phrase .lab-btn,.gate-phrase span,.lost-controls .lab-btn,.lost-tools .lab-btn{
+  min-height:42px;padding:5px 9px;border:1px solid #a1b194;border-radius:12px;color:#26523f;
+  background:linear-gradient(#fffdef,#e2e9ca);box-shadow:0 2px 0 #9eae8d;font-weight:850
+}
+.gate-legend b{font-size:1.14em;color:#896025}
+.gate-phrase{
+  min-height:54px;align-items:center;padding:5px;border:2px dashed #c3ab77;border-radius:15px;background:#fffae4
+}
+.gate-phrase>span{display:grid;place-items:center;min-width:33px;color:#a18858}
+
+.forest-lock-board{align-items:center}
+.forest-lock-board>.storybook-inset{width:100%;max-width:530px}
+.lock-board{
+  position:relative;width:min(100%,420px);margin:clamp(4px,1.5dvh,12px) auto 0;
+  isolation:isolate;filter:drop-shadow(0 12px 10px #39231241)
+}
+.lock-shackle{
+  display:block;position:relative;width:52%;height:clamp(48px,10dvh,90px);margin:0 auto -17px;
+  transform-origin:18% 94%;overflow:visible
+}
+.lock-case{
+  position:relative;padding:clamp(9px,2dvh,17px) clamp(9px,3.6vw,23px) clamp(10px,2.7dvh,22px);
+  border:2px solid #5b351d;border-radius:clamp(16px,5vw,32px);
+  background:
+    radial-gradient(ellipse at 4% 92%,#37554d8a,transparent 39%),
+    radial-gradient(ellipse at 89% 10%,#546f5f8e,transparent 37%),
+    repeating-linear-gradient(174deg,#3f221117 0 1px,transparent 1px 4px),
+    linear-gradient(133deg,#9b5f33,#e9be77 21%,#c48c4a 46%,#80502c 75%,#b68146);
+  box-shadow:inset 0 0 0 3px #734925,inset 0 5px 5px #ffdb96,inset 0 -9px 7px #382219a6,0 6px 0 #71451f;
+  transition:box-shadow .42s
+}
+.lock-case::before,.lock-case::after{
+  content:'';position:absolute;bottom:11%;width:clamp(8px,3vw,14px);aspect-ratio:1;border-radius:50%;
+  background:linear-gradient(140deg,transparent 45%,#70441d 47% 56%,transparent 59%),radial-gradient(circle at 30% 20%,#fff0b6,#c4813c 65%,#51301b);
+  box-shadow:0 1px 2px #3e2914
+}
+.lock-case::before{left:8%}.lock-case::after{right:8%}
+.lock-engraving{
+  display:flex;gap:7px;align-items:center;justify-content:center;margin:0 auto clamp(5px,1.2dvh,10px);
+  width:78%;color:#5b3b24;filter:drop-shadow(0 1px #f0bf74)
+}
+.lock-engraving svg:last-child{scale:-1 1}.lock-engraving i{height:1px;flex:1;background:currentColor}
+.lock-wheels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(4px,1.8vw,12px)}
+.lock-wheel{position:relative;display:grid;justify-items:stretch;min-width:0}
+.lock-wheel-window{
+  --cell:clamp(27px,6.2dvh,55px);
+  position:relative;height:calc(var(--cell)*2.35);overflow:hidden;
+  border:2px solid #553419;border-radius:10px;
+  background:linear-gradient(#2a1a14,#5d3a26 43%,#775335 53%,#2e1b13);
+  color:#f5dca7;box-shadow:inset 0 0 9px #170e08,0 1px 0 #f2cb89a7;
+  touch-action:none;cursor:ns-resize;user-select:none
+}
+.lock-wheel-window::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(#1c110ed9,transparent 37% 63%,#1c110ee2)
+}
+.lock-wheel-window:focus-visible{outline:2px solid #fff0a8;outline-offset:2px}
+.lock-wheel[data-dragging] .lock-wheel-window{cursor:grabbing}
+.lock-wheel-strip{
+  position:absolute;top:50%;left:0;right:0;
+  transform:translateY(calc(-50% + var(--roll,0px)));pointer-events:none
+}
+.lock-symbol{
+  display:grid;place-items:center;height:var(--cell);border-block:1px solid #e0b47226;
+  background:linear-gradient(95deg,#14100e45,#ffc2650c,#ffc46c18,#28190e52)
+}
+.lock-symbol:nth-child(2){color:#fff0c6}
+.lock-symbol svg{width:clamp(18px,7vw,35px);height:clamp(18px,7vw,35px);filter:drop-shadow(0 2px 1px #1c100b)}
+.lock-arrow{
+  display:grid;place-items:center;min-width:0;height:clamp(28px,5.8dvh,44px);
+  background:none;border:0;color:#ffebc2;padding:0;
+  text-shadow:0 1px #644327;filter:drop-shadow(0 1px #422718)
+}
+.lock-arrow.up svg{rotate:180deg}
+.lock-arrow:hover:not(:disabled),.lock-arrow:focus-visible{color:#fff8d8;background:#281a104d;border-radius:9px}
+.lock-pin{
+  display:grid;place-items:center;position:absolute;pointer-events:none;inset:auto 0 0;margin:auto;
+  width:22px;height:22px;border:1px solid #f9e4a6;border-radius:50%;
+  background:#3d5138;color:#fff6bd;opacity:0;transform:scale(.7);transition:opacity .2s,transform .2s
+}
+.lock-wheel[data-fixed] .lock-wheel-window{background:radial-gradient(ellipse,#ffdf82,#9e5d23 60%,#503219);box-shadow:0 0 12px #ffdc85c0,inset 0 0 4px #ffd777;cursor:default}
+.lock-wheel[data-fixed] .lock-symbol:nth-child(2){color:#fffbe0;filter:drop-shadow(0 0 8px #fff0a4);border-color:#fff3b5b8}
+.lock-wheel[data-fixed] .lock-pin{opacity:1;transform:scale(1)}
+.lock-wheel[data-fixed] .lock-arrow{visibility:hidden}
+.lock-wheel[data-waiting]{opacity:.64}
+.lock-wheel[data-waiting] .lock-wheel-window{cursor:default}
+.lock-medallion{
+  display:grid;place-items:center;width:clamp(24px,8vw,39px);aspect-ratio:1;margin:3px auto 0;border-radius:50%;
+  border:1px solid #633c23;background:radial-gradient(circle at 32% 26%,#efd394,#a56a34 72%);
+  box-shadow:0 1px 2px #55311a,inset 0 0 0 2px #e2ad60
+}
+.lock-keyhole{
+  width:49%;aspect-ratio:.82;background:#4a2e1c;
+  clip-path:polygon(30% 0,70% 0,89% 17%,89% 39%,66% 57%,80% 100%,20% 100%,34% 57%,11% 39%,11% 17%)
+}
+.lock-board[data-unlocked] .lock-case{
+  animation:lock-glow 1.2s both;
+  box-shadow:inset 0 0 0 3px #dba957,inset 0 0 19px #ffd46b,0 6px 0 #87531f,0 0 27px #f9be50
+}
+.lock-board[data-unlocked] .lock-shackle{animation:lock-release .85s .14s cubic-bezier(.2,.82,.2,1.18) both}
+.lock-board[data-unlocked] .lock-medallion{background:#ffe7a4;box-shadow:0 0 16px #ffe687}
+@keyframes lock-release{0%{transform:none}40%{transform:translateY(-6px)}100%{transform:translateY(-6px) rotate(-12deg)}}
+@keyframes lock-glow{45%{filter:brightness(1.26)}}
+.lock-progress{min-height:24px;margin:clamp(7px,1.8dvh,16px) auto 2px;color:#365338;font-weight:900;text-align:center}
+.lock-clues{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 10px;width:min(100%,420px);text-align:center}
+.lock-clues[hidden]{display:none}
+.lock-clues p{grid-column:1/-1;margin:0;font:900 clamp(.92rem,4vw,1.09rem)/1.2 'Nunito Variable',sans-serif}
+.lock-clue-rows{display:grid;gap:4px}
+.lock-clue-row{display:flex;justify-content:center;align-items:center;gap:clamp(9px,3.5vw,25px);
+  min-height:32px;padding:3px 9px;border:1px solid #bba06c;border-radius:10px;color:#384c31;background:#f9edc9}
+.lock-clue-row svg{width:24px;height:24px;flex:none}
+.lock-clues .lock-submit{min-height:44px;padding-inline:8px;white-space:normal}
+.forest-lock-board[data-deduction]>.storybook-inset{display:none}
+.forest-lock-board[data-deduction] .lock-shackle{height:clamp(43px,8dvh,72px)}
+.forest-lock-board[data-deduction] .lock-case{padding-block:8px}
+.forest-lock-board[data-deduction] .lock-wheel-window{--cell:clamp(23px,4.2dvh,46px)}
+.forest-lock-board[data-deduction] .lock-arrow{height:clamp(23px,3.8dvh,42px)}
+.forest-lock-board[data-deduction] .lock-progress{margin:5px auto 0}
+.storybook-actions:has(.lock-return){display:flex;justify-content:center}
+
+.lake-puzzle :disabled{opacity:.55}
+.lost-map-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(86px,.31fr);gap:8px;align-items:center}
+.lost-map{display:block;min-width:0;max-height:min(47dvh,430px);width:100%;border:3px solid #8b744b;border-radius:17px;background:#a7ba77;box-shadow:0 3px #735a38}
+.lost-compass{display:grid;min-width:0;gap:7px;justify-items:stretch}
+.lost-rose{
+  display:grid;grid-template-columns:1fr 1fr 1fr;justify-items:center;align-items:center;aspect-ratio:1;
+  border:3px solid #b68646;border-radius:50%;background:#fff1c8;color:#42634e;font:900 clamp(12px,4vw,23px) Georgia
+}
+.lost-rose b{grid-column:1/-1}.lost-rose b:first-child,.lost-rose i{color:#b34334}
+.lost-controls{display:grid;grid-template-columns:1fr;gap:4px}
+.lost-controls .lab-btn{padding:3px;min-height:31px;font-size:clamp(11px,3vw,15px)}
+.forest-opening{position:absolute;inset:0;z-index:50;display:grid;place-content:center;gap:11px;text-align:center;color:#fae9b5;isolation:isolate;pointer-events:auto}
+.forest-opening::before{content:'';position:absolute;inset:0;z-index:-1;background:#0b1219;animation:forest-curtain 2.95s both}
+.forest-opening span,.forest-opening strong{animation:forest-title 2.95s both}
+.forest-opening span{font:900 clamp(11px,3.1vw,17px) 'Nunito Variable',sans-serif;letter-spacing:.18em}
+.forest-opening strong{font:750 clamp(34px,7vw,96px)/1.02 Fraunces,Georgia,serif}
+@keyframes forest-curtain{0%,25%{opacity:0}68%,100%{opacity:1}}
+@keyframes forest-title{0%,59%{opacity:0;transform:translateY(5px)}82%,100%{opacity:1;transform:none}}
+.map-cinematic{width:min(94%,550px);text-align:center}
+.found-map{position:relative;padding:4px 0;isolation:isolate}
+.found-map svg{width:100%;height:clamp(188px,48dvh,365px);filter:drop-shadow(0 6px 10px #50381d46);transition:transform .8s}
+.map-closeup .found-map svg{transform:scale(1.055)}
+.map-party{position:absolute;z-index:1;left:5%;bottom:-2px;display:flex;align-items:flex-end;gap:2px;pointer-events:none}
+.map-party img{width:clamp(30px,10vw,65px);height:auto;filter:drop-shadow(0 2px 3px #4530218a)}
+.map-party img:first-child{width:clamp(45px,14vw,96px)}
+.discovered-route-back,.discovered-route{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.discovered-route-back{stroke:#9d7a48;stroke-width:2.2}
+.discovered-route{stroke:#ffe677;stroke-width:1.35;stroke-dasharray:1;stroke-dashoffset:1;animation:map-route 2s .48s ease-out forwards}
+@keyframes map-route{to{stroke-dashoffset:0}}
+.gla-waypoint{min-height:39px}
+@media(max-height:540px) and (orientation:landscape){
+  .lake-puzzle-board{justify-content:start}
+  .lake-puzzle .storybook-actions .answer-seal{min-height:54px}
+  .lost-map-layout{grid-template-columns:1fr 1fr}
+  .lost-map{max-height:43dvh}
+  .lost-compass{grid-template-columns:75px 1fr;align-items:center}
+  .lost-controls{grid-template-columns:1fr 1fr}
+  .lock-board{max-width:255px}
+  .lock-shackle{height:35px}
+}
+@media(prefers-reduced-motion:reduce){
+  .lock-board[data-unlocked] .lock-shackle{animation:none;transform:translateY(-6px) rotate(-12deg)}
+  .lock-board[data-unlocked] .lock-case{animation:none}
+  .lock-pin{transition:none}
+  .forest-opening::before,.forest-opening span,.forest-opening strong{animation-duration:.25s}
+  .found-map svg{transition:none}
+  .discovered-route{animation:none;stroke-dashoffset:0}
+}

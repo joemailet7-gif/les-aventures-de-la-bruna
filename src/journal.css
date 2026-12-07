@@ -1,0 +1,100 @@
+[data-mode=journal] .overlay{align-items:center;background:#142c30ba;padding:12px}
+.panel.journal-panel{
+  --ink:#3f3125;--moss:#315744;
+  display:block;width:min(100%,850px);max-height:calc(100dvh - 24px);
+  padding:0 12px 15px;border:1px solid #917751;border-radius:15px 18px 20px 16px;
+  background:repeating-linear-gradient(39deg,#fff1c605 0 1px,transparent 1px 4px),linear-gradient(125deg,#65563c,#382b24 82%);
+  color:var(--ink);box-shadow:0 20px 70px #0a1b1ad9,inset 0 0 0 3px #32261e80;
+}
+.journal-cover{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;padding:10px 5px 0}
+.journal-nav{display:flex;gap:5px;align-items:end}
+.journal-nav button{
+  display:inline-flex;align-items:center;gap:6px;min-height:43px;padding:5px 13px;
+  border:1px solid #b0af7a;border-bottom:0;border-radius:9px 9px 0 0;
+  background:#566950;color:#fff5db;font-size:13px;
+}
+.journal-nav button[aria-pressed=true]{background:#f4e8c9;color:#423725}
+.journal-close{
+  display:grid;place-items:center;width:43px;height:43px;margin-bottom:3px;
+  border:1px solid #ae9867;border-radius:50%;background:#4e3d2b;color:#fff1c8;
+}
+.journal-close:hover,.journal-nav button:hover{filter:brightness(1.12)}
+.journal-panel .journal-close:focus-visible,.journal-panel .journal-nav button:focus-visible{outline-color:#ffedb9;outline-offset:-4px}
+.journal-binding{
+  position:relative;display:grid;grid-template-columns:1fr 1fr;
+  border-radius:8px 9px 11px 8px;
+  box-shadow:0 3px #d3bc91,0 5px #9c805b,0 7px #d0b58a,0 9px #a48862,0 12px 14px #211d17a6;
+}
+.journal-leaf{
+  min-width:0;min-height:390px;padding:27px clamp(18px,3.2vw,38px) 30px;
+  background-color:#f6ebce;
+  background-image:repeating-linear-gradient(0deg,transparent 0 28px,#99734a13 28px 29px),radial-gradient(ellipse at 40% 23%,#fff7e6,#eddbb4);
+}
+.journal-left{border-radius:7px 0 0 9px;box-shadow:inset -12px 0 20px -16px #583a23}
+.journal-right{border-radius:0 8px 9px 0;box-shadow:inset 11px 0 19px -15px #614124}
+.journal-binding:after{
+  content:'';position:absolute;inset:0 auto 0 50%;width:5px;transform:translateX(-50%);
+  background:linear-gradient(90deg,transparent,#73593653,transparent);pointer-events:none;
+}
+.journal-panel h2,.journal-panel h3{font-family:'Fraunces',Georgia,serif;color:#3b4931}
+.journal-panel h2{margin:5px 0 15px;font-size:clamp(28px,4vw,47px);line-height:1.03;letter-spacing:-.024em}
+.journal-panel h3{font-size:clamp(22px,3vw,29px);line-height:1.1;margin:0 0 12px}
+.journal-kicker{font-size:11px;font-weight:900;letter-spacing:.12em;color:#655233}
+.journal-totals{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;font-weight:900;color:#5c563b;padding:0 0 11px;border-bottom:1px dashed #a08a60}
+.journal-totals span{display:inline-flex;align-items:center;gap:4px}
+.journal-current{margin-top:21px}
+.journal-current h3{margin:5px 0 7px}
+.journal-current p{margin-bottom:11px}
+.journal-step{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:#584b35;font-size:13px}
+.journal-marks{display:flex;gap:4px}
+.journal-marks i{
+  display:grid;place-items:center;width:25px;height:24px;border-radius:50%;
+  border:1px dashed #9d875e;color:#716240;
+}
+.journal-marks .inked{color:#36573a;border:1px solid #7f9b64;background:#ced8ac}
+.journal-continue{margin-top:14px;background:var(--moss);border-radius:5px 11px 8px 7px}
+.journal-right h3{margin-bottom:17px}
+.journal-right h3 small{white-space:nowrap;color:#6b5e44;font:900 12px 'Nunito Variable',sans-serif;margin-left:5px}
+.journal-seals{display:grid;gap:17px}
+.seal{display:flex;align-items:center;gap:12px;margin:0;min-width:0}
+.seal-portrait{
+  position:relative;display:grid;place-items:center;flex:none;width:91px;height:85px;border:1px solid #a19270;border-radius:50%;
+  background:radial-gradient(ellipse,#fff4d4,#e4d2ac);transform:rotate(-5deg);
+}
+.seal:nth-child(even) .seal-portrait{transform:rotate(5deg)}
+.seal-portrait img{display:block;width:100%;height:100%;object-fit:contain;padding:4px;filter:sepia(.75) saturate(.63);opacity:.66}
+.seal.earned .seal-portrait{background:radial-gradient(ellipse,#f7efc6,#c9d1a2);border-color:#819059}
+.seal.earned img{filter:none;opacity:1}
+.seal-ink{
+  position:absolute;right:-5px;bottom:-3px;display:grid;place-items:center;width:34px;height:34px;
+  border:3px double #a08659;border-radius:50%;background:#ede0bd;color:#6a593c;
+}
+.seal.earned .seal-ink{background:#f1d28a;color:#35543b;border-color:#597143}
+.seal figcaption{font:700 18px/1.15 'Fraunces',Georgia,serif}
+.seal figcaption small{display:block;margin-top:4px;color:#665b43;font:800 12px 'Nunito Variable',sans-serif}
+@media(max-width:620px){
+  .panel.journal-panel{padding:0 8px 13px}
+  .journal-cover{padding:7px 2px 0}
+  .journal-nav button{padding-inline:7px;font-size:12px;gap:4px}
+  .journal-nav button svg{width:15px}
+  .journal-close{width:44px;height:44px}
+  .journal-binding{grid-template-columns:1fr}
+  .journal-binding:after{display:none}
+  .journal-leaf{min-height:0;padding:17px 15px 19px;box-shadow:none}
+  .journal-left{border-radius:6px 6px 0 0}
+  .journal-right{border-radius:0 0 6px 6px;border-top:1px dashed #a68f63}
+  .journal-panel h2{font-size:clamp(27px,8vw,36px);margin-bottom:9px}
+  .journal-current{margin-top:12px}
+  .journal-right h3{margin-bottom:10px}
+  .journal-seals{gap:9px}
+  .seal-portrait{width:58px;height:56px}
+  .seal-ink{width:26px;height:26px}
+  .seal-ink svg{width:15px}
+  .seal figcaption{font-size:16px}
+  .journal-map{max-width:360px;margin-inline:auto}
+}
+
+.journal-party { margin-top: 16px; }
+.journal-party ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 6px 0 0; padding: 0; }
+.journal-party li { display: flex; align-items: center; gap: 3px; padding: 1px 9px 1px 3px; border: 1px solid #ba9b68; border-radius: 12px; background: #f9e9be; font-weight: 800; }
+.journal-party img { width: 42px; height: 42px; object-fit: contain; }

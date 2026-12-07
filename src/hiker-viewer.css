@@ -1,0 +1,86 @@
+.mountain-dialogue-art {
+  display:grid;
+  align-items:end;
+  margin:0;
+  overflow:hidden;
+  border-radius:16px;
+  background:radial-gradient(ellipse at 50% 90%,#e9edb1,#c5e4c9 65%,#d6edec);
+}
+.mountain-dialogue-art img {
+  width:100%;
+  height:clamp(115px,24dvh,195px);
+  object-fit:contain;
+  object-position:center bottom;
+}
+.mountain-dialogue-art figcaption {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  padding:.28rem max(12%,35px);
+  font-size:.87rem;
+  font-weight:900;
+  color:#36553d;
+}
+.chapter-finale.mountain img.mountain-duo {max-width:100%;height:150px;object-fit:contain;}
+.hiker-viewer {
+  display:grid;
+  gap:.65rem;
+}
+.hiker-portraits {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:.55rem;
+}
+.hiker-portraits button,
+.hiker-replay {
+  min-height:44px;
+  min-width:0;
+  font:inherit;
+  font-weight:800;
+  color:#31513e;
+  background:#fffae3;
+  border:1px solid #aa9e6f;
+  border-radius:12px;
+  cursor:pointer;
+}
+.hiker-portraits button[aria-pressed=true]{
+  color:#fff6d0;
+  background:#365b44;
+  border-color:#284c38;
+  box-shadow:inset 0 -3px #243f33;
+}
+.hiker-stage {
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:35dvh;
+  aspect-ratio:1.46;
+  object-fit:contain;
+  border-radius:16px;
+  border:1px solid #97aa85;
+  background:
+    radial-gradient(ellipse at 51% 87%,#ecebb4 0,transparent 38%),
+    radial-gradient(ellipse at 26% 2%,#f9e7ab 0,transparent 46%),
+    radial-gradient(ellipse at 80% 100%,#83ad81 0,transparent 48%),
+    linear-gradient(165deg,#c8e8e7 4%,#afcfac 50%,#8cb284 70%,#b8d596);
+}
+.hiker-tools {
+  display:grid;
+  grid-template-columns:minmax(0,2fr) minmax(0,1fr);
+  gap:.5rem;
+  align-items:end;
+}
+.hiker-tools label {display:grid;gap:.22rem;font-size:.82rem;font-weight:850;}
+.hiker-tools select {
+  width:100%;
+  min-height:44px;
+  padding:0 .5rem;
+  border-radius:10px;
+  border:1px solid #a89b70;
+  background:#fff8e0;
+  color:#2e4637;
+  font:inherit;
+  font-weight:750;
+}
+.game-menu[data-page="hiker-viewer"] .menu-footer {
+  margin-top:.75rem;
+}
