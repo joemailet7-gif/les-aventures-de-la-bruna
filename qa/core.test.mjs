@@ -45,7 +45,7 @@ import { marcelMotion } from '../src/marcel-motion'
 import { ribbonSequence, ribbonAnswer } from '../src/festival-ribbons'
 import { coneSequence, coneAnswer } from '../src/hockey-cones'
 import { ForestAudio } from '../src/audio'
-import { adventureTracks, defaultMusic, menuTrack, musicTracks } from '../src/music'
+import { adventureTracks, defaultMusic, defaultMusicVolume, menuTrack, musicGain, musicTracks } from '../src/music'
 import { shareCount, shareCounts, shareMatches } from '../src/cave-share'
 import { gardenPattern, patternAnswer } from '../src/garden-pattern'
 import { musicNotes, musicPattern, musicAnswer, musicPage } from '../src/cave-music'
@@ -3149,8 +3149,16 @@ test('la música de fons combina el tema del menú amb les dues melodies d’ave
   assert.deepEqual(adventureTracks.map(t=>t.file),['media/musica-aventura-1.mp3','media/musica-aventura-2.mp3'])
 
   const player=new ForestAudio(false,'soundtrack')
+  assert.equal(defaultMusicVolume,20)
+  assert.equal(player.musicGain(),musicGain(20))
+  assert.ok(player.musicGain()<.12)
   assert.equal(player.currentMusicFile(),null)
   player.setScene('menu')
+  assert.equal(player.currentMusicFile(),'media/musica-menu.mp3')
+  player.setMusicVolume(0)
+  assert.equal(player.currentMusicFile(),null)
+  player.setMusicVolume(50)
+  assert.equal(player.musicGain(),musicGain(50))
   assert.equal(player.currentMusicFile(),'media/musica-menu.mp3')
   player.setScene('adventure')
   assert.equal(player.currentMusicFile(),'media/musica-aventura-1.mp3')
@@ -3167,10 +3175,26 @@ test('la música de fons combina el tema del menú amb les dues melodies d’ave
   player.setMusic('silent')
   assert.equal(player.currentMusicFile(),null)
 
+  const oldWindow=globalThis.window,oldDocument=globalThis.document
+  globalThis.window={}
+  globalThis.document={baseURI:'https://bruna.test/'}
+  try{
+    const options=gameMenu('options',{...testProgress('forest',false,{variant:0,muted:false,music:'soundtrack'}),musicVolume:30},'El bosc dels nombres','',false,false)
+    assert.match(options,/data-music-volume/)
+    assert.match(options,/data-action="menu-music-step"/)
+    assert.match(options,/30%/)
+  }finally{globalThis.window=oldWindow;globalThis.document=oldDocument}
+
   const prev=memory.get(key)
   try{
     memory.set(key,JSON.stringify({...testProgress('forest',false,{variant:0,muted:false,music:'off'}),music:'off'}))
     assert.equal(new Save().current.music,'soundtrack')
+    assert.equal(new Save().current.musicVolume,defaultMusicVolume)
+    const volSave=new Save()
+    assert.equal(volSave.setMusicVolume(45),true)
+    assert.equal(new Save().current.musicVolume,45)
+    assert.equal(volSave.restart(),true)
+    assert.equal(new Save().current.musicVolume,45)
     memory.set(key,JSON.stringify({...testProgress('forest',false,{variant:0,muted:false,music:'silent'}),music:'silent'}))
     assert.equal(new Save().current.music,'silent')
   }finally{

@@ -16,7 +16,7 @@ import { isNewGame } from './game-library'
 import { isFieldId, type FieldId } from './field-games'
 import { availableField, type FieldScope } from './field-interface'
 import './field-games.css'
-import { defaultMusic, isMusicId } from './music'
+import { defaultMusic, defaultMusicVolume, isMusicId, normalizeMusicVolume } from './music'
 import { preloadExplorer } from './bruna-appearance'
 import { mapGestureSeconds, type MapReader } from './map-gesture'
 import { isMusicChallenge, musicPattern } from './cave-music'
@@ -86,7 +86,7 @@ const playerSave=previewStage
 if(previewStage)root.setAttribute('data-test-session','')
 let mapVisitBase:Save|undefined
 let save=playerSave
-const audio=new ForestAudio(save.current.muted,save.current.music??defaultMusic)
+const audio=new ForestAudio(save.current.muted,save.current.music??defaultMusic,save.current.musicVolume??defaultMusicVolume)
 let world:GameWorld|undefined
 let regionalWorld:RegionWorld|SerpentWorld|undefined
 let region:NewChapter|null=null
@@ -344,6 +344,23 @@ function menuAction(action:string,value:string) {
     }else ui.menuStatus('No s’ha pogut desar la selecció.')
     return
   }
+  if(action==='menu-music-volume-live'&&menuPage==='options'){
+    const next=normalizeMusicVolume(Number(value))
+    if(next>0&&(save.current.music??defaultMusic)==='silent')audio.setMusic('soundtrack')
+    audio.setMusicVolume(next)
+    audio.start()
+    return
+  }
+  if((action==='menu-music-volume'||action==='menu-music-step')&&menuPage==='options'){
+    const next=normalizeMusicVolume(action==='menu-music-step'?normalizeMusicVolume(save.current.musicVolume)+Number(value):Number(value))
+    const enable=next>0&&(save.current.music??defaultMusic)==='silent'
+    if(enable){save.setMusic('soundtrack');audio.setMusic('soundtrack')}
+    save.setMusicVolume(next)
+    audio.setMusicVolume(next)
+    audio.start()
+    ui.menuMusicVolume(next,enable?true:undefined)
+    return
+  }
   if(action==='menu-music'&&(menuPage==='admin'||menuPage==='admin-music')&&isMusicId(value)){
     if(save.setMusic(value)){audio.setMusic(value);audio.start();ui.menuMusic(value,save.current.muted?'El so general està silenciat. Activa’l per escoltar la música.':value==='silent'?'Música desactivada.':value==='soundtrack'?'Banda sonora activada.':'Melodia seleccionada.')}
     else ui.menuMusic(save.current.music??defaultMusic,'No s’ha pogut desar la selecció.')
@@ -401,6 +418,7 @@ function menuAction(action:string,value:string) {
     ui.progress(save.current)
     audio.setMuted(save.current.muted)
     audio.setMusic(save.current.music??defaultMusic)
+    audio.setMusicVolume(save.current.musicVolume??defaultMusicVolume)
     ui.clearNotice()
     journalFromMenu=false
     if(launchAdventure){
@@ -430,6 +448,7 @@ async function switchSave(next:Save) {
   ui.progress(save.current)
   audio.setMuted(save.current.muted)
   audio.setMusic(save.current.music??defaultMusic)
+  audio.setMusicVolume(save.current.musicVolume??defaultMusicVolume)
   await startWorld(root.dataset.graphics==='webgl')
 }
 

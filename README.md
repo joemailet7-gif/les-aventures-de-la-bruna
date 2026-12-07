@@ -2,7 +2,7 @@
 
 ## Música de fons del menú i de l’aventura
 
-El joc incorpora música de fons en MP3: una melodia per al menú principal (`public/media/musica-menu.mp3`) i dues melodies que s’alternen contínuament durant l’aventura i els jocs (`public/media/musica-aventura-1.mp3` i `public/media/musica-aventura-2.mp3`). La música s’atura automàticament durant el vídeo d’introducció i els reptes musicals, i es pot activar o desactivar des d’**Opcions** o triar per separat a **Administració → Música**.
+El joc incorpora música de fons en MP3 a un volum suau (20% per defecte) perquè els efectes de so se sentin amb claredat: una melodia per al menú principal (`public/media/musica-menu.mp3`) i dues melodies que s’alternen contínuament durant l’aventura i els jocs (`public/media/musica-aventura-1.mp3` i `public/media/musica-aventura-2.mp3`). La música s’atura automàticament durant el vídeo d’introducció i els reptes musicals, i es pot activar, desactivar o ajustar en volum (del 0% al 100%) des d’**Opcions**, o triar per separat a **Administració → Música**.
 
 ## Menú d’inici i partides de jocs
 

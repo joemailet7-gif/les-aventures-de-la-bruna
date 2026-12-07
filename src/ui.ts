@@ -216,7 +216,7 @@ export class UI {
       switch(btn.dataset.action) {
         case 'menu-book':case 'menu-field':case 'menu-field-play':case 'field-exit':case 'field-play':
           actions.menu(btn.dataset.action,btn.dataset.value??'');break
-        case 'save':case 'restart':case 'restart-confirm':case 'menu-adventure':case 'adventure-continue':case 'adventure-new':case 'menu-games':case 'menu-back':case 'menu-controls':case 'menu-questions':case 'menu-mute':case 'menu-music':case 'menu-music-toggle':case 'menu-admin':case 'character-variant':case 'menu-admin-games':case 'menu-admin-music':case 'menu-options':case 'menu-catalog':case 'menu-bedroom':case 'lab-new':case 'lab-existing':case 'lightwood-enter':case 'test-start':case 'test-valley':case 'test-completed':case 'test-exit':case 'story-intro':
+        case 'save':case 'restart':case 'restart-confirm':case 'menu-adventure':case 'adventure-continue':case 'adventure-new':case 'menu-games':case 'menu-back':case 'menu-controls':case 'menu-questions':case 'menu-mute':case 'menu-music':case 'menu-music-toggle':case 'menu-music-step':case 'menu-admin':case 'character-variant':case 'menu-admin-games':case 'menu-admin-music':case 'menu-options':case 'menu-catalog':case 'menu-bedroom':case 'lab-new':case 'lab-existing':case 'lightwood-enter':case 'test-start':case 'test-valley':case 'test-completed':case 'test-exit':case 'story-intro':
           actions.menu(btn.dataset.action,btn.dataset.value??'');break
         case 'journal-progress':actions.journal(false);break
         case 'journal-map':actions.journal(true);break
@@ -1790,7 +1790,20 @@ export class UI {
       other.onclick=()=>{index=1-index;show()}
       show()
     }
-    this.modal.onchange=this.modal.ondragstart=this.modal.ondragend=this.modal.ondragover=this.modal.ondrop=null
+    this.modal.oninput=this.modal.onchange=this.modal.ondragstart=this.modal.ondragend=this.modal.ondragover=this.modal.ondrop=null
+    if(page==='options'){
+      this.modal.oninput=event=>{
+        const input=event.target
+        if(input instanceof HTMLInputElement&&input.hasAttribute('data-music-volume')){
+          $(this.modal,'.menu-volume-value').textContent=`${input.value}%`
+          this.actions.menu('menu-music-volume-live',input.value)
+        }
+      }
+      this.modal.onchange=event=>{
+        const input=event.target
+        if(input instanceof HTMLInputElement&&input.hasAttribute('data-music-volume'))this.actions.menu('menu-music-volume',input.value)
+      }
+    }
     if(page==='admin')this.modal.onchange=event=>{
       const input=event.target
       if(input instanceof HTMLInputElement&&input.dataset.valleyAmbient)setComparisonFlag(input.dataset.valleyAmbient,input.checked)
@@ -1822,6 +1835,19 @@ export class UI {
   menuMusic(selected:string,message:string) {
     this.modal.querySelectorAll<HTMLButtonElement>('[data-action="menu-music"]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.value===selected)))
     $(this.modal,'.music-status').textContent=message
+  }
+  menuMusicVolume(volume:number,musicActive?:boolean) {
+    const slider=this.modal.querySelector<HTMLInputElement>('[data-music-volume]')
+    if(slider)slider.value=String(volume)
+    const readout=this.modal.querySelector<HTMLElement>('.menu-volume-value')
+    if(readout)readout.textContent=`${volume}%`
+    if(musicActive!==undefined){
+      const toggle=this.modal.querySelector<HTMLButtonElement>('[data-action="menu-music-toggle"]')
+      if(toggle){
+        toggle.setAttribute('aria-pressed',String(musicActive))
+        toggle.innerHTML=`${icon(musicActive?'sound':'mute',21)}<span>Música ${musicActive?'activada':'desactivada'}</span>`
+      }
+    }
   }
   menuSound(muted:boolean) {
     const button=$<HTMLButtonElement>(this.modal,'[data-action="menu-mute"]')

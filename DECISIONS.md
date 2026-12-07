@@ -2,7 +2,7 @@
 
 ## Música de fons del menú i de l’aventura
 
-`ForestAudio` gestiona una pista `<audio>` d’MP3 amb memòria de posició per pista, canvi d’escena (`menu`, `adventure`, `silent`) i alternança automàtica de les dues melodies d’aventura (`musica-aventura-1.mp3` i `musica-aventura-2.mp3`). El mode per defecte passa a `soundtrack` i les partides antigues amb `music: 'off'` migren automàticament a `soundtrack`, mentre que el silenci explícit de música es desa com a `'silent'`.
+`ForestAudio` gestiona una pista `<audio>` d’MP3 amb memòria de posició per pista, canvi d’escena (`menu`, `adventure`, `silent`) i alternança automàtica de les dues melodies d’aventura (`musica-aventura-1.mp3` i `musica-aventura-2.mp3`). El volum de la música s’escala sobre un màxim de guany `0,45` amb valor inicial `20%` (guany `0,09`) perquè funcioni com a fons i no tapi els efectes de so; el valor es desa a `Progress.musicVolume` i es conserva en recarregar o reiniciar la partida. El mode per defecte passa a `soundtrack` i les partides antigues amb `music: 'off'` migren automàticament a `soundtrack`, mentre que el silenci explícit de música es desa com a `'silent'`.
 
 ## Menú d’inici, vídeo d’introducció i partides de jocs
 

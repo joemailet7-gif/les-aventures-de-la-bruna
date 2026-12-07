@@ -1,5 +1,5 @@
 import { asset } from './assets'
-import { adventureTracks, defaultMusic, isMusicId, menuTrack, musicTracks } from './music'
+import { adventureTracks, defaultMusic, defaultMusicVolume, isMusicId, menuTrack, musicGain, musicTracks, normalizeMusicVolume } from './music'
 export type AudioScene='menu'|'adventure'|'silent'
 export class ForestAudio {
   private context?:AudioContext
@@ -9,18 +9,19 @@ export class ForestAudio {
   private paused=false
   private challengeMute=false
   private music=defaultMusic
+  private musicVolume=defaultMusicVolume
   private scene:AudioScene='silent'
   private adventureIndex=0
   private bgm?:HTMLAudioElement
   private bgmFile=''
   private trackTimes=new Map<string,number>()
   private hidden=false
-  private readonly bgmVolume=.34
   private birdAt=0
   private stepAt=0
-  constructor(muted:boolean,music=defaultMusic) {
+  constructor(muted:boolean,music=defaultMusic,musicVolume=defaultMusicVolume) {
     this.muted=muted
     this.music=isMusicId(music)?music:defaultMusic
+    this.musicVolume=normalizeMusicVolume(musicVolume)
     if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
       this.hidden=Boolean(document.hidden)
       document.addEventListener('visibilitychange',()=>{
@@ -70,8 +71,16 @@ export class ForestAudio {
     this.music=isMusicId(id)?id:defaultMusic
     this.syncMusic()
   }
+  setMusicVolume(volume:number) {
+    this.musicVolume=normalizeMusicVolume(volume)
+    if(this.bgm)this.bgm.volume=this.musicGain()
+    this.syncMusic()
+  }
+  musicGain():number{
+    return musicGain(this.musicVolume)
+  }
   currentMusicFile():string|null{
-    if(this.muted||this.music==='silent'||this.challengeMute||this.scene==='silent'||this.hidden)return null
+    if(this.muted||this.music==='silent'||this.musicVolume<=0||this.challengeMute||this.scene==='silent'||this.hidden)return null
     if(this.music==='soundtrack')return this.scene==='menu'?menuTrack.file:adventureTracks[this.adventureIndex].file
     return musicTracks.find(track=>track.id===this.music)?.file??null
   }
@@ -88,7 +97,7 @@ export class ForestAudio {
     if(!this.bgm){
       this.bgm=new Audio()
       this.bgm.preload='auto'
-      this.bgm.volume=this.bgmVolume
+      this.bgm.volume=this.musicGain()
       this.bgm.addEventListener('ended',()=>{
         this.trackTimes.delete(this.bgmFile)
         if(this.music==='soundtrack'&&this.scene==='adventure'){
@@ -116,7 +125,7 @@ export class ForestAudio {
         this.bgm.addEventListener('loadedmetadata',apply,{once:true})
       }
     }
-    this.bgm.volume=this.bgmVolume
+    this.bgm.volume=this.musicGain()
     if(this.bgm.paused)void this.bgm.play().catch(()=>{})
   }
   setMuted(muted:boolean) {

@@ -3,7 +3,7 @@ import { nightPassage, stageAvailable } from './interstage'
 import { groveProgress, isGrove, type GroveId } from './grove-def'
 import { transformationZones } from './transformation-registry'
 import { readTransformation, type Transformations, type TransformationZone } from './transformations'
-import { defaultMusic, isMusicId } from './music'
+import { defaultMusic, defaultMusicVolume, isMusicId, normalizeMusicVolume } from './music'
 import { arcadeQuestion, type ArcadeRegion } from './regional-arcade'
 import { decorItem, decorSlots, fitsDecorSlot, emptyDecoration, projectorModes, readDecoration, type Decoration, type DecorSlot, type ProjectorMode } from './decor'
 import { arcadePuzzle, sudokuCount, sudokuPuzzle } from './sudoku'
@@ -36,6 +36,7 @@ export interface Progress {
   reward: boolean
   muted: boolean
   music?: string
+  musicVolume?: number
   help: number
   baskets: number
   garden: number
@@ -69,7 +70,7 @@ export interface Progress {
   atNightPassage?: true
   region: NewChapter|null
 }
-const fresh:Progress = {version:2,legacyCredit:0,variant:0,challengeCoins:0,misses:{},solved:0,reward:false,muted:false,music:defaultMusic,help:0,baskets:0,garden:0,workshop:0,market:0,orchard:0,football:0,tower:0,mountain:0,words:0,caves:0,festival:0,hockey:0,space:0,skating:0,trial:0,serpent:0,sudoku:0,region:null,story:forestStoryStart()}
+const fresh:Progress = {version:2,legacyCredit:0,variant:0,challengeCoins:0,misses:{},solved:0,reward:false,muted:false,music:defaultMusic,musicVolume:defaultMusicVolume,help:0,baskets:0,garden:0,workshop:0,market:0,orchard:0,football:0,tower:0,mountain:0,words:0,caves:0,festival:0,hockey:0,space:0,skating:0,trial:0,serpent:0,sudoku:0,region:null,story:forestStoryStart()}
 
 function decode(raw: string|null): Progress {
   try {
@@ -117,6 +118,7 @@ function decode(raw: string|null): Progress {
       version:2,legacyCredit,variant:count(parsed.variant,variantCount-1),challengeCoins:count(parsed.challengeCoins,maxPrize*(transformed+solved+baskets+garden+workshop+market+orchard+football+tower+mountain+words+caves+festival+hockey+space+skating+trial+serpent)),misses:{},solved,reward,baskets,garden,workshop,market,orchard,football,tower,mountain,words,caves,festival,hockey,space,skating,trial,serpent,sudoku,region:null,
       muted:parsed.muted===true,
       music:isMusicId(parsed.music)?parsed.music:defaultMusic,
+      musicVolume:normalizeMusicVolume(parsed.musicVolume),
       help:Number.isInteger(parsed.help) ? Math.min(2,Math.max(0,parsed.help)) : 0,
     }
     if(garden===chapterSize.garden&&(parsed.mill||workshop>0))p.mill=adventureMill(parsed.mill,workshop)
@@ -243,7 +245,7 @@ export class Save {
   restart() {
     this.refresh()
     const previous=this.current
-    this.current={...fresh,muted:previous.muted,music:previous.music??defaultMusic,variant:(previous.variant+1+Math.floor(Math.random()*(variantCount-1)))%variantCount}
+    this.current={...fresh,muted:previous.muted,music:previous.music??defaultMusic,musicVolume:previous.musicVolume??defaultMusicVolume,variant:(previous.variant+1+Math.floor(Math.random()*(variantCount-1)))%variantCount}
     if(this.persist())return true
     this.current=previous
     return false
@@ -516,6 +518,14 @@ export class Save {
     this.refresh()
     const previous=this.current
     this.current={...previous,music}
+    if(this.persist())return true
+    this.current=previous
+    return false
+  }
+  setMusicVolume(volume:number) {
+    this.refresh()
+    const previous=this.current
+    this.current={...previous,musicVolume:normalizeMusicVolume(volume)}
     if(this.persist())return true
     this.current=previous
     return false

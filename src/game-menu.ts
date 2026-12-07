@@ -9,7 +9,7 @@ import { questionBankPanel } from './question-bank'
 import { icon } from './icons'
 import { stats, type Progress } from './progress'
 import { asset } from './assets'
-import { defaultMusic, musicTracks } from './music'
+import { defaultMusic, musicTracks, normalizeMusicVolume } from './music'
 import { bookMarkup, unlockedBookChapters } from './adventure-book'
 import { ambientGroups, comparisonFlags, type AmbientGroup } from './ambient-25d-config'
 
@@ -120,7 +120,9 @@ export function gameMenu(page:MenuPage,progress:Progress,location:string,message
       <div><dt>Viatja</dt><dd>Tria una destinació oberta al mapa.</dd></div>
       <div><dt>Fes una pausa</dt><dd>Toca el menú o prem Esc.</dd></div>
     </dl>${back}`
-  if(page==='options')return `
+  if(page==='options'){
+    const volume=normalizeMusicVolume(progress.musicVolume)
+    return `
     <header class="menu-header"><div class="menu-emblem">${icon('settings',27)}</div><div><h2 id="panel-title">Opcions</h2><p>${location}</p></div></header>
     <div class="menu-stats"><span>Nivell ${level}</span><span>${xp} XP</span><span>${icon('coin',16)} ${coins} monedes</span></div>
     <div class="menu-grid">
@@ -133,8 +135,20 @@ export function gameMenu(page:MenuPage,progress:Progress,location:string,message
       ${button('menu-controls','help','Com es juga')}
       ${button('story-intro','play','Veure la introducció')}
     </div>
+    <div class="menu-volume">
+      <div class="menu-volume-head">
+        <label for="music-volume-slider">Volum de la música</label>
+        <strong class="menu-volume-value">${volume}%</strong>
+      </div>
+      <div class="menu-volume-controls">
+        <button type="button" class="menu-button menu-volume-step" data-action="menu-music-step" data-value="-10" aria-label="Baixa el volum de la música">−</button>
+        <input id="music-volume-slider" type="range" min="0" max="100" step="5" value="${volume}" data-music-volume aria-label="Volum de la música">
+        <button type="button" class="menu-button menu-volume-step" data-action="menu-music-step" data-value="10" aria-label="Puja el volum de la música">+</button>
+      </div>
+    </div>
     <div class="menu-footer menu-grid">${back}${button('menu-admin','compass','Administració')}
       ${testing?'':button('restart','restart','Reinicia la partida','caution')}${feedback}</div>`
+  }
   if(page==='adventure'){
     const fresh=isFreshAdventure(progress)&&!testing
     return `

@@ -1,4 +1,12 @@
 export const defaultMusic='soundtrack'
+export const defaultMusicVolume=20
+export const maxMusicGain=.45
+export function normalizeMusicVolume(value:unknown):number{
+  return typeof value==='number'&&Number.isFinite(value)?Math.min(100,Math.max(0,Math.round(value))):defaultMusicVolume
+}
+export function musicGain(volume:number):number{
+  return Number(((normalizeMusicVolume(volume)/100)*maxMusicGain).toFixed(4))
+}
 export const menuTrack={id:'menu',name:'Aventura curiosa',description:'Música del menú principal.',file:'media/musica-menu.mp3'} as const
 export const adventureTracks=[
   {id:'aventura-1',name:'Camí fresc del bosc',description:'Primera melodia de l’aventura.',file:'media/musica-aventura-1.mp3'},
