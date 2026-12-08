@@ -16,7 +16,9 @@ import { foregroundFor, foregroundDepth, drawForeground } from './regional-foreg
 import { paintRegionalAmbient } from './regional-ambient'
 import { paintLandscapeBackdrop, softenLandscapeEdges } from './landscape-backdrop'
 import { skatingForeground, skatingDepth, drawSkatingForeground } from './skating-foreground'
+import { hockeyForeground, hockeyDepth, drawHockeyForeground } from './hockey-foreground'
 import { isNewCharacter } from './character-variants'
+import { BenetSprite } from './benet-model'
 import { NerineSprite } from './nerine-model'
 import { mountainStory, mountainWall } from './mountain-story'
 import { HikerBehaviour } from './hiker-motion'
@@ -56,11 +58,11 @@ const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
 const landscapeArt:Partial<Record<NewChapter,string>>={
   mountain:'pantalla-mountain-excursio',garden:'pantalla-garden-botiga',market:'pantalla-market-renovada',workshop:'pantalla-workshop-renovada',
   orchard:'pantalla-orchard-sense-animals',football:'pantalla-football-renovada',tower:'pantalla-tower-renovada',
-  serpent:'pantalla-serpent-redisseny',trial:'pantalla-trial-nou',skating:'pantalla-skating-rodes',
+  serpent:'pantalla-serpent-redisseny',trial:'pantalla-trial-nou',skating:'pantalla-skating-rodes',hockey:'pantalla-hockey-pista',
 }
 const assetImage=(name:string)=>{
   const img=new Image()
-  const file=name==='pantalla-skating'||name==='pantalla-trial'||name==='pantalla-serpent'?`${name}.jpg`:name==='pantalla-tower-renovada'||name==='pantalla-football-renovada'||name==='pantalla-orchard-renovada'||name==='pantalla-workshop-renovada'||name==='pantalla-market-renovada'||name==='pantalla-garden-botiga'||name==='pantalla-garden-renovada'||name==='pantalla-serpent-redisseny'||name==='pantalla-serpent-ampli'||name==='pantalla-serpent-nou'||name==='pantalla-trial-nou'||name==='pantalla-skating-nou'||name==='nerine'||name==='magi'||name==='magi-ride'||name==='magi-wheelie'?`${name}.png`:`${name}.webp`
+  const file=name==='pantalla-skating'||name==='pantalla-trial'||name==='pantalla-serpent'?`${name}.jpg`:name==='pantalla-tower-renovada'||name==='pantalla-football-renovada'||name==='pantalla-orchard-renovada'||name==='pantalla-workshop-renovada'||name==='pantalla-market-renovada'||name==='pantalla-garden-botiga'||name==='pantalla-garden-renovada'||name==='pantalla-serpent-redisseny'||name==='pantalla-serpent-ampli'||name==='pantalla-serpent-nou'||name==='pantalla-trial-nou'||name==='pantalla-skating-nou'||name==='pantalla-hockey-pista'||name==='nerine'||name==='magi'||name==='magi-ride'||name==='magi-wheelie'?`${name}.png`:`${name}.webp`
   img.src=asset(`illustrat/${file}`)
   return img
 }
@@ -76,7 +78,7 @@ export class RegionWorld {
   private art:HTMLImageElement
   private abril?:HTMLImageElement[]
   private aina?:HTMLImageElement
-  private benet?:HTMLImageElement
+  private benet?:BenetSprite
   private nerine?:NerineSprite
   private magi?:MagiTrialSprite
   private serpentFriends?:HTMLImageElement[][]
@@ -232,7 +234,7 @@ export class RegionWorld {
       img.src=asset(serpentChildArt(child,pose))
       return img
     }))
-    if(region==='hockey')this.benet=assetImage('benet')
+    if(region==='hockey')this.benet=new BenetSprite(()=>assetImage('benet'),this.motionReduced)
     if(region==='festival')this.festivalFriends=['leo','claudia','aina','alex','jana','berta'].map(name=>assetImage(`festival-${name}`))
     if(region==='football'){
       this.marc=['marc','marc-gest'].map(assetImage)
@@ -318,6 +320,7 @@ export class RegionWorld {
   celebrate(){
     this.joy=.85
     this.mountainFriends?.forEach(friend=>friend.motion.celebrate())
+    this.benet?.celebrate()
   }
   afterLighting(reward:()=>void){this.fireflies.afterLighting(reward)}
   get valleyMission(){return !!this.valleyLanterns}
@@ -334,7 +337,7 @@ export class RegionWorld {
   }
   clearFootballScene(){this.footballScene=undefined}
   setJoystick(x:number,y:number){this.joystick={x,y}}
-  dispose(){this.disposed=true;cancelAnimationFrame(this.frame);this.input.abort();this.observer.disconnect();this.nerine?.dispose();this.canvas.remove();this.valleyOverview?.remove()}
+  dispose(){this.disposed=true;cancelAnimationFrame(this.frame);this.input.abort();this.observer.disconnect();this.benet?.dispose();this.nerine?.dispose();this.canvas.remove();this.valleyOverview?.remove()}
   private mapGesture=new MapGesture()
   readMap(){this.mapGesture.play()}
   readAdventureBook(){this.mapGesture.play('book')}
@@ -495,6 +498,7 @@ export class RegionWorld {
     if(!this.paused){
       this.updateMountainFriends(dt)
       this.magi?.update(dt)
+      this.benet?.update(dt)
       this.nerine?.update(dt)
     }
     if(!this.paused&&!this.valleyBusy&&!this.marketBusy){
@@ -654,11 +658,7 @@ export class RegionWorld {
       this.marcelWeights=this.marcelWeights.map((w,i)=>w+((i===target?1:0)-w)*blend)
       marcelLayer={at:motion.at,jump:motion.jump,flip:this.player.x<motion.at.x}
     }
-    if(this.benet){
-      const at=step<2?{x:-2.1,y:2.5}:step<4?{x:1.9,y:.6}:{x:2.0,y:-2.1}
-      const jump=this.motionReduced?0:Math.max(0,Math.sin(this.elapsed*1.2))*.025
-      actors.push({at,img:this.benet,size:2.05,anchor:.97,jump,shadow:.75})
-    }
+    const benetAt=this.benet?.pose.at
     const nerineAt=this.nerine?.pose.at
     // Amb una única imatge de pedaleig, mantenim la bicicleta recolzada.
     const magiAt=this.magi?.pose
@@ -746,6 +746,14 @@ export class RegionWorld {
         const edge=artWidth*this.scale
         drawSkatingForeground(c,this.art,piece,center.x-edge/2,center.y-edge/2,edge)
       }})):[]),
+      ...(this.region==='hockey'?hockeyForeground.map(piece=>({y:hockeyDepth(piece.depth,artWidth),draw:()=>{
+        const edge=artWidth*this.scale
+        drawHockeyForeground(c,this.art,piece,center.x-edge/2,center.y-edge/2,edge)
+      }})):[]),
+      ...(benetAt?[{y:benetAt.y,draw:()=>{
+        const p=this.point(benetAt.x,benetAt.y)
+        this.benet?.draw(c,p.x,p.y,this.scale)
+      }}]:[]),
       ...(nerineAt?[{y:nerineAt.y,draw:()=>{
         const p=this.point(nerineAt.x,nerineAt.y)
         this.nerine?.draw(c,p.x,p.y,this.scale)

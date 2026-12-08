@@ -36,10 +36,12 @@ import { boards, compassAnswer, compassMove, compassScreenIndex, compassStart, c
 import { scaleAnswer, scalePuzzles } from '../src/scale-game'
 import { specialAnswer } from '../src/game-special'
 import { skatingForeground, skatingDepth, drawSkatingForeground } from '../src/skating-foreground'
+import { hockeyForeground, hockeyDepth, drawHockeyForeground } from '../src/hockey-foreground'
 import { existingGames, newGames } from '../src/game-library'
 import { liquidStart, mountGameLab } from '../src/game-lab'
 import { liquidAnswer, liquidPour, liquidPuzzle, liquidSolved } from '../src/liquid-game'
 import { skatingMotion, skatingRoutine, skatingSeconds } from '../src/skating-motion'
+import { hockeyBounds, hockeyMotion, hockeyRoutine, hockeySeconds } from '../src/hockey-motion'
 import { mountainStory } from '../src/mountain-story'
 import { marcelMotion } from '../src/marcel-motion'
 import { ribbonSequence, ribbonAnswer } from '../src/festival-ribbons'
@@ -2180,6 +2182,35 @@ test('la Nerine encadena els cinc moviments dins la pista i respecta el moviment
   assert.ok(skatingMotion(11.22).air>.9)
   assert.deepEqual(skatingMotion(0),skatingMotion(skatingSeconds))
   assert.deepEqual(skatingMotion(0,true),skatingMotion(100,true))
+})
+
+
+test('en Benet encadena els cinc moviments dins la pista d’hoquei i respecta el moviment reduït',()=>{
+  assert.deepEqual([...new Set(hockeyRoutine.map(({clip})=>clip))],['patinar','regat','tocs','xut','celebrar'])
+  let previous=hockeyMotion(0)
+  for(let t=.02;t<=2*hockeySeconds;t+=.02){
+    const current=hockeyMotion(t)
+    assert.ok(Math.hypot(current.at.x-previous.at.x,current.at.y-previous.at.y)<.08)
+    assert.ok(current.at.x>=hockeyBounds.minX&&current.at.x<=hockeyBounds.maxX&&current.at.y>=hockeyBounds.minY&&current.at.y<=hockeyBounds.maxY)
+    previous=current
+  }
+  assert.deepEqual(hockeyMotion(14.2).at,hockeyMotion(17.0).at)
+  assert.ok(hockeyMotion(18.2).air>.9)
+  assert.deepEqual(hockeyMotion(0).at,hockeyMotion(hockeySeconds).at)
+  assert.deepEqual(hockeyMotion(0,true),hockeyMotion(100,true))
+})
+
+
+test('les capes frontals de la pista d’hoquei segueixen la profunditat i el decorat',()=>{
+  assert.deepEqual(hockeyForeground.map(p=>p.id),['tanca-esquerra','tanca-centre','tanca-centre-dreta','tanca-dreta'])
+  assert.ok(hockeyDepth(518)<hockeyDepth(543) && hockeyDepth(568)>hockeyDepth(543))
+  for(const piece of hockeyForeground){
+    assert.ok(piece.depth>0&&piece.depth<1254)
+    for(const polygon of piece.shapes){assert.ok(polygon.length>=3);for(const [x,y] of polygon)assert.ok(x>=0&&x<=1254&&y>=0&&y<=1254)}
+  }
+  const calls=[],ctx={save:()=>calls.push('save'),beginPath:()=>{},moveTo:()=>{},lineTo:()=>{},closePath:()=>{},clip:()=>calls.push('clip'),drawImage:(...args)=>calls.push(args),restore:()=>calls.push('restore')}
+  drawHockeyForeground(ctx,{complete:true,naturalWidth:1254},hockeyForeground[0],10,20,1254)
+  assert.equal(calls[0],'save');assert.equal(calls[1],'clip');assert.equal(calls[2].length,9);assert.equal(calls[3],'restore')
 })
 
 

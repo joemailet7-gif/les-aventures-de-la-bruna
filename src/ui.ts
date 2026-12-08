@@ -1,4 +1,5 @@
 import { shopRoomMarkup } from './shop-room-markup'
+import { benetPortraitUrl } from './benet-model'
 import { glaArtPath, rocArtPath } from './companion-images'
 import { mountMillRepair } from './mill-repair-panel'
 import type { MillRepair, MillStation } from './mill-repair'
@@ -1202,7 +1203,7 @@ export class UI {
         chapter==='trial'?`<img src="${asset('illustrat/magi-trial-cavallet.webp')}" style="height:140px;width:auto;object-fit:contain" alt="">`:
         chapter==='skating'?`<img src="${asset('illustrat/nerine-rodes-retrat.webp')}" style="height:140px;width:auto;object-fit:contain" alt="">`:
         chapter==='space'?`<img src="${asset('illustrat/marcel.webp')}" style="height:140px;width:auto;object-fit:contain" alt="">`:
-        chapter==='hockey'?`<img src="${asset('illustrat/benet.webp')}" style="height:140px;width:auto;object-fit:contain" alt="">`:
+        chapter==='hockey'?`<img data-benet-portrait src="${asset('illustrat/benet.webp')}" style="height:140px;width:auto;object-fit:contain" alt="">`:
         chapter==='mountain'?`<img class="mountain-duo" src="${asset('illustrat/excursio-mapa-i-corda.webp')}" alt="">`:chapter==='tower'?`<picture><source media="(prefers-reduced-motion: reduce)" srcset="${asset('illustrat/abril.webp')}"><img src="${asset('illustrat/abril-festa.webp')}" alt=""></picture>${towerStack(chapterSize.tower)}<img class="tower-aina" src="${asset('illustrat/festival-aina.webp')}" alt="">`:
         icon(regions[chapter].symbol,76)}</div>
       ${chapter==='serpent'?'<p>En Jan, la Berta, la Jana i la Bruna han trobat el diamant del Serpent i han jugat per tot el parc!</p>':''}
@@ -1227,6 +1228,8 @@ export class UI {
     this.stopDecorRoom()
     this.modal.className=`panel ${kind}${sound?' has-sound':''}`
     this.modal.innerHTML=`<div class="panel-glyph">${icon(symbol,32)}</div><div class="panel-content"><h2 id="panel-title">${heading}</h2>${body}</div>${sound?'<button class="panel-mute" data-action="mute"></button>':''}`
+    const portrait=this.modal.querySelector<HTMLImageElement>('img[data-benet-portrait]')
+    if(portrait)void benetPortraitUrl().then(url=>{if(url&&portrait.isConnected)portrait.src=url})
     this.updatePanelMute()
   }
   loading() {
@@ -1256,7 +1259,7 @@ export class UI {
     <button class="primary" data-action="start">Preparem la missió ${icon('arrow',18)}</button><button class="secondary" data-action="resume">Ara no, torna al camí</button></div>`,'mountain-panel',false)
   }
   hockeyIntro(){
-    this.panel('star','El circuit d’en Benet',`<div class="mountain-intro"><div class="mountain-friends"><figure><img src="${asset('illustrat/benet.webp')}" alt="En Benet"><figcaption>En Benet</figcaption></figure></div>
+    this.panel('star','El circuit d’en Benet',`<div class="mountain-intro"><div class="mountain-friends"><figure><img data-benet-portrait src="${asset('illustrat/benet.webp')}" alt="En Benet"><figcaption>En Benet</figcaption></figure></div>
     <p><strong>Benet:</strong> Hola, Bruna! La ventada ha barrejat tots els cons del circuit d’hoquei patins del Manlleu. L’equip aviat arribarà a entrenar!</p><p>Ens ajudes a recuperar els cons, ordenar els colors i deixar la pista a punt?</p>
     <button class="primary" data-action="start">Preparem la pista ${icon('arrow',18)}</button><button class="secondary" data-action="resume">Ara no, torna al camí</button></div>`,'mountain-panel',false)
   }
