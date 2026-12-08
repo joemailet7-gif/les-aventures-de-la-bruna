@@ -63,6 +63,9 @@ import type { ValleyLine } from './valley-story'
 import { bookMarkup, mountAdventureBook, unlockedBookChapters, type BookChapter } from './adventure-book'
 import { mountHillPuzzle } from './mill-hill-puzzle'
 import type { MillHillProgress } from './mill-hill-progress'
+import { mountMarketScale } from './market-scale-ui'
+import { marketStages, marketSteps } from './market-mission'
+import type { DialogueLine } from './mission-system'
 
 export const modes = ['loading','play','dialogue','roc-intro','marc-intro','marc-rescue','abril-intro','mountain-intro','festival-intro','hockey-intro','space-intro','skating-intro','trial-intro','serpent-intro','challenge','building','cross','chest','reward','wallet','cottage','decor-room','journal','travel','squirrel','baskets','basket-reward','sudoku','sudoku-reward','chapter','chapter-reward','field-game','pause','story','valley-book-prelude','film','error'] as const
 export type Mode = typeof modes[number]
@@ -638,6 +641,10 @@ export class UI {
     this.panel('wheel','El taller del molí','<div class="mill-hill-panel"></div>','chapter-panel chapter-workshop',false)
     mountHillPuzzle($(this.modal,'.mill-hill-panel'),mill,leave,solved,muted,true)
   }
+  marketScale(step:number,variant:number,onSubmit:(picks:number[],skipped?:boolean)=>boolean,onClose:()=>void,continuing=false){
+    this.panel('scale','El carregament del mercat','<div class="market-scale-panel"></div>','chapter-panel chapter-market',false)
+    mountMarketScale($(this.modal,'.market-scale-panel'),step,variant,onSubmit,onClose,continuing)
+  }
 
   trialSkip(skip=this.actions.skipTrial){
     const button=document.createElement('button')
@@ -661,21 +668,25 @@ export class UI {
     const steps=progress[region]
     const total=chapterSize[region]
     const lamps=valleyMission?valleyCount(progress.garden,progress.story):0
+    const marketMission=region==='market'?progress.marketMission:undefined
+    const marketDone=marketMission?marketMission.solved>=marketSteps:steps>=total
     {
       const pos=regionIds.indexOf(region)
       const following=regionIds[pos+1]
       const previous=regionIds[pos-1]
       const basketsPending=region==='orchard'&&steps===total&&progress.baskets<basketRounds.length
-      const northLocked=steps<total||basketsPending
-      const labels={stop:valleyMission?'Fanalet del camí':basketsPending?'El berenador dels conills':steps===total?'':regions[region].stops[chapterStation(steps)],south:previous?'Torna enrere':'Torna al bosc',north:northLocked?'Camí tancat':following?regions[following].name:'Obre el mapa',house:'Entra a la botiga'}
-      const signs={south:'Inici del camí',north:valleyMission&&!northLocked?'Cartell de la lluna · Segueix el camí':'Segueix el camí',stop:valleyMission?valleyStages[valleyStage(lamps)].title:basketsPending?'Els cistells de la Gla':`Pedra ${chapterStation(steps)+1} · ${steps%2+1}/2`,house:'Botiga del camí'}
+      const northLocked=marketMission?!marketDone:steps<total||basketsPending
+      const marketStage=marketMission&&!marketDone?marketStages[Math.floor(marketMission.solved/3)]:undefined
+      const labels={stop:valleyMission?'Fanalet del camí':marketStage?marketStage.title:basketsPending?'El berenador dels conills':steps===total?'':regions[region].stops[chapterStation(steps)],south:previous?'Torna enrere':'Torna al bosc',north:northLocked?'Camí tancat':following?regions[following].name:'Obre el mapa',house:'Entra a la botiga'}
+      const signs={south:'Inici del camí',north:valleyMission&&!northLocked?'Cartell de la lluna · Segueix el camí':'Segueix el camí',stop:valleyMission?valleyStages[valleyStage(lamps)].title:marketStage?`${marketStage.title} · ${(marketMission!.solved%3)+1}/3`:basketsPending?'Els cistells de la Gla':`Pedra ${chapterStation(steps)+1} · ${steps%2+1}/2`,house:'Botiga del camí'}
       for(const action of regionActions){
         const button=this.regionMarkers[action]
         const label=[signs[action],labels[action]].filter(Boolean).join(' · ')
         button.setAttribute('aria-label',label)
         button.title=label
-        button.classList.toggle('path-lantern-hit',action==='stop'&&!basketsPending)
-        $(button,'.action-label').textContent=action==='stop'?(valleyMission?'✦ Comparteix la llum':basketsPending?'Toca per començar':`Juga al repte ${chapterStation(steps)+1}`):action==='south'?'👆 Toca per tornar':action==='north'?(northLocked?'🔒 Camí tancat':'👆 Toca per avançar'):'👆 Entra a la botiga'
+        button.classList.toggle('path-lantern-hit',action==='stop'&&!basketsPending&&!marketStage)
+        button.classList.toggle('mill-spot',action==='stop'&&!!marketStage)
+        $(button,'.action-label').textContent=action==='stop'?(valleyMission?'✦ Comparteix la llum':marketStage?`⚖️ ${marketStage.title}`:basketsPending?'Toca per començar':`Juga al repte ${chapterStation(steps)+1}`):action==='south'?'👆 Toca per tornar':action==='north'?(northLocked?'🔒 Camí tancat':'👆 Toca per avançar'):'👆 Entra a la botiga'
       }
     }
   }
@@ -1296,7 +1307,7 @@ export class UI {
       <button class="primary story-next" type="button">Continuem ${icon('arrow',18)}</button>`,'story-clue')
     $<HTMLButtonElement>(this.modal,'.story-next').onclick=onContinue
   }
-  comicTalk(title:string,lines:readonly ValleyLine[],finish:()=>void){
+  comicTalk(title:string,lines:readonly DialogueLine<'Bruna'|'Roc'|'Comerciant'>[],finish:()=>void){
     this.panel('leaf',title,`<button class="valley-bubble" type="button">
       <img class="valley-speaker-portrait" alt="">
       <span class="valley-bubble-text"><strong></strong><span class="valley-line"></span><span class="valley-next">Continua →</span></span>
@@ -1305,8 +1316,9 @@ export class UI {
     let index=0
     const show=()=>{
       const [speaker,line]=lines[index]
-      $<HTMLImageElement>(button,'img').src=speaker==='Roc'?rocArtPath():brunaImagePath(brunaFrame(0))
-      $(button,'strong').textContent=speaker==='Roc'?'En Roc':'La Bruna'
+      $<HTMLImageElement>(button,'img').src=speaker==='Roc'?rocArtPath():
+        speaker==='Comerciant'?asset('illustrat/shop-keeper-teixo.webp'):brunaImagePath(brunaFrame(0))
+      $(button,'strong').textContent=speaker==='Roc'?'En Roc':speaker==='Comerciant'?'En Bernat':'La Bruna'
       $(button,'.valley-line').textContent=line
     }
     show()
@@ -1784,10 +1796,10 @@ export class UI {
       const show=()=>{
         this.bookDispose?.()
         this.bookDispose=mountAdventureBook($(this.modal,'.adventure-book'),chapters[index]).dispose
-        other.hidden=chapters.length===1
-        other.textContent=index?'← Capítol anterior':'Capítol següent →'
+        other.hidden=chapters.length<2
+        other.textContent=index>0?`← Capítol anterior (${index}/${chapters.length})`:`Darrer capítol (${chapters.length}/${chapters.length}) →`
       }
-      other.onclick=()=>{index=1-index;show()}
+      other.onclick=()=>{index=(index+chapters.length-1)%chapters.length;show()}
       show()
     }
     this.modal.oninput=this.modal.onchange=this.modal.ondragstart=this.modal.ondragend=this.modal.ondragover=this.modal.ondrop=null

@@ -819,3 +819,11 @@ Comprovar la lectura del camí a les zones més fosques en un Android físic, en
 ## Les aventures d’en Roc i la Gla
 
 Comprovar en un Android físic el tacte i el rendiment de les dues aventures, sobretot en pujar l’escala i travessar el pont elevat. Revisar les animacions de les potes i els gestos dels companys a les pantalles il·lustrades.
+
+
+## Redisseny narratiu del Mercat · El carregament del mercat
+
+- Missió de tres etapes integrades al mercat (`fruites`, `verdures`, `carro`) amb la mecànica real de la bàscula de dos plats ampliada amb variants progressives.
+- Integració completa 2.5D (`market25D`, oclusions per profunditat, llums i partícules ambientals, animació d’en Bernat i la Nura, i carro progressiu en quatre estats).
+- Pàgina nova del conte (`El carregament del mercat`) amb animació d’obertura i pista narrativa cap a l’hort per preparar el retrobament amb la Gla.
+- Pendent: validar el tacte, les oclusions i el rendiment en un dispositiu Android físic.

@@ -1020,3 +1020,10 @@ S’ha revisat el degradat corbat en la Vall, el Mercat, la pista de patinatge i
 S’han completat els sis reptes a Chrome, amb comprovació dels dos diàlegs de trobada, el pas de pedres, els graons, la reconstrucció del pont elevat i el recorregut d’en Roc fins a la Gla. S’ha comprovat que les sortides porten a la Vall i a l’Hort, que els dos animals segueixen la Bruna després de la recàrrega i que les quinze pantalles regionals anteriors s’obren amb una partida antiga. La prova dels aglans i la vista estreta s’han revisat amb mides de mòbil emulades. Passen les 121 proves automàtiques. Queda pendent provar el rendiment i el tacte en un Android físic.
 
 A Chrome amb una finestra de 430 × 820 s’ha comprovat el moviment fins a la clariana, el pas davant i darrere de l’arbre, i el desament d’un canvi de profunditat i la restauració de la configuració. En una mostra de 30 fotogrames amb la il·lustració carregada, l’interval medià va ser de 154,7 ms a l’original i 159,3 ms a la prova. Aquest entorn automatitzat lent serveix per comparar les dues mostres. Queda pendent mesurar la fluïdesa en un Android físic.
+
+
+## El carregament del mercat
+
+S’ha implementat la missió completa en 2.5D al mercat amb 3 etapes i 9 comandes progressives de bàscules (3 variants per comanda = 27 reptes validats), carro amb 4 estats visuals i animació de càrrega, animacions d’en Bernat i la Nura, cuques de llum sobre el camí real transitable, pàgina nova del Llibre d’aventures (`llibre-capitol-mercat.jpg`) i compatibilitat amb **La botiga de les parades** i els jocs lliures (**La bàscula** i **Paga amb monedes**).
+
+Verificació tècnica executada: `npm.cmd run build` (`tsc --noEmit && vite build`, 210 mòduls) sense errors i `npm.cmd test` amb 177/178 proves en verd inclosa la nova bateria del mercat (es manté sense canvis la fallada preexistent `orchard 0.13,0.58`). Pendent tancar la comprovació en navegador en viu i la prova en Android físic.

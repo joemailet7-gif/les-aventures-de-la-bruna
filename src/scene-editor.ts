@@ -1,5 +1,10 @@
-import { parseScene25D, saveValley, sceneWidth, valley25D, type Polygon, type Scene25D, type UV } from './scenes-25d'
+import { parseScene25D, saveScene25D, scene25DDefaults, sceneWidth, type Polygon, type Scene25D, type Scene25DId, type UV } from './scenes-25d'
 import { mountAmbientEditor } from './ambient-25d-editor'
+
+type SceneEditorOptions = {
+  id?: Scene25DId
+  onSwitchScene?: (id: Scene25DId) => void
+}
 
 function edgeProjection(p:UV,a:UV,b:UV):UV{
   const dx=b[0]-a[0],dy=b[1]-a[1]
@@ -17,11 +22,13 @@ function hits(poly:Polygon,p:UV,tolerance:number){
   return inside
 }
 
-export function mountSceneEditor(host:HTMLElement,canvas:HTMLCanvasElement,scene:Scene25D,toUV:(x:number,y:number)=>UV,onChange:()=>void,signal:AbortSignal){
+export function mountSceneEditor(host:HTMLElement,canvas:HTMLCanvasElement,scene:Scene25D,toUV:(x:number,y:number)=>UV,onChange:()=>void,signal:AbortSignal,options:SceneEditorOptions={}){
+  const sceneId:Scene25DId=options.id??'valley'
   const panel=document.createElement('details')
   panel.className='scene-editor'
   panel.open=true
   panel.innerHTML=`<summary>Editor 2.5D</summary><div class="scene-editor-controls">
+    ${options.onSwitchScene?`<label>Escenari <select data-scene-switch><option value="valley"${sceneId==='valley'?' selected':''}>Vall dels Fanalets</option><option value="market"${sceneId==='market'?' selected':''}>Mercat del bosc</option></select></label>`:''}
     <div class="scene-editor-viewport" role="group" aria-label="Vista de l’escenari">
       <button data-zoom-out aria-label="Redueix el zoom">−</button><output data-zoom>100%</output>
       <button data-zoom-in aria-label="Amplia el zoom">+</button>
@@ -29,7 +36,7 @@ export function mountSceneEditor(host:HTMLElement,canvas:HTMLCanvasElement,scene
       <button data-pan aria-pressed="false">Mou la vista</button>
       <small data-current-mode></small>
     </div>
-    <label>Edita <select data-mode><option value="play">Mou la Bruna</option><option value="walk">Camins</option><option value="obstacles">Obstacles</option><option value="layers">Oclusió</option><option value="scale">Perspectiva</option></select></label>
+    <label>Edita <select data-mode><option value="play">Mou la Bruna</option><option value="walk">Camins</option><option value="obstacles">Obstacles</option><option value="layers">Oclusió</option><option value="scale">Perspectiva</option>${scene.markers?.length?'<option value="markers">Punts de missió</option>':''}</select></label>
     <label><input type="checkbox" data-guides checked> Mostra les guies</label>
     <div class="scene-editor-legend" role="group" aria-label="Capes de la vista">
       <label class="guide-walk"><input type="checkbox" data-guide="walk" checked>Camins</label>
@@ -51,6 +58,11 @@ export function mountSceneEditor(host:HTMLElement,canvas:HTMLCanvasElement,scene
   </div>`
   host.append(panel)
   const query=<T extends HTMLElement>(s:string)=>panel.querySelector<T>(s)!
+  const switcher=panel.querySelector<HTMLSelectElement>('[data-scene-switch]')
+  if(switcher&&options.onSwitchScene){
+    const switchScene=options.onSwitchScene
+    switcher.onchange=()=>switchScene(switcher.value as Scene25DId)
+  }
   const mode=query<HTMLSelectElement>('[data-mode]'),select=query<HTMLSelectElement>('[data-selection]')
   const position=query<HTMLInputElement>('[data-position] input'),factor=query<HTMLInputElement>('[data-factor] input')
   const active=query<HTMLInputElement>('[data-active] input'),file=query<HTMLInputElement>('[type=file]')
@@ -105,8 +117,8 @@ export function mountSceneEditor(host:HTMLElement,canvas:HTMLCanvasElement,scene
     syncTools()
     query('[data-current-mode]').textContent=mode.selectedOptions[0].text
     const shapeMode=['walk','obstacles'].includes(mode.value)
-    const isLayer=mode.value==='layers',isScale=mode.value==='scale'
-    const items=isLayer?scene.layers.map(l=>l.id):Array.from({length:isScale?scene.scale.length:polygons().length},(_,i)=>String(i+1))
+    const isLayer=mode.value==='layers',isScale=mode.value==='scale',isMarker=mode.value==='markers'
+    const items=isLayer?scene.layers.map(l=>l.id):isMarker?(scene.markers??[]).map(m=>m.label):Array.from({length:isScale?scene.scale.length:polygons().length},(_,i)=>String(i+1))
     select.replaceChildren(...items.map((name,i)=>new Option(name,String(i))))
     select.selectedIndex=Math.min(selected,items.length-1)
     query('[data-picker]').hidden=!items.length
@@ -185,10 +197,10 @@ export function mountSceneEditor(host:HTMLElement,canvas:HTMLCanvasElement,scene
     if(!vertex||!poly||poly.length<=3)return
     remember();poly.splice(poly.indexOf(vertex),1);vertex=undefined;refresh(index());onChange()
   }
-  query('[data-save]').onclick=()=>{try{saveValley(parseScene25D(JSON.stringify(scene)));status('Configuració desada.')}catch{status('El navegador no ha pogut desar la configuració.')}}
+  query('[data-save]').onclick=()=>{try{saveScene25D(sceneId,parseScene25D(JSON.stringify(scene)));status('Configuració desada.')}catch{status('El navegador no ha pogut desar la configuració.')}}
   query('[data-export]').onclick=()=>{
     const url=URL.createObjectURL(new Blob([JSON.stringify(scene,null,2)],{type:'application/json'}))
-    const link=document.createElement('a');link.href=url;link.download='vall-25d.json';link.click()
+    const link=document.createElement('a');link.href=url;link.download=sceneId==='market'?'mercat-25d.json':'vall-25d.json';link.click()
     setTimeout(()=>URL.revokeObjectURL(url),1000)
   }
   query('[data-import]').onclick=()=>file.click()
@@ -209,7 +221,7 @@ export function mountSceneEditor(host:HTMLElement,canvas:HTMLCanvasElement,scene
     catch{status('El JSON no té una configuració 2.5D vàlida.')}
     file.value=''
   }
-  query('[data-reset]').onclick=()=>{remember();replace(structuredClone(valley25D));status('Configuració original recuperada. Desa-la per conservar-la.')}
+  query('[data-reset]').onclick=()=>{remember();replace(structuredClone(scene25DDefaults[sceneId]));status('Configuració original recuperada. Desa-la per conservar-la.')}
   const point=(event:PointerEvent):UV=>toUV(event.clientX,event.clientY).map(v=>Math.max(0,Math.min(1,v))) as UV
   const hitPolygon=(p:UV)=>{
     const list=polygons()
@@ -265,6 +277,20 @@ export function mountSceneEditor(host:HTMLElement,canvas:HTMLCanvasElement,scene
       if(ambient.active()){
         event.preventDefault()
         return ambient.pointer(point(event))
+      }
+      if(mode.value==='markers'&&scene.markers?.length){
+        event.preventDefault()
+        const p=point(event),tolerance=(event.pointerType==='touch'?26:16)/edge
+        const idx=scene.markers.findIndex(m=>distance(p,m.point)<=tolerance)
+        if(idx>=0){
+          drag={point:scene.markers[idx].point,id:event.pointerId,moved:false}
+          selectElement(idx)
+          canvas.setPointerCapture(event.pointerId)
+        }else{
+          const current=scene.markers[index()]
+          if(current){remember();current.point[0]=p[0];current.point[1]=p[1];onChange();status(`${current.label} mogut.`)}
+        }
+        return true
       }
       if(!['walk','obstacles'].includes(mode.value))return false
       event.preventDefault()
@@ -334,6 +360,15 @@ export function mountSceneEditor(host:HTMLElement,canvas:HTMLCanvasElement,scene
         if(visible('depth'))guide(l.depth,'#87d9ff',.22,'P'+(i+1),[9,5])
       }
       if(visible('scale'))for(const [i,p] of scene.scale.entries())guide(p.y,'#ffe676',.70,'E'+(i+1),[2,5])
+      if(scene.markers?.length&&(mode.value==='markers'||visible('walk'))){
+        for(const [i,m] of scene.markers.entries()){
+          const mx=left+m.point[0]*edge,my=top+m.point[1]*edge
+          c.save();c.beginPath();c.arc(mx,my,mode.value==='markers'&&index()===i?9:6.5,0,Math.PI*2)
+          c.fillStyle=mode.value==='markers'&&index()===i?'#ffe076':'#ff9d42';c.fill()
+          c.lineWidth=2;c.strokeStyle='#182022';c.stroke()
+          c.fillStyle='#fff';c.font='700 11px sans-serif';c.fillText(m.label,mx+10,my+4);c.restore()
+        }
+      }
       if(draft)draw(draft,'#ffe470',true)
     },
   }

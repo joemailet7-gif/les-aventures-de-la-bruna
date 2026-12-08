@@ -1,0 +1,118 @@
+import type { AmbientDefinition, AmbientElement, AmbientGroup, AmbientKind, AmbientPoint } from './ambient-25d-config'
+
+const uv = (x: number, y: number): AmbientPoint => [x / 1254, y / 1254]
+
+function item(
+  id: string,
+  name: string,
+  group: AmbientGroup,
+  kind: AmbientKind,
+  x: number,
+  y: number,
+  depth: number,
+  coords: AmbientPoint[] = [],
+  speed = 1,
+  strength = 1,
+): AmbientElement {
+  const [u, v] = uv(x, y)
+  return {
+    id,
+    name,
+    group,
+    kind,
+    x: u,
+    y: v,
+    depth: depth / 1254,
+    scale: 1,
+    speed,
+    strength,
+    anchor: [u, v],
+    path: coords.map(([a, b]) => uv(a, b)),
+  }
+}
+
+export const marketAmbient: AmbientDefinition = [
+  item('market-light-fruits', 'Llum de la parada de fruites', 'light', 'light', 838, 522, 540, [], 0.65, 0.9),
+  item('market-light-veggies', 'Llum de la parada de verdures', 'light', 'light', 392, 420, 440, [], 0.62, 0.85),
+  item('market-light-plaza', 'Claror de la plaça', 'light', 'light', 625, 450, 480, [], 0.45, 0.72),
+  item(
+    'market-glass-fruits',
+    'Fanal de fruites',
+    'objects',
+    'glass',
+    838,
+    522,
+    546,
+    [[828, 508], [848, 508], [850, 539], [826, 539]],
+    0.85,
+  ),
+  item(
+    'market-glass-teal',
+    'Fanal de la botiga',
+    'objects',
+    'glass',
+    843,
+    338,
+    365,
+    [[833, 324], [852, 324], [853, 355], [832, 355]],
+    0.78,
+  ),
+  item(
+    'market-butterfly-south',
+    'Papallona del parterre',
+    'animals',
+    'butterfly',
+    452,
+    820,
+    835,
+    [[430, 815], [478, 772], [512, 812], [462, 848]],
+    0.82,
+    0.9,
+  ),
+  item(
+    'market-butterfly-north',
+    'Papallona dels tendals',
+    'animals',
+    'butterfly',
+    760,
+    380,
+    405,
+    [[740, 385], [790, 342], [822, 385], [768, 412]],
+    0.74,
+    0.88,
+  ),
+  item(
+    'market-pollen-center',
+    'Pol·len al sol de la plaça',
+    'animals',
+    'pollen',
+    615,
+    520,
+    580,
+    [[540, 490], [670, 460], [720, 530], [580, 560]],
+    0.68,
+    0.85,
+  ),
+  ...[[310, 620], [985, 675], [488, 935], [760, 745], [518, 250]].map(([x, y], i) => ({
+    ...item(`market-flower-${i}`, `Flors del mercat ${i + 1}`, 'plants', 'flower', x, y, y + 6, [], 0.85, 0.8),
+    variant: i,
+  })),
+  ...[[405, 680], [820, 710], [505, 865], [740, 440]].map(([x, y], i) => ({
+    ...item(`market-grass-${i}`, `Herba del marge ${i + 1}`, 'plants', 'grass', x, y, y + 4, [], 0.8, 0.75),
+    variant: i,
+  })),
+  ...Array.from({ length: 4 }, (_, i) =>
+    item(
+      `market-leaf-${i}`,
+      `Fulla al vent ${i + 1}`,
+      'plants',
+      'leaf',
+      290 + i * 160,
+      260 + (i % 2) * 140,
+      360 + i * 80,
+      [[290 + i * 160, 260 + (i % 2) * 140], [430 + i * 120, 310 + (i % 2) * 120], [610 + i * 90, 355 + (i % 2) * 110]],
+      0.72 + i * 0.14,
+      0.8,
+    ),
+  ),
+]

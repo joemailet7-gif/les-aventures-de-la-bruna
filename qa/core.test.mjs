@@ -77,6 +77,9 @@ import { Bridge } from '../src/bridge'
 import { chapterMatches, chapterSize, chapterStation, garden, workshop } from '../src/chapters'
 import { basketRounds } from '../src/baskets'
 import { market, marketPrice, marketTarget, paymentTotal, marketHint, marketPayment } from '../src/market'
+import { adventureMarket, marketCartPos, marketEntrancePos, marketExitPos, marketScaleAnswer, marketScaleMatches, marketScaleOrder, marketStages, marketSteps } from '../src/market-mission'
+import { marketAmbient } from '../src/market-ambient'
+import { unlockedBookChapters } from '../src/adventure-book'
 import { footballRound, measureLimit, measureStep } from "../src/football"
 import { ballInTree, catchPoint, footballCamera, footballRescueFrame, rescueDuration } from "../src/football-scene"
 import { towerRound } from "../src/tower"
@@ -88,7 +91,7 @@ import { regionIds, routeFor, unlocked } from '../src/regions'
 import { decorItems, decorItem, fitsDecorSlot, shopItems } from '../src/decor'
 import { newDecorItems } from '../src/decor-shop-items'
 import { levelHouse, levelHouseVisual, shopVisualSize, routeClick, slideAlongPath, levelArrival, levelEntrance, levelExit, levelRoute, levelStop, levelStation, onLevelPath } from '../src/level-layout'
-import { parseScene25D, sceneRoute, sceneScale, sceneWalkable, valley25D } from '../src/scenes-25d'
+import { market25D, parseScene25D, sceneRoute, sceneScale, sceneWalkable, valley25D } from '../src/scenes-25d'
 import { sparkMatches, valleyCount, valleyExercise, valleyStages, valleyWorld } from '../src/valley-mission'
 import { ambientFlags, resolveAmbient } from '../src/ambient-25d-config'
 import { valleyAmbient } from '../src/valley-ambient'
@@ -3200,6 +3203,70 @@ test('la música de fons combina el tema del menú amb les quatre melodies d’a
     assert.equal(new Save().current.musicVolume,45)
     memory.set(key,JSON.stringify({...testProgress('forest',false,{variant:0,muted:false,music:'silent'}),music:'silent'}))
     assert.equal(new Save().current.music,'silent')
+  }finally{
+    if(prev===undefined)memory.delete(key)
+    else memory.set(key,prev)
+  }
+})
+
+test('la missió del mercat valida totes 27 comandes de bàscules, rutes 2.5D, progrés i llibre',()=>{
+  for(let step=0;step<marketSteps;step++){
+    for(let variant=0;variant<3;variant++){
+      const order=marketScaleOrder(step,variant)
+      const answer=marketScaleAnswer(order)
+      assert.equal(answer.length,order.count,`step=${step} variant=${variant} necessita ${order.count} peses`)
+      assert.ok(marketScaleMatches(order,answer),`step=${step} variant=${variant} ha de validar-se`)
+      assert.equal(marketScaleMatches(order,[answer[0],answer[0]]),false)
+      assert.equal(marketScaleMatches(order,[answer[0]]),false)
+      assert.equal(marketScaleMatches(order,[...answer,99]),false)
+      assert.equal(marketScaleMatches(order,answer.map((w,i)=>i===0?w+1:w)),false)
+    }
+  }
+
+  const parsed=parseScene25D(JSON.stringify(market25D))
+  assert.equal(parsed.markers?.length,3)
+  assert.equal(parsed.fireflyPath?.length,3)
+  assert.ok(sceneWalkable(market25D,marketEntrancePos[0],marketEntrancePos[1]))
+  assert.ok(sceneWalkable(market25D,marketExitPos[0],marketExitPos[1]))
+  assert.ok(sceneWalkable(market25D,2.5,-5.15),'la porta de la botiga del mercat és transitable')
+  assert.equal(sceneWalkable(market25D,marketCartPos[0],marketCartPos[1]),false,'el carro no es travessa')
+
+  const [s0,s1,s2]=marketStages.map(stage=>({x:stage.point[0],y:stage.point[1]}))
+  for(const spot of [s0,s1,s2]){
+    assert.ok(sceneWalkable(market25D,spot.x,spot.y),`punt de parada ${spot.x},${spot.y} transitable`)
+  }
+  assert.ok(sceneRoute(market25D,{x:marketEntrancePos[0],y:marketEntrancePos[1]},s0).length>0)
+  assert.ok(sceneRoute(market25D,s0,s1).length>0)
+  assert.ok(sceneRoute(market25D,s1,s2).length>0)
+  assert.ok(sceneRoute(market25D,s2,{x:marketExitPos[0],y:marketExitPos[1]}).length>0)
+  assert.ok(marketAmbient.length>0)
+
+  const prev=memory.get(key)
+  try{
+    const base=adventurePreview('market',false,{variant:0,muted:true,music:'silent'})
+    memory.set(key,JSON.stringify(base))
+    const run=new Save()
+    assert.equal(run.current.marketMission?.cartStage,0)
+    for(let step=0;step<marketSteps;step++){
+      const order=marketScaleOrder(step,run.current.variant)
+      const awarded=run.finishMarketStep(step,marketScaleAnswer(order),false)
+      assert.equal(awarded,3)
+    }
+    assert.equal(run.current.marketMission?.solved,marketSteps)
+    assert.equal(run.current.marketMission?.cartStage,3)
+    assert.equal(run.current.market,6)
+    run.setMarketMission({...run.current.marketMission,clueSeen:true,bookUnlocked:true})
+    const reloaded=new Save()
+    assert.equal(reloaded.current.challengeCoins,27)
+    assert.ok(unlockedBookChapters(reloaded.current).includes('market'))
+
+    const legacy=adventureMarket(undefined,6)
+    assert.equal(legacy.solved,marketSteps)
+    assert.equal(legacy.cartStage,3)
+    assert.equal(legacy.bookUnlocked,true)
+
+    assert.ok(scaleAnswer(0,'1,3,7'))
+    assert.equal(market.length,6)
   }finally{
     if(prev===undefined)memory.delete(key)
     else memory.set(key,prev)

@@ -19,6 +19,7 @@ import { labAnswer, type AdventureLabId } from './game-lab'
 import { assignedGame, nativeExercise, portableGame, portableRound } from './game-assignments'
 import { fieldGames, readFieldLearning, type FieldAttempt, type FieldLearning } from './field-games'
 import { adventureMill, hillRounds, type HillProgress } from './mill-hill-progress'
+import { adventureMarket, marketLegacySteps, marketScaleMatches, marketScaleOrder, marketSteps, type MarketMissionState } from './market-mission'
 
 const attemptGroups=['bridge','baskets',...regionIds] as const
 export type AttemptGroup=typeof attemptGroups[number]
@@ -43,6 +44,7 @@ export interface Progress {
   workshop: number
   mill?: HillProgress
   market: number
+  marketMission?: MarketMissionState
   orchard: number
   football: number
   tower: number
@@ -114,14 +116,16 @@ function decode(raw: string|null): Progress {
       if(state.completed.length||state.misses)transformations[zone.id]=state
     }
     const transformed=Object.values(transformations).reduce((sum,zone)=>sum+zone.completed.length,0)
+    const marketCount=workshop===chapterSize.workshop&&parsed.marketMission&&typeof parsed.marketMission.solved==='number'?count(parsed.marketMission.solved,marketSteps):0
     const p:Progress={
-      version:2,legacyCredit,variant:count(parsed.variant,variantCount-1),challengeCoins:count(parsed.challengeCoins,maxPrize*(transformed+solved+baskets+garden+workshop+market+orchard+football+tower+mountain+words+caves+festival+hockey+space+skating+trial+serpent)),misses:{},solved,reward,baskets,garden,workshop,market,orchard,football,tower,mountain,words,caves,festival,hockey,space,skating,trial,serpent,sudoku,region:null,
+      version:2,legacyCredit,variant:count(parsed.variant,variantCount-1),challengeCoins:count(parsed.challengeCoins,maxPrize*(transformed+solved+baskets+garden+workshop+Math.max(market,marketCount)+orchard+football+tower+mountain+words+caves+festival+hockey+space+skating+trial+serpent)),misses:{},solved,reward,baskets,garden,workshop,market,orchard,football,tower,mountain,words,caves,festival,hockey,space,skating,trial,serpent,sudoku,region:null,
       muted:parsed.muted===true,
       music:isMusicId(parsed.music)?parsed.music:defaultMusic,
       musicVolume:normalizeMusicVolume(parsed.musicVolume),
       help:Number.isInteger(parsed.help) ? Math.min(2,Math.max(0,parsed.help)) : 0,
     }
     if(garden===chapterSize.garden&&(parsed.mill||workshop>0))p.mill=adventureMill(parsed.mill,workshop)
+    if(workshop===chapterSize.workshop&&(parsed.marketMission||market>0))p.marketMission=adventureMarket(parsed.marketMission,market)
     for(const group of attemptGroups){
       const limit=group==='bridge'?challengeCount:group==='baskets'?basketRounds.length:chapterSize[group]
       const step=group==='bridge'?p.solved:p[group]
@@ -208,6 +212,23 @@ export class Save {
     const steps=Math.max(0,workshop-this.current.workshop)
     if(steps===1){this.complete('workshop',{mill,workshop},mill.skippedLast);return}
     this.update({mill,workshop})
+  }
+  setMarketMission(marketMission:MarketMissionState){
+    this.refresh()
+    if(!unlocked('market',this.current))return
+    const clean=adventureMarket(marketMission,this.current.market)
+    this.update({marketMission:clean,market:marketLegacySteps(clean.solved)})
+  }
+  finishMarketStep(step:number,picks:readonly number[],skipped=false){
+    this.refresh()
+    if(!unlocked('market',this.current)||step<0||step>=marketSteps)return false
+    const state=adventureMarket(this.current.marketMission,this.current.market)
+    if(state.solved!==step)return false
+    if(!skipped&&!marketScaleMatches(marketScaleOrder(step,this.current.variant),picks))return false
+    const solved=step+1
+    const cartStage=Math.min(3,Math.floor(solved/3)) as 0|1|2|3
+    const market=marketLegacySteps(solved)
+    return this.complete('market',{marketMission:{...state,welcomed:true,solved,cartStage},market},skipped)
   }
   private persist() {
     if(this.temporary)return true

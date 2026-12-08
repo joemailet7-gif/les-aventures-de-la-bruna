@@ -6,11 +6,14 @@ import { depthScale,valleyDepth } from './illustrated-camera'
 export type UV=[number,number]
 export type Polygon=UV[]
 export type Layer={id:string;depth:number;shapes:Polygon[];enabled:boolean}
-export type Scene25D={walk:Polygon[];obstacles:Polygon[];layers:Layer[];scale:{y:number;factor:number}[];ambient?:AmbientConfig}
+export type Scene25DId='valley'|'market'
+export type SceneMarker={id:string;label:string;point:UV}
+export type Scene25D={walk:Polygon[];obstacles:Polygon[];layers:Layer[];scale:{y:number;factor:number}[];ambient?:AmbientConfig;markers?:SceneMarker[];fireflyPath?:UV[][]}
 type Point={x:number;y:number}
 export const sceneWidth=17.5
 export const worldUV=(x:number,y:number):UV=>[x/sceneWidth+.5,y/sceneWidth+.5]
 const trace=(points:Polygon):Polygon=>points.map(([x,y])=>[x/850,y/850])
+const traceMarket=(points:Polygon):Polygon=>points.map(([x,y])=>[x/1254,y/1254])
 export const valley25D:Scene25D={
   walk:[
     trace([[390,101],[469,99],[485,120],[481,165],[521,170],[525,202],[514,233],[550,235],[532,259],[547,298],[571,319],[599,333],[609,353],[627,361],[602,385],[556,405],[523,419],[430,479],[345,500],[318,519],[339,548],[360,575],[382,592],[427,600],[458,624],[493,638],[501,661],[481,693],[458,724],[403,729],[351,715],[323,684],[292,671],[271,657],[261,620],[250,579],[226,548],[183,523],[175,482],[180,446],[233,430],[299,418],[366,411],[386,396],[431,373],[474,357],[489,342],[481,317],[450,294],[431,268],[419,235],[402,203],[375,182],[366,138]]),
@@ -36,6 +39,60 @@ export const valley25D:Scene25D={
   ],
   scale:[...valleyDepth],
 }
+
+export const market25D:Scene25D={
+  walk:[
+    traceMarket([[550,210],[825,210],[848,275],[825,375],[795,455],[818,525],[815,695],[772,745],[785,840],[718,915],[698,1065],[555,1065],[482,955],[465,885],[398,838],[372,725],[408,655],[388,525],[418,448],[445,375],[472,300],[520,245]]),
+  ],
+  obstacles:[
+    traceMarket([[585,738],[655,738],[655,792],[585,792]]),
+    traceMarket([[669,565],[766,565],[766,628],[669,628]]),
+    traceMarket([[825,485],[1006,485],[1006,640],[825,640]]),
+    traceMarket([[205,390],[410,390],[410,535],[205,535]]),
+    traceMarket([[832,315],[1002,315],[1002,422],[832,422]]),
+    traceMarket([[475,305],[605,305],[605,380],[475,380]]),
+    traceMarket([[225,745],[355,745],[355,825],[225,825]]),
+  ],
+  layers:[
+    {id:'Arbre de la plaça',depth:800/1254,enabled:true,shapes:[
+      traceMarket([[550,702],[556,690],[568,678],[583,668],[593,654],[610,646],[622,635],[638,637],[652,644],[668,646],[680,655],[693,660],[704,671],[712,689],[714,708],[710,726],[699,740],[687,748],[671,747],[660,741],[650,744],[636,736],[624,744],[610,740],[599,745],[587,739],[576,738],[564,731],[555,722],[550,712]]),
+      traceMarket([[603,735],[632,735],[631,755],[626,771],[628,784],[639,797],[624,803],[612,800],[600,795],[608,783],[609,765]]),
+    ]},
+    {id:'Parada de fruites',depth:622/1254,enabled:true,shapes:[
+      traceMarket([[853,429],[973,429],[1001,438],[1001,484],[994,492],[983,503],[973,505],[963,500],[954,506],[941,505],[930,499],[920,506],[907,505],[895,498],[885,505],[872,504],[861,497],[850,503],[838,500],[831,493],[831,485],[840,470],[849,450]]),
+      traceMarket([[850,498],[993,498],[1006,506],[1006,612],[986,622],[850,613]]),
+    ]},
+    {id:'Cistell de fruita',depth:640/1254,enabled:true,shapes:[
+      traceMarket([[835,586],[839,572],[849,566],[862,566],[872,573],[877,585],[882,590],[881,623],[876,634],[866,639],[840,638],[829,633],[825,621],[825,592]]),
+    ]},
+    {id:'Banc de la plaça',depth:628/1254,enabled:true,shapes:[
+      traceMarket([[671,563],[764,563],[766,568],[766,597],[762,600],[670,600],[669,594],[669,568]]),
+      traceMarket([[680,598],[694,598],[694,626],[680,628]]),
+      traceMarket([[743,598],[756,598],[756,626],[743,628]]),
+    ]},
+    {id:'Parada blava',depth:416/1254,enabled:true,shapes:[
+      traceMarket([[865,250],[982,250],[994,254],[995,298],[992,317],[985,325],[971,326],[960,321],[948,326],[937,326],[925,320],[915,326],[901,325],[890,319],[879,325],[866,325],[854,319],[844,326],[842,316],[842,298],[853,276]]),
+      traceMarket([[855,320],[990,320],[991,404],[984,416],[855,410]]),
+    ]},
+    {id:'Parada de verdures',depth:525/1254,enabled:true,shapes:[
+      traceMarket([[215,332],[392,332],[408,358],[405,408],[210,408],[205,360]]),
+      traceMarket([[212,412],[404,412],[406,522],[212,522]]),
+    ]},
+  ],
+  scale:[{y:.12,factor:.72},{y:.34,factor:.84},{y:.52,factor:.94},{y:.74,factor:1.05},{y:.92,factor:1.14}],
+  markers:[
+    {id:'fruites',label:'Parada de les fruites',point:[788/1254,662/1254]},
+    {id:'verdures',label:'Parada de les verdures',point:[465/1254,525/1254]},
+    {id:'carro',label:'El carro del mercat',point:[548/1254,428/1254]},
+  ],
+  fireflyPath:[
+    traceMarket([[788,662],[720,686],[545,638],[465,525]]),
+    traceMarket([[465,525],[482,462],[548,428]]),
+    traceMarket([[548,428],[658,362],[627,258]]),
+  ],
+}
+
+export const scene25DDefaults:Record<Scene25DId,Scene25D>={valley:valley25D,market:market25D}
 
 function contains(poly:Polygon,x:number,y:number){
   let inside=false
@@ -77,20 +134,27 @@ export function sceneScale(scene:Scene25D,y:number){
   return depthScale(worldUV(0,y)[1],scene.scale)
 }
 
-const key='bruna-vall-25d-v1'
+const sceneKeys:Record<Scene25DId,string>={valley:'bruna-vall-25d-v1',market:'bruna-mercat-25d-v1'}
 export function parseScene25D(json:string):Scene25D{
   const s=JSON.parse(json) as Scene25D
   const unit=(n:number)=>Number.isFinite(n)&&n>=0&&n<=1
-  const polygons=(v:Polygon[])=>Array.isArray(v)&&v.length<=36&&v.every(p=>Array.isArray(p)&&p.length>=3&&p.length<=120&&p.every(v=>Array.isArray(v)&&v.length===2&&v.every(unit)))
+  const point=(v:UV)=>Array.isArray(v)&&v.length===2&&v.every(unit)
+  const polygons=(v:Polygon[])=>Array.isArray(v)&&v.length<=36&&v.every(p=>Array.isArray(p)&&p.length>=3&&p.length<=120&&p.every(point))
   if(!s||!polygons(s.walk)||!s.walk.length||!polygons(s.obstacles)||!Array.isArray(s.layers)||s.layers.length>32||
     !s.layers.every(l=>l&&typeof l.id==='string'&&unit(l.depth)&&polygons(l.shapes)&&typeof l.enabled==='boolean')||
     !Array.isArray(s.scale)||!s.scale.length||s.scale.length>24||
     !s.scale.every((p,i)=>p&&unit(p.y)&&p.factor>=.55&&p.factor<=1.4&&(!i||s.scale[i-1].y<p.y)))throw Error('Configuració 2.5D incorrecta.')
   if(s.ambient!==undefined)parseAmbient(s.ambient)
+  if(s.markers!==undefined&&(!Array.isArray(s.markers)||s.markers.length>24||
+    !s.markers.every(m=>m&&typeof m.id==='string'&&typeof m.label==='string'&&point(m.point))))throw Error('Punts de missió 2.5D incorrectes.')
+  if(s.fireflyPath!==undefined&&(!Array.isArray(s.fireflyPath)||s.fireflyPath.length>12||
+    !s.fireflyPath.every(path=>Array.isArray(path)&&path.length<=32&&path.every(point))))throw Error('Ruta de cuques 2.5D incorrecta.')
   return s
 }
-export function readValley(){
-  try{const value=localStorage.getItem(key);if(value)return parseScene25D(value)}catch{}
-  return structuredClone(valley25D)
+export function readScene25D(id:Scene25DId):Scene25D{
+  try{const value=localStorage.getItem(sceneKeys[id]);if(value)return parseScene25D(value)}catch{}
+  return structuredClone(scene25DDefaults[id])
 }
-export function saveValley(scene:Scene25D){localStorage.setItem(key,JSON.stringify(scene))}
+export function saveScene25D(id:Scene25DId,scene:Scene25D){localStorage.setItem(sceneKeys[id],JSON.stringify(scene))}
+export function readValley(){return readScene25D('valley')}
+export function saveValley(scene:Scene25D){saveScene25D('valley',scene)}

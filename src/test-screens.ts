@@ -7,6 +7,7 @@ import { basketRounds } from './baskets'
 import { chapterSize } from './chapters'
 import { challengeCount } from './math'
 import type { Progress } from './progress'
+import { adventureMarket, marketSteps } from './market-mission'
 import { regionIds } from './regions'
 import { sudokuCount } from './sudoku'
 
@@ -26,6 +27,7 @@ export function testProgress(stage:Stage,completed:boolean,settings:Pick<Progres
     garden:done('garden')?chapterSize.garden:0,
     workshop:done('workshop')?chapterSize.workshop:0,
     market:done('market')?chapterSize.market:0,
+    marketMission:done('market')?adventureMarket(undefined,chapterSize.market):stage==='market'?{welcomed:false,solved:0,cartStage:0,clueSeen:false,bookUnlocked:false}:undefined,
     orchard:done('orchard')?chapterSize.orchard:0,
     baskets:done('orchard')?basketRounds.length:0,
     sudoku:done('orchard')?sudokuCount:0,
@@ -86,5 +88,6 @@ export function adventurePreview(stage:MapStage,completed:boolean,current:Progre
   }
   const region=stage==='forest'?'forest':snapshot.region
   const progress=region?testProgress(region,completed,current):snapshot
-  return {...progress,story,transformations}
+  return {...progress,story,transformations,
+    marketMission:progress.market===chapterSize.market?adventureMarket(undefined,chapterSize.market):stage==='market'?{welcomed:false,solved:0,cartStage:0,clueSeen:false,bookUnlocked:false}:undefined}
 }

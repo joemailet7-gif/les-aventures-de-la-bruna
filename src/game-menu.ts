@@ -91,6 +91,11 @@ export function gameMenu(page:MenuPage,progress:Progress,location:string,message
       <button class="menu-button" data-action="test-valley" data-value="play">Prova la missió dels fanalets</button>
       <button class="menu-button" data-action="test-valley" data-value="edit">Editor d’escenaris 2.5D</button>
     </div>
+    <h3>Mercat del bosc · Aventura 2.5D</h3>
+    <div class="menu-grid">
+      <button class="menu-button" data-action="test-market" data-value="play">Prova la missió del mercat</button>
+      <button class="menu-button" data-action="test-market" data-value="edit">Mercat · Editor 2.5D</button>
+    </div>
     <fieldset class="valley-ambient-comparison">
       <legend>Animacions ambientals · Comparació 2.5D</legend>
       ${Object.entries(ambientGroups).map(([group,label])=>`<label><input type="checkbox" data-valley-ambient="${group}" ${comparisonFlags()?.[group as AmbientGroup]!==false?'checked':''}> ${label}</label>`).join('')}

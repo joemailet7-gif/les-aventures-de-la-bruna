@@ -853,3 +853,11 @@ Els ajustos ambientals són un camp opcional del JSON de l’escena. Els fitxers
 
 L’entrada `prova-sender.html` reutilitza la partida temporal d’Administració i omet la càrrega inicial del Bosc. El vol autònom, el límit sud de càmera i les dues capes de paral·laxi s’activen només en aquest accés. Les carenes són capes transparents de pantalla i el cel amb la lluna conserva la posició. El recorregut, les col·lisions i els punts de sortida utilitzen les dades originals.
 
+
+
+## Missió narrativa del Mercat (El carregament del mercat)
+
+- **Base reutilitzable (`src/mission-system.ts`):** s’extreu una estructura lleugera per a missions multi-etapa (càlcul d’etapa activa, rangs de passos i tipus de diàleg amb interlocutor) compartible sense refer el que ja funciona a la Vall o al Turó.
+- **Bàscula real progressiva sense trencar els jocs lliures:** es conserva intacte `src/scale-game.ts` (`Jocs → La bàscula`) i `src/market.ts` (`Paga amb monedes`), i s’implementa `src/market-mission.ts` + `src/market-scale-ui.ts` mantenint sempre la mecànica d’equilibrar plats amb exactament $N$ peses diferents, afegint peses fixes (`rightFixed`), restes visuals i un sac misteriós.
+- **Compatibilitat de desaments:** `progress.marketMission` (`solved` 0–9 i `cartStage` 0–3) se sincronitza contínuament amb `progress.market` (`0–6`) i migra partides antigues automàticament sense perdre monedes ni desbloquejos de la botiga.
+- **Carro composat per capes transparents i Editor 2.5D multi-escena:** es combinen quatre sprites amb canal alfa real (carro buit + capes de fruites, verdures i càrrega final) i s’amplia `src/scene-editor.ts` amb selector d’escenari (`valley` / `market`) i edició de marcadors de missió.

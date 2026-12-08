@@ -33,10 +33,12 @@ import { chapterSize, type NewChapter } from './chapters'
 import { regions } from './regions'
 import { ballInTree, brunaAtTree, marcAtTree, footballCamera, footballRescueFrame, paintRescueBranch, paintRescuePole } from './football-scene'
 import { levelArrival, levelEntrance, levelExit, levelHouse, levelHouseVisual, levelRoute, levelStation, onLevelPath, routeClick, slideAlongPath } from './level-layout'
-import { readValley, sceneRoute, sceneScale, sceneStep, sceneWalkable, worldUV, type Layer, type Scene25D } from './scenes-25d'
+import { readScene25D, sceneRoute, sceneScale, sceneStep, sceneWalkable, worldUV, type Layer, type Scene25D, type Scene25DId } from './scenes-25d'
 import { mountSceneEditor } from './scene-editor'
 import { Ambient25D } from './ambient-25d'
 import { comparisonFlags } from './ambient-25d-config'
+import { marketAmbient } from './market-ambient'
+import type { MarketScenery } from './market-scenery'
 import { valleyAmbient } from './valley-ambient'
 import { ValleyLanterns } from './valley-lanterns'
 import { valleyStages, valleyWorld } from './valley-mission'
@@ -46,7 +48,7 @@ import { millHillAmbient, millHillForeground, type MillHillScenery } from './mil
 import './scene-editor.css'
 
 type Point={x:number;y:number}
-type RegionOptions={nightPassage?:boolean;passagePreview?:boolean;followFireflies?:()=>boolean;dawn?:()=>void;valleyPilot?:'play'|'edit';valleyMission?:()=>number;mill?:MillRepair;hill?:MillHillScenery;hillResume?:Point}
+type RegionOptions={nightPassage?:boolean;passagePreview?:boolean;followFireflies?:()=>boolean;dawn?:()=>void;valleyPilot?:'play'|'edit';valleyMission?:()=>number;mill?:MillRepair;hill?:MillHillScenery;hillResume?:Point;market?:MarketScenery;marketPilot?:'edit';onEditorSwitch?:(id:Scene25DId)=>void}
 const marcScale=1.79
 const artWidth=17.5
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -181,9 +183,15 @@ export class RegionWorld {
       this.mapGesture.prepareBook()
     }
     if(this.renovatedGarden&&(options.valleyPilot||options.valleyMission)){
-      this.scene25D=readValley()
+      this.scene25D=readScene25D('valley')
       this.ambient25D=new Ambient25D(options.valleyMission?valleyAmbient.filter(e=>e.kind!=='glass'):valleyAmbient,
         options.valleyPilot==='play'?comparisonFlags():undefined)
+    }else if(this.renovatedMarket&&(options.market||options.marketPilot)){
+      this.scene25D=readScene25D('market')
+      this.ambient25D=new Ambient25D(marketAmbient,comparisonFlags())
+      if(options.market)this.mapGesture.prepareBook()
+    }
+    if(this.scene25D){
       this.contact=document.createElement('canvas')
       this.contact.width=this.contact.height=48
       const c=this.contact.getContext('2d')!
@@ -250,19 +258,21 @@ export class RegionWorld {
     }),{x:exitX,y:exitY,height:1.04}]:stones.map(([x,y])=>({x,y}))
     this.fireflies=new StoneFireflies(orbit,paths,regionLights(this.progress()),!!this.valleyLanterns)
     if(options.nightPassage||options.dawn)this.night=new NightShade()
-    if(this.renovatedGarden){
+    const hasOverview=this.renovatedGarden||(this.renovatedMarket&&Boolean(options.market||options.marketPilot))
+    if(hasOverview){
+      const defaultLabel=this.renovatedMarket?'Vista del mercat':'Vista de la vall'
       const button=document.createElement('button')
-      button.type='button';button.className='valley-overview';button.textContent='Vista de la vall'
+      button.type='button';button.className='valley-overview';button.textContent=defaultLabel
       button.setAttribute('aria-pressed','false')
       button.addEventListener('click',()=>{
         this.valleyOverviewOpen=!this.valleyOverviewOpen
         button.setAttribute('aria-pressed',String(this.valleyOverviewOpen))
-        button.textContent=this.valleyOverviewOpen?'Vista de la Bruna':'Vista de la vall'
+        button.textContent=this.valleyOverviewOpen?'Vista de la Bruna':defaultLabel
       },{signal})
       this.valleyOverview=button
       this.host.append(button)
     }
-    if(this.scene25D&&options.valleyPilot==='edit'){
+    if(this.scene25D&&(options.valleyPilot==='edit'||options.marketPilot==='edit')){
       this.valleyOverviewOpen=true
       this.valleyOverview?.setAttribute('aria-pressed','true')
       if(this.valleyOverview)this.valleyOverview.textContent='Vista de la Bruna'
@@ -271,7 +281,7 @@ export class RegionWorld {
         const rect=this.canvas.getBoundingClientRect()
         return worldUV((x-rect.left-this.width/2)/this.scale+this.camera.x,
           (y-rect.top-this.height*.54)/this.scale+this.camera.y)
-      },()=>{this.route=[]},signal)
+      },()=>{this.route=[]},signal,{id:this.renovatedMarket?'market':'valley',onSwitchScene:options.onEditorSwitch})
     }
     window.addEventListener('keydown',e=>{
       if(this.paused||e.altKey||e.ctrlKey||e.metaKey||!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].includes(e.key))return
@@ -311,6 +321,9 @@ export class RegionWorld {
   afterLighting(reward:()=>void){this.fireflies.afterLighting(reward)}
   get valleyMission(){return !!this.valleyLanterns}
   get valleyBusy(){return this.valleyLanterns?.busy??false}
+  get marketMission(){return !!this.options.market}
+  get marketBusy(){return this.options.market?.busy??false}
+  marketBounds(index:0|1|2|3){return this.options.market?.bounds(index,this.point.bind(this),this.scale)}
   lightValleyLantern(index:number,finish:()=>void){this.clear();this.valleyLanterns?.transfer(index,finish)}
   focusFootball(){
     this.footballScene={kind:'intro',start:this.elapsed,phase:0}
@@ -397,7 +410,7 @@ export class RegionWorld {
   }
 
   private move(dt:number){
-    if(this.paused||this.valleyBusy)return false
+    if(this.paused||this.valleyBusy||this.marketBusy)return false
     const held=(a:string,b:string)=>Number(this.pressed.has(a)||this.pressed.has(b))
     let x=this.joystick.x+held('ArrowRight','d')-held('ArrowLeft','a')
     let y=this.joystick.y+held('ArrowDown','s')-held('ArrowUp','w')
@@ -436,6 +449,7 @@ export class RegionWorld {
       const description=this.options.hill.describe()
       if(this.canvas.getAttribute('aria-description')!==description)this.canvas.setAttribute('aria-description',description)
     }
+    this.options.market?.update(dt,this.player,this.motionReduced)
     this.joy=Math.max(0,this.joy-dt)
     const moving=this.move(dt)
     if(this.options.dawn&&!this.paused&&this.art.complete&&this.dawnElapsed<valleyDawnSeconds){
@@ -464,17 +478,17 @@ export class RegionWorld {
       cameraTarget.x=0
       cameraTarget.y=.11+(this.editor?this.height*.09/this.scale:0)
     }
-    const millFocus=this.options.hill?.camera(this.motionReduced)
-    if(millFocus){
-      cameraTarget.x+=(millFocus.x-cameraTarget.x)*millFocus.amount
-      cameraTarget.y+=(millFocus.y-cameraTarget.y)*millFocus.amount
+    const missionFocus=this.options.hill?.camera(this.motionReduced)??this.options.market?.camera(this.motionReduced)
+    if(missionFocus){
+      cameraTarget.x+=(missionFocus.x-cameraTarget.x)*missionFocus.amount
+      cameraTarget.y+=(missionFocus.y-cameraTarget.y)*missionFocus.amount
     }
     this.camera.x+=(cameraTarget.x-this.camera.x)*follow
     this.camera.y+=(cameraTarget.y-this.camera.y)*follow
     if(this.options.passagePreview)this.camera.y=Math.min(this.camera.y,3.8)
     const fit=Math.min((this.width-22)/artWidth,(this.height-140)/artWidth)
     const editorView=this.editor?.view(fit,this.height)
-    const nextScale=this.valleyOverviewOpen?Math.max(1,fit):this.baseScale*(sceneCamera?.zoom??1)*(1+(millFocus?.amount??0)*.13)
+    const nextScale=this.valleyOverviewOpen?Math.max(1,fit):this.baseScale*(sceneCamera?.zoom??1)*(1+(missionFocus?.amount??0)*.13)
     this.scale+=(nextScale-this.scale)*follow
     if(editorView){this.camera.x=editorView.x;this.camera.y=editorView.y;this.scale=editorView.scale}
     if(!this.paused){
@@ -482,9 +496,9 @@ export class RegionWorld {
       this.magi?.update(dt)
       this.nerine?.update(dt)
     }
-    if(!this.paused&&!this.valleyBusy){
+    if(!this.paused&&!this.valleyBusy&&!this.marketBusy){
       if(this.passageGuide)this.passageGuide.update(this.player,dt,moving,this.options.followFireflies?.()??false)
-      else if(!this.millScenery&&!this.options.hill)this.fireflies.update(regionLights(this.progress()),dt,this.motionReduced)
+      else if(!this.millScenery&&!this.options.hill&&!this.options.market)this.fireflies.update(regionLights(this.progress()),dt,this.motionReduced)
     }
     this.draw(moving)
     if(!this.paused)this.valleyLanterns?.update(dt,this.motionReduced)
@@ -604,7 +618,9 @@ export class RegionWorld {
       return {y,at:this.point(x,y),scale:this.scale*stationScale(i),
         index:i,lit:i<sector}
     })
-    const trailObjects=this.options.hill?[]:[
+    const trailObjects=this.options.hill?[]:this.options.market?[
+      {at:this.endSign('entrance'),kind:'entrance',state:'active'},
+    ] as const:[
       {at:this.endSign('entrance'),kind:'entrance',state:'active'},
       {at:this.endSign('exit'),kind:'exit',state:step>=chapterSize[this.region]?'active':'waiting'},
     ] as const
@@ -719,7 +735,7 @@ export class RegionWorld {
     const byDepth=[
       ...(this.ambient25D?.entries(c,center.x-edge/2,center.y-edge/2,edge,this.elapsed,this.motionReduced||this.editor?.ambientPreview()===false,w,h)
         .map(entry=>({y:(entry.depth-.5)*artWidth,draw:entry.draw}))??[]),
-      ...(this.options.hill?millHillForeground:foregroundFor(this.region,this.renovatedGarden,this.renovatedMarket,this.renovatedWorkshop,this.renovatedOrchard,this.renovatedFootball,this.renovatedTower,this.renovatedSerpent)).map(piece=>({y:foregroundDepth(piece,artWidth),draw:()=>{
+      ...(this.options.hill?millHillForeground:this.scene25D&&this.renovatedMarket?[]:foregroundFor(this.region,this.renovatedGarden,this.renovatedMarket,this.renovatedWorkshop,this.renovatedOrchard,this.renovatedFootball,this.renovatedTower,this.renovatedSerpent)).map(piece=>({y:foregroundDepth(piece,artWidth),draw:()=>{
         const edge=artWidth*this.scale
         drawForeground(c,this.art,piece,center.x-edge/2,center.y-edge/2,edge,valleyShade)
       }})),
@@ -788,7 +804,8 @@ export class RegionWorld {
       }}]:[]),
       ...(this.millScenery?.layers(c,this.point.bind(this),this.scale,this.elapsed,this.motionReduced)??[]),
       ...(this.options.hill?.layers(c,this.point.bind(this),this.scale,this.motionReduced)??[]),
-      ...(!this.valleyLanterns&&!this.options.nightPassage&&!this.millScenery&&!this.options.hill?waystones:[]).map(({y,at,scale,index,lit})=>({y,draw:()=>{
+      ...(this.options.market?.layers(c,this.point.bind(this),this.scale,this.motionReduced,this.scene25D)??[]),
+      ...(!this.valleyLanterns&&!this.options.nightPassage&&!this.millScenery&&!this.options.hill&&!this.options.market?waystones:[]).map(({y,at,scale,index,lit})=>({y,draw:()=>{
         if(lit&&this.runeLight)c.drawImage(this.runeLight,at.x-scale*1.12,at.y-scale*.46,scale*2.24,scale*.84)
         paintMagicStone(c,this.stoneArt,at,scale,index,lit,this.fireflies.burst(index))
       }})),
@@ -816,7 +833,7 @@ export class RegionWorld {
           const x=p.x-size/2,y=p.y-size*actor.anchor-actor.jump*localScale
           const reading=actor===carrier&&this.mapGesture.draw(c,x,y,size)
           if(!reading)c.drawImage(actor.img,x,y,size,size)
-          if(actor===carrier&&!reading&&!sequence&&(daylight<.93||this.valleyLanterns))drawHandLantern(c,hand,this.scale)
+          if(actor===carrier&&!reading&&!sequence&&(daylight<.93||this.valleyLanterns||this.options.market))drawHandLantern(c,hand,this.scale)
         }
       }})),
     ]
@@ -859,7 +876,8 @@ export class RegionWorld {
     }else this.night?.paint(c,w,h,handLanternFlame(hand,this.scale),this.scale,daylight)
     const size=this.scale*.33
     this.options.hill?.swarm(c,this.point.bind(this),this.scale,this.motionReduced?0:this.elapsed)
-    const swarm=this.millScenery||this.options.hill?[]:this.passageGuide?.swarm(this.motionReduced)??this.fireflies.swarm(this.motionReduced?0:this.elapsed,this.valleyLanterns?.discovery)
+    this.options.market?.swarm(c,this.point.bind(this),this.scale,this.motionReduced?0:this.elapsed)
+    const swarm=this.millScenery||this.options.hill||this.options.market?[]:this.passageGuide?.swarm(this.motionReduced)??this.fireflies.swarm(this.motionReduced?0:this.elapsed,this.valleyLanterns?.discovery)
     for(const bug of swarm){
       const p=this.point(bug.x,bug.y)
       const y=p.y-bug.height*this.scale

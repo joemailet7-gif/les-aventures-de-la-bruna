@@ -684,3 +684,13 @@ Quan s’encén un fanal, l’onada de llum s’estén en corba i el terra al se
 ## Les aventures d’en Roc i la Gla
 
 La cruïlla dels roures és després del pont del Bosc dels Nombres. El bosc de les branques altes és entre el Mercat i l’Hort. A Administració → Pantalles es poden obrir totes dues zones en una partida temporal. Els sis reptes transformen el món i les trobades amb en Roc i la Gla queden desades.
+
+
+## El carregament del mercat
+
+Després del Turó dels Molins, la plaça de les parades es transforma en una missió narrativa en 2.5D dividida en tres etapes repartides per l’escenari: **La parada de les fruites**, **La parada de les verdures** i **El carro del mercat**.
+
+- **Bàscula progressiva (9 comandes):** conserva la mecànica real d’equilibri de dos plats i introdueix sumes senzilles, càlcul de la quantitat que falta amb pesa fixa (`rightFixed`), restes, combinacions múltiples i descoberta d’un sac misteriós.
+- **Transformacions visibles al mercat:** cistells i caixes que s’omplen a les parades i un carro de fusta amb 4 estats progressius (buit, amb fruites, amb verdures i carregat al complet amb animació de càrrega).
+- **Personatges i cuques de llum:** en Bernat acompanya l’etapa activa i reacciona en completar cada bloc, la Nura atén la segona parada i les cuques guien pels camins transitables fins a la pista sobre la Gla i la sortida cap a l’hort.
+- **Llibre d’aventures i Editor 2.5D:** en acabar la missió s’obre una pàgina il·lustrada nova (`llibre-capitol-mercat.jpg`) amb el recorregut animat i es pot ajustar la vista, les oclusions i els punts de missió des de **Administració → Mercat · Editor 2.5D**.

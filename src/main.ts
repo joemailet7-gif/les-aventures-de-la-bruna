@@ -4,6 +4,9 @@ import { millArrival, millChapterEnding } from './mill-repair'
 import { adventureMill, hillRounds, MillHillProgress } from './mill-hill-progress'
 import { MillHillScenery } from './mill-hill-scenery'
 import './mill-repair.css'
+import { adventureMarket, marketAfterFruits, marketAfterVeggies, marketArrival, marketEnding, marketMissionTitle, marketScaleMatches, marketScaleOrder, marketStages, marketSteps } from './market-mission'
+import { MarketScenery } from './market-scenery'
+import { readScene25D } from './scenes-25d'
 import { GroveWorld } from './grove-world'
 import { GlaClearing } from './gla-clearing'
 import { cipherSolved, forestBookTalk, forestGate, forestGateOpen, forestRocTalk, glaBaskets, glaMeeting, glaRound, glaZone, lakeRoute } from './lake-story'
@@ -98,6 +101,8 @@ let passageEntry=0
 let passageTarget:'north'|'south'|undefined
 let millApproach:number|'exit'|undefined
 let hillRun:{progress:MillHillProgress;scenery:MillHillScenery}|undefined
+let marketApproach:number|'exit'|undefined
+let marketRun:{scenery:MarketScenery}|undefined
 let forestOpening=false
 let mapReading:{scene:MapReader;timer?:number}|undefined
 let forestDoorBeat:((dt:number)=>void)|undefined
@@ -372,6 +377,14 @@ function menuAction(action:string,value:string) {
     progress.story?.push('vall-alba')
     const pilot=new Save(progress)
     valleyPreviews.set(pilot,value)
+    void switchSave(pilot)
+    return
+  }
+  if(action==='test-market'&&menuPage==='admin'&&(value==='play'||value==='edit')){
+    mapVisitBase=undefined
+    const progress=adventurePreview('market',false,save.current)
+    const pilot=new Save(progress)
+    marketPreviews.set(pilot,value)
     void switchSave(pilot)
     return
   }
@@ -1240,6 +1253,7 @@ function finishNightPassage(){
 }
 
 const valleyPreviews=new WeakMap<Save,'original'|'play'|'edit'>()
+const marketPreviews=new WeakMap<Save,'play'|'edit'>()
 function enterRegion(next:NewChapter|null,arrival:'north'|'south'='south',illustrated=false) {
   clearGrove()
   if(next&&!visibleStages(save.current).includes(next))return
@@ -1250,6 +1264,8 @@ function enterRegion(next:NewChapter|null,arrival:'north'|'south'='south',illust
   region=next
   millApproach=undefined
   hillRun=undefined
+  marketApproach=undefined
+  marketRun=undefined
   ui.millSpot(null)
   atRegionalTrial=false
   save.setRegion(next)
@@ -1266,10 +1282,15 @@ function enterRegion(next:NewChapter|null,arrival:'north'|'south'='south',illust
     }catch{ serpentFallback=true }
   }
   const valleyPreview=next==='garden'?valleyPreviews.get(save):undefined
+  const marketPreview=next==='market'?marketPreviews.get(save):undefined
   if(next==='workshop'){
     const current=save
     const progress=new MillHillProgress({state:adventureMill(current.current.mill,current.current.workshop),save:state=>current.setMill(state)})
     hillRun={progress,scenery:new MillHillScenery(progress)}
+  }
+  if(next==='market'){
+    const current=save
+    marketRun={scenery:new MarketScenery(()=>adventureMarket(current.current.marketMission,current.current.market),readScene25D('market'))}
   }
   const hill=hillRun?.scenery
   const hillState=hillRun?.progress.state
@@ -1278,6 +1299,15 @@ function enterRegion(next:NewChapter|null,arrival:'north'|'south'='south',illust
   },{valleyPilot:valleyPreview==='original'?undefined:valleyPreview,
     hill,hillResume:hill&&hillState&&arrival==='south'&&hillState.solved>0&&(!hillState.running||!hillState.bookUnlocked)
       ?hill.stop[Math.min(2,Math.floor(hillState.solved/3))]:undefined,
+    market:marketRun?.scenery,
+    marketPilot:marketPreview==='edit'?'edit':undefined,
+    onEditorSwitch:(id)=>{
+      mapVisitBase=undefined
+      const pilot=new Save(adventurePreview(id==='market'?'market':'garden',false,save.current))
+      if(id==='market')marketPreviews.set(pilot,'edit')
+      else{pilot.current.story?.push('vall-alba');valleyPreviews.set(pilot,'edit')}
+      void switchSave(pilot)
+    },
     valleyMission:next==='garden'&&valleyPreview!=='original'&&valleyPreview!=='edit'?()=>valleyCount(save.current.garden,save.current.story):undefined,
     dawn:next==='garden'&&save.current.garden===0&&!save.current.story?.includes('vall-alba')?()=>save.seeStory('vall-alba'):undefined})
   updateCompanions()
@@ -1289,6 +1319,18 @@ function enterRegion(next:NewChapter|null,arrival:'north'|'south'='south',illust
       setMode('story')
     }else if(!run.progress.state.running&&run.progress.state.solved===hillRounds.length)startHill(scene,run)
     else if(run.progress.state.running&&!run.progress.state.bookUnlocked)hillFinale(scene,run)
+  }
+  if(marketRun&&regionalWorld instanceof RegionWorld&&marketPreview!=='edit'){
+    const scene=regionalWorld, run=marketRun
+    const state=adventureMarket(save.current.marketMission,save.current.market)
+    if(!state.welcomed){
+      ui.comicTalk(marketMissionTitle,marketArrival,()=>{
+        if(regionalWorld!==scene||marketRun!==run)return
+        save.setMarketMission({...adventureMarket(save.current.marketMission,save.current.market),welcomed:true})
+        setMode(freeMode())
+      })
+      setMode('story')
+    }else if(state.solved===marketSteps&&!state.bookUnlocked)marketFinale(scene,run)
   }
   if(regionalWorld instanceof RegionWorld&&regionalWorld.valleyMission&&valleyArrivalPending())openValleyArrival()
   if(serpentFallback)ui.notify('No s’ha pogut obrir el parc en 3D. Es mostra el parc il·lustrat.')
@@ -1317,6 +1359,16 @@ function regionFrame(moving:boolean,dt:number) {
       return
     }
   }
+  if(show&&marketApproach!==undefined&&marketRun&&regionalWorld instanceof RegionWorld){
+    const target=marketApproach==='exit'?regionalExit('market'):marketStages[marketApproach].point
+    if(regionalWorld.near(target[0],target[1],.92)){
+      const exit=marketApproach==='exit'
+      marketApproach=undefined
+      if(exit)regionAction('north')
+      else openMarketRound(regionalWorld,marketRun)
+      return
+    }
+  }
   for(const [action,point] of [['south',regionalEntrance(region)],['stop',stop],['north',regionalExit(region)],['house',regionalShopDoor(region)]] as const){
     if(hillRun&&regionalWorld instanceof RegionWorld){
       if(action==='south'){ui.regionPosition(action,null);continue}
@@ -1328,6 +1380,14 @@ function regionFrame(moving:boolean,dt:number) {
         ui.regionPosition(action,show?bounds??null:null,!!point&&regionalWorld.near(point[0],point[1],.90),true)
         continue
       }
+    }
+    if(marketRun&&regionalWorld instanceof RegionWorld&&(action==='stop'||action==='north')){
+      const stage=marketRun.scenery.activeStage()
+      const index=action==='north'?3:stage<3?stage:undefined
+      const available=index!==undefined&&!regionalWorld.marketBusy&&(action!=='north'||stage===3)
+      const bounds=available?regionalWorld.marketBounds(index):undefined
+      ui.regionPosition(action,show?bounds??null:null,available&&!!point&&regionalWorld.near(point[0],point[1],.92),true)
+      continue
     }
     const kind=action==='south'?'entrance':action==='north'?'exit':action==='stop'?'stone':'flag'
     if(!point||!show||(regionalWorld instanceof RegionWorld&&regionalWorld.valleyBusy)){ui.regionPosition(action,null);continue}
@@ -1350,7 +1410,7 @@ function regionalExit(zone:NewChapter){return regionalWorld instanceof RegionWor
 function regionalEntrance(zone:NewChapter){return regionalWorld instanceof RegionWorld?regionalWorld.entrance():levelEntrance(zone)}
 
 function regionAction(action:'stop'|'north'|'south'|'house') {
-  if(regionalWorld instanceof RegionWorld&&regionalWorld.valleyBusy)return
+  if(regionalWorld instanceof RegionWorld&&(regionalWorld.valleyBusy||regionalWorld.marketBusy))return
   if(passageWorld&&mode!=='cross')return
   if(passageWorld){
     if(action!=='north'&&action!=='south')return
@@ -1374,6 +1434,14 @@ function regionAction(action:'stop'|'north'|'south'|'house') {
     else {millApproach=station;regionalWorld.walkTo(point.x,point.y)}
     return
   }
+  if(action==='stop'&&marketRun&&regionalWorld instanceof RegionWorld){
+    const stage=marketRun.scenery.activeStage()
+    if(stage>=3)return
+    const point=marketStages[stage].point
+    if(regionalWorld.near(point[0],point[1],.92))openMarketRound(regionalWorld,marketRun)
+    else {marketApproach=stage;regionalWorld.walkTo(point[0],point[1])}
+    return
+  }
   const i=save.current[region]
   const point=action==='house'?regionalShopDoor(region):action==='north'?regionalExit(region):action==='south'?regionalEntrance(region):
     regionalTrialPoint(region)
@@ -1382,6 +1450,7 @@ function regionAction(action:'stop'|'north'|'south'|'house') {
     ?regionalWorld.nearTrial(...point,.94):regionalWorld.near(...point)
   if(!near){
     if(action==='north'&&hillRun&&hillRun.progress.state.running)millApproach='exit'
+    if(action==='north'&&marketRun&&marketRun.scenery.activeStage()===3)marketApproach='exit'
     regionalWorld.walkTo(...point)
     return
   }
@@ -1396,6 +1465,68 @@ function regionAction(action:'stop'|'north'|'south'|'house') {
   }
   if(next&&!visibleStages(save.current).includes(next)){ui.notify('Prepara els cistells de la Gla per obrir aquest camí.');return}
   travelTo(next??'forest')
+}
+
+type MarketRun=NonNullable<typeof marketRun>
+function openMarketRound(scene:RegionWorld,run:MarketRun,continuing=false){
+  const currentSave=save
+  const state=adventureMarket(currentSave.current.marketMission,currentSave.current.market)
+  const step=state.solved
+  if(step>=marketSteps||scene.marketBusy)return
+  chapter='market';chapterIndex=currentSave.current.market
+  const order=marketScaleOrder(step,currentSave.current.variant)
+  let committed=false
+  ui.marketScale(step,currentSave.current.variant,(picks,skipped=false)=>{
+    if(committed||mode!=='chapter'||save!==currentSave||regionalWorld!==scene||marketRun!==run)return false
+    if(!skipped&&!marketScaleMatches(order,picks)){
+      currentSave.miss('market',chapterIndex)
+      ui.progress(currentSave.current)
+      return false
+    }
+    const awarded=currentSave.finishMarketStep(step,picks,skipped)
+    if(awarded===false)return false
+    committed=true
+    audio.play('correct')
+    ui.progress(currentSave.current,awarded)
+    window.setTimeout(()=>{
+      if(save!==currentSave||regionalWorld!==scene||marketRun!==run||mode!=='chapter')return
+      if(step%3!==2){
+        openMarketRound(scene,run,true)
+        return
+      }
+      const completedStage=Math.floor(step/3) as 0|1|2
+      setMode('valley-book-prelude')
+      run.scenery.revealLoad(completedStage,()=>{
+        if(save!==currentSave||regionalWorld!==scene||marketRun!==run)return
+        if(completedStage===0){
+          ui.comicTalk(marketMissionTitle,marketAfterFruits,()=>setMode(freeMode()))
+          setMode('story')
+        }else if(completedStage===1){
+          ui.comicTalk(marketMissionTitle,marketAfterVeggies,()=>setMode(freeMode()))
+          setMode('story')
+        }else{
+          scene.celebrate()
+          audio.play('correct')
+          marketFinale(scene,run)
+        }
+      })
+    },skipped?320:880)
+    return true
+  },()=>setMode(freeMode()),continuing)
+  if(!continuing)setMode('chapter')
+}
+function marketFinale(scene:RegionWorld,run:MarketRun){
+  const current=()=>regionalWorld===scene&&marketRun===run
+  const finish=()=>{
+    const state=adventureMarket(save.current.marketMission,save.current.market)
+    save.setMarketMission({...state,welcomed:true,clueSeen:true,bookUnlocked:true})
+    ui.progress(save.current)
+    revealAdventureBook(scene,'market',current,()=>setMode(freeMode()))
+  }
+  const state=adventureMarket(save.current.marketMission,save.current.market)
+  if(state.clueSeen){finish();return}
+  ui.comicTalk(marketMissionTitle,marketEnding,finish)
+  setMode('story')
 }
 
 type HillRun=NonNullable<typeof hillRun>
@@ -1553,6 +1684,11 @@ function regionalTrialPoint(place:NewChapter){
     const point=hillRun.scenery.stop[index]
     return [point.x,point.y] as const
   }
+  if(place==='market'&&marketRun){
+    const stage=marketRun.scenery.activeStage()
+    if(stage>=3)return null
+    return marketStages[stage].point
+  }
   const step=save.current[place]
   if(step<chapterSize[place])return regionalWorld instanceof RegionWorld?regionalWorld.station(chapterStation(step)):levelStop(place,step)
   if(place==='orchard'&&save.current.baskets<basketRounds.length)return regionalWorld instanceof RegionWorld?regionalWorld.station(2):levelStation(place,2)
@@ -1591,6 +1727,10 @@ function openRegionalTrial(place:NewChapter){
   if(place==='garden'&&regionalWorld instanceof RegionWorld&&regionalWorld.valleyMission){
     if(valleyArrivalPending())openValleyArrival()
     else openValleySpark(regionalWorld)
+    return
+  }
+  if(place==='market'&&marketRun&&regionalWorld instanceof RegionWorld){
+    openMarketRound(regionalWorld,marketRun)
     return
   }
   if((place==='workshop'||place==='market')&&save.current[place]===0&&!save.current.story?.includes(place)){

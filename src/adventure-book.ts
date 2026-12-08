@@ -5,7 +5,7 @@ import type { Progress } from './progress'
 import { paintBookPage } from './adventure-book-paint'
 import { drawMillTrailEmblem,millBookClue } from './mill-trail-emblem'
 
-export type BookChapter='forest'|'valley'|'mill'
+export type BookChapter='forest'|'valley'|'mill'|'market'
 type Page={title:string;line?:string;art?:string;description?:string}
 type PageId=BookChapter|'beginning'|'bridge'|'meeting'|'valley-entry'
 const pages:Record<PageId,Page>={
@@ -16,9 +16,10 @@ const pages:Record<PageId,Page>={
   valley:{title:'Les llums de la vall',art:'vall-llibre-llums.webp',description:'Els fanalets encesos guien la Bruna i en Roc fins al cartell de la mitja lluna.'},
   'valley-entry':{title:'La vall dels fanalets',line:'Les cuques de llum ens van guiar fins a la vall.'},
   mill:{title:'El molí torna a girar',art:'llibre-capitol-molins.jpg',description:'La Bruna i en Roc van tornar a posar en marxa el molí. Al costat del sac i la closca, el cartell de l’espiga indica el camí cap a la plaça.'},
+  market:{title:'El carregament del mercat',art:'llibre-capitol-mercat.jpg',description:'La Bruna i en Roc van ajudar en Bernat a pesar fruites, verdures i sacs fins a omplir el carro. A la vora del camí, un cistell d’aglans indica el nord cap a l’hort dels conills.'},
 }
-const history:Record<BookChapter,readonly [PageId,PageId]>={forest:['beginning','forest'],valley:['meeting','valley'],mill:['valley','mill']}
-const arrivals:Record<BookChapter,readonly [number,number]>={forest:[.475,.301],valley:[.827,.356],mill:millBookClue}
+const history:Record<BookChapter,readonly [PageId,PageId]>={forest:['beginning','forest'],valley:['meeting','valley'],mill:['valley','mill'],market:['mill','market']}
+const arrivals:Record<BookChapter,readonly [number,number]>={forest:[.475,.301],valley:[.827,.356],mill:millBookClue,market:[.68,.84]}
 
 function paintMillDetail(c:CanvasRenderingContext2D,w:number,h:number,alpha:number){
   if(alpha<=0)return
@@ -32,6 +33,7 @@ export function unlockedBookChapters(progress:Progress):BookChapter[]{
   if(forestGateOpen(progress))chapters.push('forest')
   if(progress.garden===chapterSize.garden)chapters.push('valley')
   if(progress.mill?.bookUnlocked||!progress.mill&&progress.workshop===chapterSize.workshop)chapters.push('mill')
+  if(progress.marketMission?.bookUnlocked||!progress.marketMission&&progress.market===chapterSize.market)chapters.push('market')
   return chapters
 }
 
@@ -49,7 +51,7 @@ export function mountAdventureBook(host:HTMLElement,chapter:BookChapter,premiere
   const sheet=host.querySelector<HTMLElement>('.book-turn')!,front=sheet.querySelector<HTMLElement>('.book-front')!,back=sheet.querySelector<HTMLElement>('.book-back')!
   const fairy=host.querySelector<HTMLElement>('.book-fairy')!,lights=fairy.querySelector('canvas')!
   const [previous,next]=history[chapter]
-  if(chapter==='mill')host.dataset.chapter=chapter
+  if(chapter==='mill'||chapter==='market')host.dataset.chapter=chapter
   else delete host.dataset.chapter
   let active=true,settled=false,turn:Animation|undefined
   const art=new Image()
@@ -57,7 +59,7 @@ export function mountAdventureBook(host:HTMLElement,chapter:BookChapter,premiere
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
   const write=(node:HTMLElement,id:PageId,blank=false)=>{
     const page=pages[id]
-    node.classList.toggle('book-paper',id==='bridge'||id==='meeting'||id==='valley-entry'||chapter==='mill')
+    node.classList.toggle('book-paper',id==='bridge'||id==='meeting'||id==='valley-entry'||chapter==='mill'||chapter==='market')
     node.innerHTML=`<h3${blank?' hidden':''}>${page.title}</h3>${page.line?`<p>${page.line}</p>`:''}`
     if(blank){
       node.insertAdjacentHTML('beforeend','<figure class="book-art book-new-art"><canvas aria-hidden="true" width="360" height="540"></canvas></figure>')
@@ -94,8 +96,8 @@ export function mountAdventureBook(host:HTMLElement,chapter:BookChapter,premiere
   if(!premiere||reduced){skip();return {skip,dispose:()=>{}}}
 
   host.dataset.painted='false'
-  write(left,'beginning')
-  write(right,chapter==='mill'?'forest':chapter==='valley'?'bridge':next,chapter==='forest')
+  write(left,chapter==='market'?'valley':'beginning')
+  write(right,chapter==='market'?'mill':chapter==='mill'?'forest':chapter==='valley'?'bridge':next,chapter==='forest')
   const flip=async(frontPage:PageId,backPage:PageId,rightPage:PageId,blank:boolean)=>{
     write(front,frontPage)
     write(back,backPage)
@@ -124,6 +126,11 @@ export function mountAdventureBook(host:HTMLElement,chapter:BookChapter,premiere
       await new Promise(resolve=>window.setTimeout(resolve,350))
       if(!active)return
       await flip('valley-entry',previous,next,true)
+      if(!active)return
+    }else if(chapter==='market'){
+      await new Promise(resolve=>window.setTimeout(resolve,670))
+      if(!active)return
+      await flip('mill',previous,next,true)
       if(!active)return
     }
     await new Promise(resolve=>window.setTimeout(resolve,380))
