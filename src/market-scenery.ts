@@ -208,27 +208,30 @@ export class MarketScenery {
     const fScale = scale * sceneScale(scene, fy)
     c.save()
     c.translate(fp.x, fp.y)
-    if (solved >= 3 && this.cargoSprites[0].complete && this.cargoSprites[0].naturalWidth) {
-      const bw = fScale * 0.92
-      const bh = (bw * this.cargoSprites[0].naturalHeight) / this.cargoSprites[0].naturalWidth
-      c.fillStyle = '#18241955'
+    const doneFruits = Math.min(3, solved)
+    const fruitColors = ['#e04638', '#f0902b', '#8ac440'] as const
+    for (let i = 0; i < 3; i++) {
+      const ox = (i - 1) * fScale * 0.25
+      const oy = (i % 2) * fScale * 0.08
+      const filled = i < doneFruits
+      c.fillStyle = '#18241944'
       c.beginPath()
-      c.ellipse(0, 0, bw * 0.38, bw * 0.13, 0, 0, TWO_PI)
+      c.ellipse(ox, oy + fScale * 0.02, fScale * 0.13, fScale * 0.06, 0, 0, TWO_PI)
       c.fill()
-      c.drawImage(this.cargoSprites[0], -bw / 2, -bh * 0.84, bw, bh)
-    } else {
-      // Empty woven mats waiting for orders
-      const doneCount = Math.min(3, solved)
-      for (let i = 0; i < 3; i++) {
-        const ox = (i - 1) * fScale * 0.24
-        const oy = (i % 2) * fScale * 0.08
-        c.fillStyle = i < doneCount ? '#e28836' : '#8f693e66'
-        c.strokeStyle = '#5f4120'
-        c.lineWidth = Math.max(1, fScale * 0.025)
-        c.beginPath()
-        c.ellipse(ox, oy, fScale * 0.11, fScale * 0.07, 0, 0, TWO_PI)
-        c.fill()
-        c.stroke()
+      c.fillStyle = filled ? '#c98842' : '#8f693e66'
+      c.strokeStyle = '#5f4120'
+      c.lineWidth = Math.max(1, fScale * 0.024)
+      c.beginPath()
+      c.ellipse(ox, oy, fScale * 0.12, fScale * 0.075, 0, 0, TWO_PI)
+      c.fill()
+      c.stroke()
+      if (filled) {
+        for (let k = -1; k <= 1; k++) {
+          c.fillStyle = fruitColors[(i + k + 3) % fruitColors.length]
+          c.beginPath()
+          c.arc(ox + k * fScale * 0.042, oy - fScale * (0.03 + (k === 0 ? 0.02 : 0)), fScale * 0.038, 0, TWO_PI)
+          c.fill()
+        }
       }
     }
     c.restore()
@@ -239,24 +242,24 @@ export class MarketScenery {
     const vScale = scale * sceneScale(scene, vy)
     c.save()
     c.translate(vp.x, vp.y)
-    if (solved >= 6 && this.cargoSprites[1].complete && this.cargoSprites[1].naturalWidth) {
-      const cw = vScale * 0.98
-      const ch = (cw * this.cargoSprites[1].naturalHeight) / this.cargoSprites[1].naturalWidth
-      c.fillStyle = '#18241955'
-      c.beginPath()
-      c.ellipse(0, 0, cw * 0.38, cw * 0.13, 0, 0, TWO_PI)
-      c.fill()
-      c.drawImage(this.cargoSprites[1], -cw / 2, -ch * 0.84, cw, ch)
-    } else if (solved >= 3) {
-      const doneCount = Math.max(0, Math.min(3, solved - 3))
-      for (let i = 0; i < 3; i++) {
-        const ox = (i - 1) * vScale * 0.25
-        const oy = (i % 2) * vScale * 0.07
-        c.fillStyle = i < doneCount ? '#5c9d46' : '#7a593477'
-        c.strokeStyle = '#4e351c'
-        c.lineWidth = Math.max(1, vScale * 0.025)
-        c.fillRect(ox - vScale * 0.1, oy - vScale * 0.07, vScale * 0.2, vScale * 0.14)
-        c.strokeRect(ox - vScale * 0.1, oy - vScale * 0.07, vScale * 0.2, vScale * 0.14)
+    const doneVeggies = Math.max(0, Math.min(3, solved - 3))
+    const veggieColors = ['#ef7d22', '#dc3f35', '#68ab45'] as const
+    for (let i = 0; i < 3; i++) {
+      const ox = (i - 1) * vScale * 0.27
+      const oy = (i % 2) * vScale * 0.07
+      const filled = i < doneVeggies
+      c.fillStyle = filled ? '#b97b3e' : '#7a593477'
+      c.strokeStyle = '#4e351c'
+      c.lineWidth = Math.max(1, vScale * 0.024)
+      c.fillRect(ox - vScale * 0.11, oy - vScale * 0.07, vScale * 0.22, vScale * 0.14)
+      c.strokeRect(ox - vScale * 0.11, oy - vScale * 0.07, vScale * 0.22, vScale * 0.14)
+      if (filled) {
+        for (let k = -1; k <= 1; k++) {
+          c.fillStyle = veggieColors[(i + k + 3) % veggieColors.length]
+          c.beginPath()
+          c.arc(ox + k * vScale * 0.045, oy - vScale * 0.035, vScale * 0.036, 0, TWO_PI)
+          c.fill()
+        }
       }
     }
     c.restore()

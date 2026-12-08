@@ -1,6 +1,21 @@
 .storybook-game.market-scale-game .storybook-board {
   display: grid;
+  grid-template-rows: auto auto minmax(186px, 1fr) auto auto;
   gap: 8px;
+}
+
+.storybook-game.market-scale-game .balance-scene {
+  min-height: clamp(182px, 28dvh, 240px);
+  height: 100%;
+}
+
+.storybook-game.market-scale-game .balance-pan {
+  height: 52cqh;
+}
+
+.storybook-game.market-scale-game .market-left-items {
+  max-height: 100%;
+  overflow: hidden;
 }
 
 .market-stage-banner {
