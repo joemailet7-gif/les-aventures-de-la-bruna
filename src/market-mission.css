@@ -10,7 +10,7 @@
   height: 100%;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto auto auto;
-  gap: clamp(3px, 0.75dvh, 7px);
+  gap: clamp(3px, 0.7dvh, 7px);
 }
 
 .storybook-game.market-scale-game .storybook-header {
@@ -18,46 +18,47 @@
 }
 
 .storybook-game.market-scale-game .storybook-icon {
-  width: clamp(34px, 5.2dvh, 48px);
-  font-size: clamp(18px, 3.4dvh, 28px);
+  width: clamp(36px, 5.4dvh, 48px);
+  font-size: clamp(20px, 3.6dvh, 28px);
 }
 
 .storybook-game.market-scale-game .storybook-header h2 {
-  font-size: clamp(16px, 4.4vw, 28px);
-  line-height: 1.05;
+  font-size: clamp(17px, 4.6vw, 29px);
+  line-height: 1.04;
 }
 
 .storybook-game.market-scale-game .storybook-header small {
-  font-size: clamp(9px, 1.4dvh, 12px);
+  font-size: clamp(9.5px, 1.45dvh, 12px);
 }
 
 .storybook-game.market-scale-game .storybook-leaves {
-  width: clamp(28px, 9vw, 54px);
+  width: clamp(28px, 9vw, 56px);
   margin: -6px -4px;
 }
 
 .storybook-game.market-scale-game .storybook-board {
   display: grid;
-  grid-template-rows: auto auto minmax(118px, 1fr) auto auto;
+  grid-template-rows: auto auto minmax(126px, 1fr) auto auto;
   min-height: 0;
-  gap: clamp(3px, 0.75dvh, 6px);
+  gap: clamp(3px, 0.7dvh, 6px);
 }
 
+/* Merchant banner card */
 .market-stage-banner {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 7px;
-  padding: 5px 8px;
-  border: 2px solid #d4aa60;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #fff5d9, #fde8bc);
-  box-shadow: inset 0 1px 0 #fffdf4, 0 2px #d0ab6a;
+  gap: 8px;
+  padding: 5px 9px;
+  border: 2px solid #d5ab5d;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #fff6db, #fdeac0);
+  box-shadow: inset 0 1px 0 #fffef6, 0 2px #cfa866;
 }
 
 .market-merchant-avatar {
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   object-fit: contain;
   background: #e6edd0;
@@ -66,7 +67,7 @@
 
 .market-banner-copy {
   display: grid;
-  gap: 1px;
+  gap: 2px;
   min-width: 0;
   text-align: left;
 }
@@ -79,20 +80,20 @@
 }
 
 .market-mode-pill {
-  padding: 1px 7px;
+  padding: 1px 8px;
   border-radius: 999px;
   background: #2c5b41;
   color: #fff3cc;
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   font-weight: 850;
   letter-spacing: 0.02em;
 }
 
 .market-merchant-note {
   margin: 0;
-  font-size: clamp(0.72rem, 2.7vw, 0.88rem);
-  color: #2f4b38;
-  font-weight: 750;
+  font-size: clamp(0.75rem, 2.8vw, 0.92rem);
+  color: #214533;
+  font-weight: 800;
   line-height: 1.15;
 }
 
@@ -104,14 +105,14 @@
 }
 
 .market-dot {
-  width: 21px;
-  height: 21px;
+  width: 22px;
+  height: 22px;
   display: grid;
   place-items: center;
   border-radius: 999px;
   border: 1.5px solid #ba914e;
   background: #fff8e2;
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 900;
   color: #6b532d;
 }
@@ -123,18 +124,42 @@
 }
 
 .market-dot.is-active {
-  background: #ffd36a;
+  background: linear-gradient(#ffe074, #eeb136);
   border-color: #9e6c1e;
   color: #2c1e06;
   box-shadow: 0 0 0 2px #ffe8a3;
 }
 
+/* Instruction sage pill */
 .storybook-game.market-scale-game .scale-question {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   margin: 0;
-  padding: 5px 8px;
+  padding: 5px 10px;
   text-align: center;
-  font-size: clamp(12px, 2.1dvh, 15px);
-  line-height: 1.15;
+  font-size: clamp(12px, 2.05dvh, 15.5px);
+  line-height: 1.16;
+}
+
+.market-rays {
+  width: 14px;
+  height: 16px;
+  flex-shrink: 0;
+  background:
+    linear-gradient(#e09d2c, #e09d2c) 50% 0/10px 2px no-repeat,
+    linear-gradient(#e09d2c, #e09d2c) 50% 50%/12px 2px no-repeat,
+    linear-gradient(#e09d2c, #e09d2c) 50% 100%/10px 2px no-repeat;
+  opacity: 0.75;
+}
+
+.market-rays.is-left {
+  transform: rotate(-18deg);
+}
+
+.market-rays.is-right {
+  transform: rotate(18deg);
 }
 
 .market-mystery-inline {
@@ -144,105 +169,189 @@
   border-radius: 999px;
   background: #2b5840;
   color: #fff2c2;
-  font-size: 0.85em;
+  font-size: 0.86em;
   font-weight: 850;
 }
 
+/* Balance scale illustration scene */
 .storybook-game.market-scale-game .balance-scene {
   height: 100%;
-  min-height: 122px;
-  max-height: 224px;
+  min-height: 128px;
+  max-height: 230px;
+  border-color: #9dc08b;
+  box-shadow: inset 0 0 0 2px #f6fae799, 0 2px #b6cca2;
 }
 
 .storybook-game.market-scale-game .balance-badge {
   top: 4%;
-  font-size: clamp(10px, 1.8dvh, 14px);
+  font-size: clamp(10px, 1.75dvh, 13.5px);
+  padding: 2px 10px;
+  z-index: 4;
+}
+
+.storybook-game.market-scale-game .balance-base {
+  bottom: 6%;
+  width: 46%;
+  height: 9%;
+  border-radius: 99px;
+  background: linear-gradient(#f2c260, #c28031);
+  border: 1.5px solid #8c531e;
+  box-shadow: inset 0 2px #ffeba0, 0 3px #6b3d1680;
+}
+
+.storybook-game.market-scale-game .balance-column {
+  left: 47.2%;
+  bottom: 12%;
+  width: 5.6%;
+  height: 62%;
+  background: linear-gradient(90deg, #a6652c, #ffd976 48%, #bc7a2e);
+  box-shadow: inset 0 0 2px #fff5b8;
 }
 
 .storybook-game.market-scale-game .balance-beam {
-  top: 25%;
+  top: 23%;
+  width: 66%;
+  margin-left: -33%;
+  height: 6%;
+  max-height: 14px;
+}
+
+.storybook-game.market-scale-game .balance-arm {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(#ffe079, #c88530);
+  border: 1px solid #965b21;
+  box-shadow: inset 0 2px #fff6be, 0 2px #7c491c90;
+}
+
+.storybook-game.market-scale-game .balance-pivot {
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: clamp(22px, 4.4dvh, 30px);
+  height: clamp(22px, 4.4dvh, 30px);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff4a6, #ebb142 62%, #b57322);
+  border: 2px solid #8a511c;
+  box-shadow: 0 2px 4px #4d2c1060;
+}
+
+.storybook-game.market-scale-game .balance-pivot svg {
+  width: 72%;
+  height: 72%;
 }
 
 .storybook-game.market-scale-game .balance-pan {
-  top: 3px;
-  height: clamp(78px, 13.5dvh, 118px);
-  width: 45%;
+  top: 5px;
+  height: clamp(82px, 14dvh, 122px);
+  width: 46%;
+}
+
+.storybook-game.market-scale-game .balance-left {
+  left: -16%;
+}
+
+.storybook-game.market-scale-game .balance-right {
+  right: -16%;
 }
 
 .storybook-game.market-scale-game .balance-string {
   top: 0;
-  height: 78%;
-  left: 14%;
-  right: 14%;
+  height: 79%;
+  left: 13%;
+  right: 13%;
+  background: linear-gradient(#ad7532, #875420);
 }
 
 .storybook-game.market-scale-game .balance-dish {
   bottom: 4%;
-  height: 14%;
+  height: 15%;
+  border-radius: 5px 5px 50px 50px;
+  background: linear-gradient(#f9cb60, #ba7929);
+  border: 1px solid #89521f;
+  box-shadow: inset 0 2px #ffeb9d, 0 3px #6b3f1790;
 }
 
 .storybook-game.market-scale-game .balance-load {
-  bottom: 20%;
-  height: 64%;
-  gap: 2px;
-  overflow: hidden;
-  padding: 0 3px;
+  bottom: 13%;
+  height: 74%;
+  overflow: visible;
+  padding: 0 4px;
 }
 
-.market-left-items {
+.market-left-load {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 0;
+}
+
+.market-product-art {
+  width: clamp(54px, 11.5dvh, 88px);
+  height: clamp(46px, 9.5dvh, 74px);
+  object-fit: contain;
+  object-position: center bottom;
+  margin-bottom: -4px;
+  filter: drop-shadow(0 2px 3px #281b0c4d);
+}
+
+.market-product-tag {
+  position: relative;
+  z-index: 2;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: linear-gradient(#fffdf0, #f5e6b7);
+  border: 1.5px solid #be8d42;
+  box-shadow: 0 2px #91652770;
+  color: #244631;
+  font-size: clamp(10px, 2.5vw, 12.5px);
+  font-weight: 900;
+  white-space: nowrap;
+  line-height: 1.25;
+}
+
+.storybook-game.market-scale-game .balance-weights {
+  bottom: 19%;
+  height: 60%;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  align-items: center;
-  gap: 2px 3px;
-  max-width: 100%;
+  align-items: flex-end;
+  align-content: flex-end;
+  gap: 3px;
 }
 
-.market-item-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 1px 5px;
-  border-radius: 999px;
-  background: #fff9e6eb;
-  border: 1px solid #d4aa62;
-  font-size: clamp(10px, 2.5vw, 12px);
-  font-weight: 850;
-  color: #244631;
-  white-space: nowrap;
-  line-height: 1.15;
-}
-
-.market-item-chip i {
-  font-style: normal;
-  font-weight: 900;
-}
-
-.market-item-chip.is-removed {
-  background: #ffe8e3;
-  border-color: #d67c6f;
-  color: #7d281e;
-  text-decoration: line-through;
-}
-
-.storybook-game.market-scale-game .balance-load > b,
 .storybook-game.market-scale-game .scale-empty {
-  font-size: clamp(10px, 2.5vw, 12px);
-  line-height: 1.15;
-  padding: 1px 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #dff0d7cc;
+  border: 1px solid #8eb894;
+  color: #214e39;
+  font-size: clamp(10px, 2.5vw, 12.5px);
+  font-weight: 850;
 }
 
 .storybook-game.market-scale-game .scale-piece {
-  width: clamp(18px, 4.8vw, 24px);
-  height: clamp(18px, 4.8vw, 24px);
-  font-size: clamp(10px, 2.5vw, 12px);
+  position: relative;
+  width: clamp(20px, 5.2vw, 26px);
+  height: clamp(20px, 5.2vw, 26px);
+  border-radius: 6px 6px 8px 8px;
+  background: linear-gradient(135deg, #6d929f, #395b68);
+  border: 1.5px solid #28434e;
+  box-shadow: inset 0 1px #b6ced4, 0 2px #213942;
+  color: #fff;
+  font-size: clamp(10.5px, 2.6vw, 13px);
+  font-weight: 900;
 }
 
 .scale-piece.is-fixed {
-  background: linear-gradient(145deg, #d79c3f, #9c671e);
+  background: linear-gradient(145deg, #d79c3f, #9c671e) !important;
   color: #fff8dd;
-  border: 1.5px solid #6b430b;
-  box-shadow: inset 0 1px #ffe2a1, 0 2px #5d3808;
+  border-color: #6b430b !important;
+  box-shadow: inset 0 1px #ffe2a1, 0 2px #5d3808 !important;
 }
 
 .balance-scene.is-balanced {
@@ -256,17 +365,21 @@
 }
 
 .storybook-game.market-scale-game .balance-reading {
-  padding: 2px 9px;
-  font-size: clamp(11px, 2.7vw, 14px);
+  padding: 2px 12px;
+  font-size: clamp(11px, 2.8vw, 14px);
 }
 
+/* Kettlebell weight tray card */
 .storybook-game.market-scale-game .scale-tools {
-  padding: 4px 6px 5px;
+  padding: 5px 8px 6px;
+  border-radius: 15px;
+  border: 1.5px solid #e0ca9d;
+  background: linear-gradient(#fffaf0, #fdf3da);
 }
 
 .storybook-game.market-scale-game .scale-tools p {
   margin: 0 !important;
-  font-size: clamp(10px, 1.65dvh, 13px) !important;
+  font-size: clamp(10px, 1.7dvh, 13px) !important;
 }
 
 .market-scale-helpers {
@@ -275,23 +388,23 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  margin-bottom: 3px;
+  margin-bottom: 4px;
 }
 
 .market-hint-btn {
   flex-shrink: 0;
-  padding: 3px 9px;
+  padding: 3px 10px;
   border-radius: 999px;
   border: 1.5px solid #d1a95e;
-  background: #fff4d2;
+  background: linear-gradient(#fff8dc, #fae8b6);
   color: #3a4f38;
-  font-size: 0.75rem;
-  font-weight: 800;
+  font-size: 0.76rem;
+  font-weight: 850;
   cursor: pointer;
 }
 
 .market-hint-box {
-  margin: 2px 0 4px;
+  margin: 2px 0 5px;
   padding: 4px 8px;
   border-radius: 9px;
   background: #eef6de;
@@ -304,12 +417,42 @@
 }
 
 .storybook-game.market-scale-game .weight-tray {
-  padding-top: 3px;
-  gap: clamp(3px, 1.2vw, 7px);
+  padding-top: 7px;
+  gap: clamp(4px, 1.4vw, 8px);
 }
 
 .storybook-game.market-scale-game .weight-button {
-  height: clamp(36px, 5.8dvh, 52px);
+  position: relative;
+  height: clamp(37px, 5.9dvh, 50px);
+  border-radius: 11px 11px 9px 9px;
+  background: linear-gradient(155deg, #688997, #3e6271 58%, #284654);
+  border: 2px solid #2d4c59;
+  box-shadow: inset 0 1px #a6c3ce, 0 3px #1e3743;
+}
+
+.storybook-game.market-scale-game .weight-button::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 44%;
+  max-width: 22px;
+  height: 7px;
+  border: 2.5px solid #3c5f6e;
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  background: transparent;
+}
+
+.storybook-game.market-scale-game .weight-button[aria-pressed='true'] {
+  background: linear-gradient(155deg, #65a676, #356f4d);
+  border-color: #25583c;
+  box-shadow: inset 0 1px #a6d5ad, 0 3px #1c442d;
+}
+
+.storybook-game.market-scale-game .weight-button[aria-pressed='true']::before {
+  border-color: #2d6646;
 }
 
 .storybook-game.market-scale-game .storybook-feedback {
@@ -321,32 +464,84 @@
   display: none;
 }
 
+/* Action buttons matching mockup */
 .market-scale-game .storybook-actions {
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: 5px;
-  padding-top: 3px;
+  grid-template-columns: minmax(0, 1.05fr) auto minmax(0, 0.95fr);
+  gap: 6px;
+  padding-top: 4px;
 }
 
 .storybook-game.market-scale-game .storybook-actions .lab-btn {
-  min-height: 39px;
-  padding: 3px 6px;
+  min-height: 41px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: linear-gradient(#f8fbf0, #e4eed2);
+  border: 1.5px solid #96b788;
+  box-shadow: inset 0 2px #fff, 0 3px #9ab38d;
+  color: #1c4531;
+}
+
+.market-btn-stall {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
 }
 
 .market-scale-game .storybook-actions .market-check-btn {
-  min-height: 40px;
+  min-height: 43px;
   padding-inline: 14px;
-  background: linear-gradient(#ffd76e, #e4a334);
-  border-color: #9e6814;
-  color: #2b1a04;
+  gap: 6px;
+  background: linear-gradient(#ffe47c, #eaa531);
+  border: 2px solid #9c6716;
+  box-shadow: inset 0 2px #fff5b8, 0 3px #9a661a;
+  color: #2a1a04;
+  font-weight: 950;
+}
+
+.market-check-glyph {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #9d6819;
+  color: #fff5c8;
+  font-size: 13px;
   font-weight: 900;
 }
 
 .market-scale-game .storybook-actions .market-check-btn:disabled {
-  opacity: 0.55;
-  filter: grayscale(0.35);
+  opacity: 0.58;
+  filter: grayscale(0.28);
 }
 
-.storybook-game.market-scale-game .trial-skip {
-  padding: 2px 8px;
-  font-size: 0.78rem;
+.market-skip-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 1px;
+}
+
+.market-leaf-sprig {
+  width: 28px;
+  height: 13px;
+  opacity: 0.85;
+}
+
+.market-sprig-flip {
+  display: inline-flex;
+  transform: scaleX(-1);
+}
+
+.storybook-game.market-scale-game .market-skip-btn {
+  margin: 0;
+  padding: 4px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #9bbb8a;
+  background: linear-gradient(#eff6e1, #dceac8);
+  color: #204935;
+  font-size: 0.8rem;
+  font-weight: 900;
+  box-shadow: 0 2px #9fb79266;
 }

@@ -7,7 +7,7 @@ import {
   marketStages,
   type MarketScaleOrder,
 } from './market-mission'
-import { prepareStorybook, storybookTitle, trialSkipButton } from './storybook-game'
+import { prepareStorybook, storybookTitle } from './storybook-game'
 import './market-mission.css'
 
 const scaleTilt = (target: number, total: number) =>
@@ -16,20 +16,18 @@ const scaleTilt = (target: number, total: number) =>
 const esc = (s: string) =>
   s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 
+const leafSprigSvg = `<svg class="market-leaf-sprig" viewBox="0 0 36 16" aria-hidden="true"><path d="M2 12c9-1 19-4 31-9" fill="none" stroke="#6c9a4e" stroke-width="1.8" stroke-linecap="round"/><path d="M9 11c-2-4 1-7 6-7-1 4-3 6-6 7Zm10-2c-1-4 2-7 7-6-1 4-3 6-7 6Zm9-3c-1-3 2-5 6-5-1 3-3 5-6 5Z" fill="#7cb352" stroke="#4f7c37" stroke-width="1"/></svg>`
+
+const pivotLeafSvg = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V8m0 0C6 8 4 5 5 2c4 0 6 2 5 6Zm0 1c4 0 6-3 5-6-3 0-5 2-5 6Z" fill="#7ab34b" stroke="#3c6b29" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+
+const miniStallIcon = `<svg class="market-btn-stall" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 5 4h14l2 5H3Z" fill="#d95344" stroke="#853023" stroke-width="1.3"/><path d="M7 4v5m5-5v5m5-5v5" stroke="#fff3da" stroke-width="2"/><rect x="4.5" y="9" width="15" height="10" rx="1.5" fill="#d8944a" stroke="#7d4a1e" stroke-width="1.3"/><rect x="6.5" y="10.5" width="11" height="4" rx="1" fill="#f7c85c"/><circle cx="9" cy="12.5" r="1.3" fill="#e14138"/><circle cx="12.2" cy="12.5" r="1.3" fill="#77b643"/><circle cx="15.2" cy="12.5" r="1.3" fill="#f08926"/></svg>`
+
 function leftPanMarkup(order: MarketScaleOrder): string {
-  const chips = order.items
-    .map(
-      item =>
-        `<span class="market-item-chip" title="${esc(item.name)} (${item.weight} kg)" aria-label="${esc(item.name)} ${item.weight} kg">${item.icon}${
-          order.mysteryNote ? ' <i>?</i>' : ` <span>${item.weight}kg</span>`
-        }</span>`,
-    )
-    .join('')
-  const removed = order.removed
-    ? `<span class="market-item-chip is-removed" title="${esc(order.removed.name)}">−${order.removed.weight}${order.removed.icon}</span>`
-    : ''
-  const totalText = order.mysteryNote ? 'Sac = ?' : `${order.target} kg`
-  return `<div class="balance-load"><div class="market-left-items">${chips}${removed}</div><b>${totalText}</b></div>`
+  const weightText = order.mysteryNote ? '? kg' : `${order.target} kg`
+  return `<div class="balance-load market-left-load">
+    <img class="market-product-art" src="${asset('illustrat/' + order.product.art)}" alt="${esc(order.product.name)}">
+    <span class="market-product-tag">${esc(order.product.name)} · ${weightText}</span>
+  </div>`
 }
 
 function rightPanMarkup(order: MarketScaleOrder, picks: readonly number[]): string {
@@ -39,7 +37,7 @@ function rightPanMarkup(order: MarketScaleOrder, picks: readonly number[]): stri
   const dynamic = picks
     .map(n => `<span class="scale-piece scale-piece-${n}">${n}</span>`)
     .join('')
-  const empty = !fixed && !dynamic ? '<span class="scale-empty">Afegeix peses</span>' : ''
+  const empty = !fixed && !dynamic ? '<span class="scale-empty">Afegeix pesos</span>' : ''
   return `<div class="balance-load balance-weights">${fixed}${dynamic}${empty}</div>`
 }
 
@@ -56,7 +54,6 @@ export function mountMarketScale(
 
   const order = marketScaleOrder(step, variant)
   const stage = marketStages[order.stage]
-  const stageIcons = ['🍎', '🥕', '🛒'] as const
   let picks: number[] = []
   let showHint = false
   let complete = false
@@ -79,10 +76,10 @@ export function mountMarketScale(
     const reading = balanced
       ? '✨ Equilibrada!'
       : picks.length < order.count && rightTotal === order.target
-        ? `Falta completar les ${order.count} peses`
+        ? `Completa els ${order.count} pesos`
         : rightTotal < order.target
           ? 'Pesa més la comanda'
-          : 'Pesen massa les peses'
+          : 'Pesen massa els pesos'
 
     const dots = [0, 1, 2]
       .map(i => {
@@ -97,7 +94,7 @@ export function mountMarketScale(
       : `${rightTotal} kg`
 
     host.innerHTML = `
-      ${storybookTitle(stageIcons[order.stage], order.title, `${stage.title} · Comanda ${order.round + 1} de 3`)}
+      ${storybookTitle(order.product.icon, order.title, `${stage.title} · Comanda ${order.round + 1} de 3`)}
       <section class="storybook-board">
         <div class="market-stage-banner">
           <img class="market-merchant-avatar" src="${asset('illustrat/shop-keeper-teixo.webp')}" alt="En Bernat">
@@ -105,23 +102,27 @@ export function mountMarketScale(
             <div class="market-banner-top">
               <span class="market-mode-pill">${esc(order.modeLabel)}</span>
             </div>
-            <p class="market-merchant-note">«${esc(order.merchantNote)}»</p>
+            <p class="market-merchant-note">${esc(order.merchantNote)}</p>
           </div>
           <div class="market-order-dots">${dots}</div>
         </div>
 
-        <p class="storybook-inset scale-question">${esc(order.prompt)}${
-          order.mysteryNote ? ` <span class="market-mystery-inline">${esc(order.mysteryNote)}</span>` : ''
-        }</p>
+        <div class="storybook-inset scale-question">
+          <span class="market-rays is-left" aria-hidden="true"></span>
+          <span>${esc(order.prompt)}${
+            order.mysteryNote ? ` <span class="market-mystery-inline">${esc(order.mysteryNote)}</span>` : ''
+          }</span>
+          <span class="market-rays is-right" aria-hidden="true"></span>
+        </div>
 
         <div class="balance-scene ${scaleChanged ? 'is-moving' : ''} ${balanced ? 'is-balanced' : ''}" role="img"
-          aria-label="Comanda de ${order.mysteryNote ? 'pes misteriós' : `${order.target} quilos`}. Plat dret: ${rightTotal} quilos. ${reading}">
-          <div class="balance-badge">${reading}</div>
+          aria-label="${esc(order.product.name)}: ${order.mysteryNote ? 'pes misteriós' : `${order.target} quilos`}. Plat dret: ${rightTotal} quilos. ${reading}">
+          ${balanced || picks.length > 0 ? `<div class="balance-badge">${reading}</div>` : ''}
           <div class="balance-base"></div>
           <div class="balance-column"></div>
           <div class="balance-beam" style="--tilt-before:${previousTilt}deg;--tilt-after:${tilt}deg">
             <div class="balance-arm"></div>
-            <div class="balance-pivot"></div>
+            <div class="balance-pivot">${pivotLeafSvg}</div>
             <div class="balance-pan balance-left" style="--pan-before:${-previousTilt}deg;--pan-after:${-tilt}deg">
               <div class="balance-string"></div>
               ${leftPanMarkup(order)}
@@ -136,12 +137,12 @@ export function mountMarketScale(
         </div>
 
         <div class="balance-reading" aria-live="polite">
-          Plat dret: <strong>${countSummary}</strong> <span>·</span> ${picks.length}/${order.count} peses
+          Plat dret: <strong>${countSummary}</strong> <span>·</span> ${picks.length}/${order.count} pesos
         </div>
 
         <div class="scale-tools">
           <div class="market-scale-helpers">
-            <p class="lab-hint">Toca les peses per posar-les o treure-les.</p>
+            <p class="lab-hint">Toca els pesos per posar-los a la balança.</p>
             <button type="button" class="market-hint-btn" data-market-scale="hint" aria-expanded="${showHint}">
               💡 ${showHint ? 'Amaga pista' : 'Pista'}
             </button>
@@ -162,13 +163,25 @@ export function mountMarketScale(
       </section>
       <p class="storybook-feedback" role="status">${esc(feedback)}</p>
       <footer class="lab-actions storybook-actions">
-        <button type="button" class="lab-btn" data-market-scale="exit">
-          <span class="storybook-arrow">${icon('back', 22)}</span><span>Torna al mercat</span>
+        <button type="button" class="lab-btn market-exit-btn" data-market-scale="exit">
+          ${miniStallIcon}<span class="storybook-arrow">${icon('back', 16)}</span><span>Torna al mercat</span>
         </button>
-        ${complete ? answerSeal('storybook-done', 'stamped') : `<button type="button" class="lab-btn market-check-btn" data-market-scale="check" ${picks.length !== order.count ? 'disabled' : ''}>Comprova</button>`}
-        <button type="button" class="lab-btn" data-market-scale="reset">↶ Neteja</button>
+        ${complete
+          ? answerSeal('storybook-done', 'stamped')
+          : `<button type="button" class="lab-btn market-check-btn ${balanced ? 'is-ready' : ''}" data-market-scale="check" ${picks.length !== order.count ? 'disabled' : ''}>
+              <span class="market-check-glyph" aria-hidden="true">✓</span><span>Comprova</span>
+            </button>`}
+        <button type="button" class="lab-btn market-reset-btn" data-market-scale="reset">
+          <span aria-hidden="true">↻</span><span>Neteja</span>
+        </button>
       </footer>
-      ${complete ? '' : trialSkipButton('data-lab')}
+      ${complete
+        ? ''
+        : `<div class="market-skip-row">
+            ${leafSprigSvg}
+            <button type="button" class="trial-skip market-skip-btn" data-lab="skip">Salta la prova »</button>
+            <span class="market-sprig-flip">${leafSprigSvg}</span>
+          </div>`}
     `
     previousTilt = tilt
     scaleChanged = false
@@ -216,7 +229,7 @@ export function mountMarketScale(
         return
       }
       if (picks.length >= order.count) {
-        feedback = `Ja has triat ${order.count} peses. Toca’n una per canviar-la.`
+        feedback = `Ja has triat ${order.count} pesos. Toca’n un per canviar-lo.`
         render()
         return
       }
@@ -228,7 +241,7 @@ export function mountMarketScale(
     }
     if (action === 'check') {
       if (picks.length !== order.count) {
-        feedback = `Cal posar-hi exactament ${order.count} peses.`
+        feedback = `Cal posar-hi exactament ${order.count} pesos.`
         render()
         return
       }
@@ -238,7 +251,7 @@ export function mountMarketScale(
         feedback =
           rightTotal < order.target
             ? 'Encara hi falta pes al plat dret. Prova una altra combinació!'
-            : 'Pesa una mica massa. Canvia alguna peça i torna-ho a provar!'
+            : 'Pesa una mica massa. Canvia algun pes i torna-ho a provar!'
         render()
         return
       }

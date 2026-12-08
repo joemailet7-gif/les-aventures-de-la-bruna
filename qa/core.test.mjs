@@ -3213,6 +3213,8 @@ test('la missió del mercat valida totes 27 comandes de bàscules, rutes 2.5D, p
   for(let step=0;step<marketSteps;step++){
     for(let variant=0;variant<3;variant++){
       const order=marketScaleOrder(step,variant)
+      assert.ok(order.product.name&&order.product.art.endsWith('.png'),`step=${step} té producte únic`)
+      assert.ok(Number.isInteger(order.target)&&[2,3,4].includes(order.count),`step=${step} té pes sencer`)
       const answer=marketScaleAnswer(order)
       assert.equal(answer.length,order.count,`step=${step} variant=${variant} necessita ${order.count} peses`)
       assert.ok(marketScaleMatches(order,answer),`step=${step} variant=${variant} ha de validar-se`)
