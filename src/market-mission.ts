@@ -45,14 +45,14 @@ export const marketWorld = (u: number, v: number): readonly [number, number] => 
   (v - 0.5) * sceneWidth,
 ]
 
-export const marketCartPos = marketWorld(540 / 1254, 348 / 1254)
+export const marketCartPos = marketWorld(665 / 1254, 368 / 1254)
 export const marketExitPos = [0, -5.15] as const
 export const marketEntrancePos = [0, 5.2] as const
 
 export const marketStages: readonly MissionStageInfo<MarketStageId>[] = [
   { id: 'fruites', title: 'La parada de les fruites', steps: 3, point: marketWorld(788 / 1254, 662 / 1254) },
   { id: 'verdures', title: 'La parada de les verdures', steps: 3, point: marketWorld(465 / 1254, 525 / 1254) },
-  { id: 'carro', title: 'El carro del mercat', steps: 3, point: marketWorld(548 / 1254, 428 / 1254) },
+  { id: 'carro', title: 'El carro del mercat', steps: 3, point: marketWorld(665 / 1254, 442 / 1254) },
 ]
 
 export function marketLegacySteps(solved: number): number {

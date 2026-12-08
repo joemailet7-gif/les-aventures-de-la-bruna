@@ -1,21 +1,67 @@
 .storybook-game.market-scale-game .storybook-board {
   display: grid;
-  grid-template-rows: auto auto minmax(186px, 1fr) auto auto;
-  gap: 8px;
+  grid-template-rows: auto auto auto auto auto;
+  gap: 6px;
 }
 
 .storybook-game.market-scale-game .balance-scene {
-  min-height: clamp(182px, 28dvh, 240px);
-  height: 100%;
+  height: clamp(190px, 27dvh, 232px);
+  min-height: 190px;
+}
+
+.storybook-game.market-scale-game .balance-beam {
+  top: 28%;
 }
 
 .storybook-game.market-scale-game .balance-pan {
-  height: 52cqh;
+  top: 4px;
+  height: clamp(98px, 14.5dvh, 124px);
+  width: 44%;
+}
+
+.storybook-game.market-scale-game .balance-string {
+  top: 0;
+  height: 79%;
+  left: 14%;
+  right: 14%;
+}
+
+.storybook-game.market-scale-game .balance-dish {
+  bottom: 4%;
+  height: 14%;
+}
+
+.storybook-game.market-scale-game .balance-load {
+  bottom: 20%;
+  height: 64%;
+  overflow: hidden;
+}
+
+.storybook-game.market-scale-game .balance-load b,
+.storybook-game.market-scale-game .scale-empty {
+  font-size: 12px;
+  line-height: 1.15;
+}
+
+.storybook-game.market-scale-game .scale-piece {
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
 }
 
 .storybook-game.market-scale-game .market-left-items {
   max-height: 100%;
   overflow: hidden;
+}
+
+@media (max-width: 520px) {
+  .storybook-game.market-scale-game .balance-scene {
+    height: 178px;
+    min-height: 178px;
+  }
+  .storybook-game.market-scale-game .balance-pan {
+    height: 98px;
+  }
 }
 
 .market-stage-banner {

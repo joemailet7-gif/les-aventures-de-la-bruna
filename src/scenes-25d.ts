@@ -50,7 +50,7 @@ export const market25D:Scene25D={
     traceMarket([[825,485],[1006,485],[1006,640],[825,640]]),
     traceMarket([[205,390],[410,390],[410,535],[205,535]]),
     traceMarket([[832,315],[1002,315],[1002,422],[832,422]]),
-    traceMarket([[475,305],[605,305],[605,380],[475,380]]),
+    traceMarket([[602,320],[728,320],[728,396],[602,396]]),
     traceMarket([[225,745],[355,745],[355,825],[225,825]]),
   ],
   layers:[
@@ -83,12 +83,12 @@ export const market25D:Scene25D={
   markers:[
     {id:'fruites',label:'Parada de les fruites',point:[788/1254,662/1254]},
     {id:'verdures',label:'Parada de les verdures',point:[465/1254,525/1254]},
-    {id:'carro',label:'El carro del mercat',point:[548/1254,428/1254]},
+    {id:'carro',label:'El carro del mercat',point:[665/1254,442/1254]},
   ],
   fireflyPath:[
     traceMarket([[788,662],[720,686],[545,638],[465,525]]),
-    traceMarket([[465,525],[482,462],[548,428]]),
-    traceMarket([[548,428],[658,362],[627,258]]),
+    traceMarket([[465,525],[535,465],[665,442]]),
+    traceMarket([[665,442],[755,355],[627,258]]),
   ],
 }
 
