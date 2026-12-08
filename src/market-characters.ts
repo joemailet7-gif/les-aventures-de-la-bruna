@@ -8,8 +8,8 @@ type Project = (x: number, y: number) => Point
 const bernatAnchors: readonly Point[] = [
   { x: marketWorld(845 / 1254, 652 / 1254)[0], y: marketWorld(845 / 1254, 652 / 1254)[1] },
   { x: marketWorld(404 / 1254, 522 / 1254)[0], y: marketWorld(404 / 1254, 522 / 1254)[1] },
-  { x: marketWorld(748 / 1254, 392 / 1254)[0], y: marketWorld(748 / 1254, 392 / 1254)[1] },
-  { x: marketWorld(748 / 1254, 392 / 1254)[0], y: marketWorld(748 / 1254, 392 / 1254)[1] },
+  { x: marketWorld(768 / 1254, 272 / 1254)[0], y: marketWorld(768 / 1254, 272 / 1254)[1] },
+  { x: marketWorld(768 / 1254, 272 / 1254)[0], y: marketWorld(768 / 1254, 272 / 1254)[1] },
 ]
 
 const nuraAnchor: Point = {

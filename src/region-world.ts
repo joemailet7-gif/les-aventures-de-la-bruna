@@ -38,6 +38,7 @@ import { mountSceneEditor } from './scene-editor'
 import { Ambient25D } from './ambient-25d'
 import { comparisonFlags } from './ambient-25d-config'
 import { marketAmbient } from './market-ambient'
+import { marketExitPos } from './market-mission'
 import type { MarketScenery } from './market-scenery'
 import { valleyAmbient } from './valley-ambient'
 import { ValleyLanterns } from './valley-lanterns'
@@ -370,7 +371,7 @@ export class RegionWorld {
   near(x:number,y:number,radius=.94){return Math.hypot(this.player.x-x,this.player.y-y)<radius}
   station(index:number):readonly [number,number]{return this.valleyLanterns?valleyWorld(valleyStages[index].approach):this.renovatedSerpent?serpentParkStations[index]:this.renovatedOrchard&&index===0?[-1.65,3.3]:this.renovatedOrchard&&index===2?[1.05,-3.05]:levelStation(this.region,index)}
   entrance():readonly [number,number]{return this.renovatedSerpent?serpentParkEntrance:levelEntrance(this.region)}
-  exit():readonly [number,number]{const point=this.options.hill?.exit;return point?[point.x,point.y]:this.renovatedSerpent?serpentParkExit:levelExit(this.region)}
+  exit():readonly [number,number]{if(this.options.market)return marketExitPos;const point=this.options.hill?.exit;return point?[point.x,point.y]:this.renovatedSerpent?serpentParkExit:levelExit(this.region)}
   shopDoor():readonly [number,number]{return this.renovatedSerpent?serpentParkDoor:this.renovatedGarden?[2.15,-3.75]:this.renovatedMarket?[2.5,-5.15]:this.renovatedWorkshop?[-3.2,-5.1]:this.renovatedOrchard?[3.35,-4.05]:this.renovatedFootball?[2.55,-4.5]:this.renovatedTower?[3.05,-3.8]:levelHouse(this.region)}
   shopVisual():readonly [number,number]{return this.renovatedSerpent?serpentParkDoor:this.renovatedGarden?[2.7,-4.2]:this.renovatedMarket?[3.1,-5.8]:this.renovatedWorkshop?[-3.4,-5.8]:this.renovatedOrchard?[3.5,-4.7]:this.renovatedFootball?[3,-5]:this.renovatedTower?[3.2,-4.5]:levelHouseVisual(this.region)}
   walkTo(x:number,y:number){this.route=this.scene25D?sceneRoute(this.scene25D,this.player,{x,y}):

@@ -20,19 +20,16 @@ function leftPanMarkup(order: MarketScaleOrder): string {
   const chips = order.items
     .map(
       item =>
-        `<span class="market-item-chip">${item.icon} ${esc(item.name)}${
-          order.mysteryNote ? '' : ` <b>${item.weight} kg</b>`
+        `<span class="market-item-chip" title="${esc(item.name)} (${item.weight} kg)" aria-label="${esc(item.name)} ${item.weight} kg">${item.icon}${
+          order.mysteryNote ? ' <i>?</i>' : ` <span>${item.weight}kg</span>`
         }</span>`,
     )
     .join('')
   const removed = order.removed
-    ? `<span class="market-item-chip is-removed">−${order.removed.weight} kg ${order.removed.icon}</span>`
+    ? `<span class="market-item-chip is-removed" title="${esc(order.removed.name)}">−${order.removed.weight}${order.removed.icon}</span>`
     : ''
-  const mystery = order.mysteryNote
-    ? `<span class="market-mystery-chip">${esc(order.mysteryNote)}</span>`
-    : ''
-  const totalText = order.mysteryNote ? 'Sac = ? kg' : `${order.target} kg`
-  return `<div class="balance-load"><div class="market-left-items">${chips}${removed}${mystery}</div><b>${totalText}</b></div>`
+  const totalText = order.mysteryNote ? 'Sac = ?' : `${order.target} kg`
+  return `<div class="balance-load"><div class="market-left-items">${chips}${removed}</div><b>${totalText}</b></div>`
 }
 
 function rightPanMarkup(order: MarketScaleOrder, picks: readonly number[]): string {
@@ -113,7 +110,9 @@ export function mountMarketScale(
           <div class="market-order-dots">${dots}</div>
         </div>
 
-        <p class="storybook-inset scale-question">${esc(order.prompt)}</p>
+        <p class="storybook-inset scale-question">${esc(order.prompt)}${
+          order.mysteryNote ? ` <span class="market-mystery-inline">${esc(order.mysteryNote)}</span>` : ''
+        }</p>
 
         <div class="balance-scene ${scaleChanged ? 'is-moving' : ''} ${balanced ? 'is-balanced' : ''}" role="img"
           aria-label="Comanda de ${order.mysteryNote ? 'pes misteriós' : `${order.target} quilos`}. Plat dret: ${rightTotal} quilos. ${reading}">
@@ -142,9 +141,9 @@ export function mountMarketScale(
 
         <div class="scale-tools">
           <div class="market-scale-helpers">
-            <p class="lab-hint">Toca les peses per posar-les o treure-les del plat.</p>
+            <p class="lab-hint">Toca les peses per posar-les o treure-les.</p>
             <button type="button" class="market-hint-btn" data-market-scale="hint" aria-expanded="${showHint}">
-              💡 ${showHint ? 'Amaga la pista' : 'Pista'}
+              💡 ${showHint ? 'Amaga pista' : 'Pista'}
             </button>
           </div>
           ${showHint ? `<p class="market-hint-box">${esc(order.hint)}</p>` : ''}

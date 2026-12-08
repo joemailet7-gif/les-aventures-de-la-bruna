@@ -146,7 +146,7 @@ export class MarketScenery {
     const [cx, cy] = marketCartPos
     const localScale = scale * sceneScale(scene, cy)
     const p = point(cx, cy)
-    const w = localScale * 2.42
+    const w = localScale * 1.88
     const h = (w * this.cartEmpty.naturalHeight) / this.cartEmpty.naturalWidth
     const bounce =
       !reduced && this.revealingStage !== -1
