@@ -8,9 +8,9 @@ export const bernatElevation = 0.56
 export const bernatGround = 0.5 + (bernatLookY * Math.cos(bernatElevation)) / bernatSpan
 export const bernatScale = 1.08
 
-export const loadPhaseSeconds = 1.15
-export const pushSeconds = [1.9, 2.2, 1.25] as const
-export const parkSeconds = 0.65
+export const loadPhaseSeconds = 1.35
+export const pushSeconds = [3.6, 4.4, 2.4] as const
+export const parkSeconds = 0.95
 
 export type BernatAction = 'wait' | 'wave' | 'load' | 'grab' | 'push' | 'park' | 'cheer'
 
@@ -329,7 +329,7 @@ export function sampleBernatReveal(
           ? lerpAngle(sampled.yaw, to.cartYaw, (pushT - 0.85) / 0.15)
           : sampled.yaw
     const behind = handleBehindCart(sampled, yawBlend)
-    const stridePhase = sampled.distance * 5.6
+    const stridePhase = sampled.distance * 4.8
     return {
       cart: {
         x: sampled.x,

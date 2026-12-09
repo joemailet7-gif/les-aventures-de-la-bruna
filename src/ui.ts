@@ -679,7 +679,7 @@ export class UI {
       const northLocked=marketMission?!marketDone:steps<total||basketsPending
       const marketStage=marketMission&&!marketDone?marketStages[Math.floor(marketMission.solved/3)]:undefined
       const labels={stop:valleyMission?'Fanalet del camí':marketStage?marketStage.title:basketsPending?'El berenador dels conills':steps===total?'':regions[region].stops[chapterStation(steps)],south:previous?'Torna enrere':'Torna al bosc',north:northLocked?'Camí tancat':following?regions[following].name:'Obre el mapa',house:'Entra a la botiga'}
-      const signs={south:'Inici del camí',north:valleyMission&&!northLocked?'Cartell de la lluna · Segueix el camí':'Segueix el camí',stop:valleyMission?valleyStages[valleyStage(lamps)].title:marketStage?`${marketStage.title} · ${(marketMission!.solved%3)+1}/3`:basketsPending?'Els cistells de la Gla':`Pedra ${chapterStation(steps)+1} · ${steps%2+1}/2`,house:'Botiga del camí'}
+      const signs={south:'Inici del camí',north:valleyMission&&!northLocked?'Cartell de la lluna · Segueix el camí':marketMission&&marketDone?'Cartell de l’aglà · Segueix el camí':'Segueix el camí',stop:valleyMission?valleyStages[valleyStage(lamps)].title:marketStage?`${marketStage.title} · ${(marketMission!.solved%3)+1}/3`:basketsPending?'Els cistells de la Gla':`Pedra ${chapterStation(steps)+1} · ${steps%2+1}/2`,house:'Botiga del camí'}
       for(const action of regionActions){
         const button=this.regionMarkers[action]
         const label=[signs[action],labels[action]].filter(Boolean).join(' · ')

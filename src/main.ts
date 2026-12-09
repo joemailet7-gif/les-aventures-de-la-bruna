@@ -1381,13 +1381,16 @@ function regionFrame(moving:boolean,dt:number) {
         continue
       }
     }
-    if(marketRun&&regionalWorld instanceof RegionWorld&&(action==='stop'||action==='north')){
-      const stage=marketRun.scenery.activeStage()
-      const index=action==='north'?3:stage<3?stage:undefined
-      const available=index!==undefined&&!regionalWorld.marketBusy&&(action!=='north'||stage===3)
-      const bounds=available?regionalWorld.marketBounds(index):undefined
-      ui.regionPosition(action,show?bounds??null:null,available&&!!point&&regionalWorld.near(point[0],point[1],.92),true)
-      continue
+    if(marketRun&&regionalWorld instanceof RegionWorld){
+      if(action==='south'){ui.regionPosition(action,null);continue}
+      if(action==='stop'||action==='north'){
+        const stage=marketRun.scenery.activeStage()
+        const index=action==='north'?3:stage<3?stage:undefined
+        const available=index!==undefined&&!regionalWorld.marketBusy&&(action!=='north'||stage===3)
+        const bounds=available?regionalWorld.marketBounds(index):undefined
+        ui.regionPosition(action,show?bounds??null:null,available&&!!point&&regionalWorld.near(point[0],point[1],.92),true)
+        continue
+      }
     }
     const kind=action==='south'?'entrance':action==='north'?'exit':action==='stop'?'stone':'flag'
     if(!point||!show||(regionalWorld instanceof RegionWorld&&regionalWorld.valleyBusy)){ui.regionPosition(action,null);continue}

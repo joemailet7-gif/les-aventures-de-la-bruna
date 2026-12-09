@@ -4,6 +4,7 @@ import { forestGateOpen } from './lake-story'
 import type { Progress } from './progress'
 import { paintBookPage } from './adventure-book-paint'
 import { drawMillTrailEmblem,millBookClue } from './mill-trail-emblem'
+import { drawMarketTrailEmblem,marketBookClue } from './market-trail-emblem'
 
 export type BookChapter='forest'|'valley'|'mill'|'market'
 type Page={title:string;line?:string;art?:string;description?:string}
@@ -16,15 +17,21 @@ const pages:Record<PageId,Page>={
   valley:{title:'Les llums de la vall',art:'vall-llibre-llums.webp',description:'Els fanalets encesos guien la Bruna i en Roc fins al cartell de la mitja lluna.'},
   'valley-entry':{title:'La vall dels fanalets',line:'Les cuques de llum ens van guiar fins a la vall.'},
   mill:{title:'El molí torna a girar',art:'llibre-capitol-molins.jpg',description:'La Bruna i en Roc van tornar a posar en marxa el molí. Al costat del sac i la closca, el cartell de l’espiga indica el camí cap a la plaça.'},
-  market:{title:'El carregament del mercat',art:'llibre-capitol-mercat.jpg',description:'La Bruna i en Roc van ajudar en Josep a pesar fruites, verdures i sacs fins a omplir el carro. A la vora del camí, un cistell d’aglans indica el nord cap a l’hort dels conills.'},
+  market:{title:'El carregament del mercat',art:'llibre-capitol-mercat.jpg',description:'La Bruna i en Roc van ajudar en Josep a pesar fruites, verdures i sacs fins a omplir el carro. A la vora del camí, el cartell de l’aglà indica el nord cap a l’hort dels conills.'},
 }
 const history:Record<BookChapter,readonly [PageId,PageId]>={forest:['beginning','forest'],valley:['meeting','valley'],mill:['valley','mill'],market:['mill','market']}
-const arrivals:Record<BookChapter,readonly [number,number]>={forest:[.475,.301],valley:[.827,.356],mill:millBookClue,market:[.68,.84]}
+const arrivals:Record<BookChapter,readonly [number,number]>={forest:[.475,.301],valley:[.827,.356],mill:millBookClue,market:marketBookClue}
 
 function paintMillDetail(c:CanvasRenderingContext2D,w:number,h:number,alpha:number){
   if(alpha<=0)return
   c.save();c.globalAlpha=alpha
   drawMillTrailEmblem(c,w*millBookClue[0],h*millBookClue[1],w*.082)
+  c.restore()
+}
+function paintMarketDetail(c:CanvasRenderingContext2D,w:number,h:number,alpha:number){
+  if(alpha<=0)return
+  c.save();c.globalAlpha=alpha
+  drawMarketTrailEmblem(c,w*marketBookClue[0],h*marketBookClue[1],w*.095)
   c.restore()
 }
 
@@ -70,11 +77,11 @@ export function mountAdventureBook(host:HTMLElement,chapter:BookChapter,premiere
       image.src=asset('illustrat/'+page.art)
       image.alt=page.description??''
       figure.append(image)
-      if(id==='mill'){
+      if(id==='mill'||id==='market'){
         const detail=document.createElement('canvas')
         detail.className='book-mill-detail';detail.width=360;detail.height=540
         detail.setAttribute('aria-hidden','true')
-        paintMillDetail(detail.getContext('2d')!,360,540,1)
+        ;(id==='mill'?paintMillDetail:paintMarketDetail)(detail.getContext('2d')!,360,540,1)
         figure.append(detail)
       }
       node.append(figure)
@@ -138,7 +145,8 @@ export function mountAdventureBook(host:HTMLElement,chapter:BookChapter,premiere
     const canvas=right.querySelector('canvas')!
     const title=right.querySelector('h3')!
     fairy.hidden=false
-    await paintBookPage(canvas,lights,art,arrivals[chapter],()=>active,()=>{title.hidden=false},chapter==='mill'?paintMillDetail:undefined)
+    const drawDetail=chapter==='mill'?paintMillDetail:chapter==='market'?paintMarketDetail:undefined
+    await paintBookPage(canvas,lights,art,arrivals[chapter],()=>active,()=>{title.hidden=false},drawDetail)
     if(!active)return
     canvas.setAttribute('role','img')
     canvas.setAttribute('aria-label',pages[next].description??'')

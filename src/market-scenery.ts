@@ -8,7 +8,8 @@ import {
   marketWorld,
   type MarketMissionState,
 } from './market-mission'
-import { RegionSigns, trailBounds } from './region-signs'
+import { drawMarketTrailEmblem } from './market-trail-emblem'
+import { trailBounds } from './region-signs'
 import { market25D, sceneRoute, sceneScale, type Scene25D } from './scenes-25d'
 import { fireflyArt, paintFirefly, StoneFireflies } from './stone-fireflies'
 
@@ -17,6 +18,7 @@ type Project = (x: number, y: number) => Point
 
 const TWO_PI = Math.PI * 2
 const FLY_CARGO_SECONDS = 0.72
+const EXIT_SIGN_WIDTH = 1.62
 
 const clamp = (n: number) => Math.max(0, Math.min(1, n))
 const ease = (n: number) => {
@@ -36,8 +38,8 @@ export class MarketScenery {
     sprite('mercat-carrega-verdures.png'),
     sprite('mercat-carrega-final.png'),
   ] as const
+  private exitArt = sprite('mercat-cartell-agla.png')
   private glyph = fireflyArt()
-  private signs = new RegionSigns()
   private flies: StoneFireflies
   readonly characters: MarketCharacters
 
@@ -95,7 +97,7 @@ export class MarketScenery {
     if (reduced || this.revealingStage === -1) return undefined
     const total = this.characters.revealDuration(this.revealingStage, false)
     const t = this.revealElapsed / total
-    const amount = ease(t * 4.0) * (1 - ease((t - 0.8) * 5.0))
+    const amount = ease(t * 5.0) * (1 - ease((t - 0.86) * 7.0))
     const anchor = this.characters.pose.anchor
     return { amount, x: anchor.x, y: anchor.y }
   }
@@ -119,9 +121,67 @@ export class MarketScenery {
     }
   }
 
+  private exitFrame(p: Point, scale: number) {
+    const width = scale * EXIT_SIGN_WIDTH
+    const height = (width * this.exitArt.naturalHeight) / this.exitArt.naturalWidth
+    return { x: p.x - width / 2, y: p.y - height, width, height }
+  }
+
+  private drawExit(c: CanvasRenderingContext2D, p: Point, scale: number) {
+    if (!this.exitArt.complete || !this.exitArt.naturalWidth) {
+      c.save()
+      c.translate(p.x, p.y)
+      c.fillStyle = '#57351c'
+      c.fillRect(-scale * 0.06, -scale * 0.9, scale * 0.12, scale * 0.9)
+      drawMarketTrailEmblem(c, 0, -scale * 1.05, scale * 0.25)
+      c.restore()
+      return
+    }
+    const { x, y, width, height } = this.exitFrame(p, scale)
+    c.save()
+    c.fillStyle = '#45312050'
+    c.beginPath()
+    c.ellipse(p.x + scale * 0.035, p.y, width * 0.14, width * 0.035, 0, 0, TWO_PI)
+    c.fill()
+    c.drawImage(this.exitArt, x, y, width, height)
+    c.fillStyle = '#fff0c8'
+    c.shadowColor = '#492709'
+    c.shadowOffsetY = width * 0.009
+    c.shadowBlur = width * 0.009
+    c.font = `700 ${width * 0.152}px Fraunces, Georgia, serif`
+    c.textAlign = 'center'
+    c.textBaseline = 'middle'
+    const cy = y + height * 0.495
+    c.fillText('Hort', x + width * 0.43, cy, width * 0.5)
+    c.strokeStyle = '#fff0c8'
+    c.lineWidth = width * 0.024
+    c.lineCap = 'round'
+    c.lineJoin = 'round'
+    c.beginPath()
+    c.moveTo(x + width * 0.65, cy)
+    c.lineTo(x + width * 0.78, cy)
+    c.moveTo(x + width * 0.73, cy - width * 0.048)
+    c.lineTo(x + width * 0.78, cy)
+    c.lineTo(x + width * 0.73, cy + width * 0.048)
+    c.stroke()
+    c.restore()
+  }
+
   bounds(index: 0 | 1 | 2 | 3, project: Project, scale: number) {
     if (index === 3) {
-      return trailBounds('exit', project(marketExitPos[0], marketExitPos[1]), scale)
+      const p = project(marketExitPos[0], marketExitPos[1])
+      if (this.exitArt.complete && this.exitArt.naturalWidth) {
+        const { x, y, width, height } = this.exitFrame(p, scale)
+        const padding = Math.max(6, (44 - width) / 2, (44 - height) / 2)
+        return {
+          x: x - padding,
+          y: y - padding,
+          width: width + padding * 2,
+          height: height + padding * 2,
+        }
+      }
+      const b = trailBounds('exit', p, scale)
+      return { ...b, y: b.y - scale * 0.46, height: b.height + scale * 0.46 }
     }
     const stop = bernatStop(index)
     const cx = (stop.cart.x + stop.wait.x) * 0.5
@@ -288,20 +348,12 @@ export class MarketScenery {
       })
     }
 
-    entries.push({
-      y: marketExitPos[1],
-      draw: () =>
-        this.signs.draw(
-          c,
-          'exit',
-          point(marketExitPos[0], marketExitPos[1]),
-          scale * 0.9,
-          this.state().solved >= marketSteps ? 'active' : 'waiting',
-          false,
-          false,
-          this.state().bookUnlocked,
-        ),
-    })
+    if (this.state().solved >= marketSteps) {
+      entries.push({
+        y: marketExitPos[1],
+        draw: () => this.drawExit(c, point(marketExitPos[0], marketExitPos[1]), scale),
+      })
+    }
 
     return entries
   }

@@ -1,8 +1,8 @@
 # Origen dels recursos de la botiga i de l’habitació
 
-## En Josep i el carro 3D del Mercat
+## En Josep, cartell de l’aglà i capítol il·lustrat del Mercat
 
-El personatge humà 3D d’en Josep (amb cabell curt rapat al zero, sense bigoti i amb barba curta de barbeta gris-blanca) i el carro de fusta 3D amb les tres capes progressives de càrrega (`src/bernat-model.ts`) són geometries i materials procedurals propis del projecte construïts amb Three.js a partir dels materials i proporcions dels personatges existents i inspirats en les tres fotografies de referència aportades per l’usuari. `public/illustrat/bernat-retrat.png` (512×512) s’ha generat amb el generador d’imatges integrat combinant les tres fotografies de referència amb l’estil pictòric 3D de conte de la introducció (`art/trailer/dormitori.png`). Els sprites de càrrega volant (`mercat-carrega-fruita.png`, `mercat-carrega-verdures.png`, `mercat-carrega-final.png`) es mantenen per a l’efecte d’arribada al carro i la reserva 2D.
+El personatge humà 3D d’en Josep (amb cabell curt rapat al zero, sense bigoti i amb barba curta de barbeta gris-blanca) i el carro de fusta 3D amb les tres capes progressives de càrrega (`src/bernat-model.ts`) són geometries i materials procedurals propis del projecte construïts amb Three.js. `public/illustrat/bernat-retrat.png` (512×512) s’ha generat amb el generador d’imatges integrat combinant les tres fotografies de referència amb l’estil de la introducció (`art/trailer/dormitori.png`). `public/illustrat/mercat-cartell-agla.png` (528×511 transparent) parteix de `turo-cartell-espiga.png` amb un aglà daurat al medalló i el rètol «Hort →» pintat en Canvas. `public/illustrat/llibre-capitol-mercat.jpg` (768×1152) és una làmina vertical generada amb l’estil de `vall-llibre-llums.webp` i `llibre-capitol-molins.jpg` amb la Bruna, en Roc, en Josep, el carro ple i un medalló verd buit al voral on `src/market-trail-emblem.ts` dibuixa l’aglà daurat. Els sprites de càrrega volant (`mercat-carrega-fruita.png`, `mercat-carrega-verdures.png`, `mercat-carrega-final.png`) es mantenen per a l’efecte d’arribada al carro i la reserva 2D.
 
 ## Cartell il·lustrat del Turó
 

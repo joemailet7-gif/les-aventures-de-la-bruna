@@ -623,9 +623,7 @@ export class RegionWorld {
       return {y,at:this.point(x,y),scale:this.scale*stationScale(i),
         index:i,lit:i<sector}
     })
-    const trailObjects=this.options.hill?[]:this.options.market?[
-      {at:this.endSign('entrance'),kind:'entrance',state:'active'},
-    ] as const:[
+    const trailObjects=this.options.hill||this.options.market?[]:[
       {at:this.endSign('entrance'),kind:'entrance',state:'active'},
       {at:this.endSign('exit'),kind:'exit',state:step>=chapterSize[this.region]?'active':'waiting'},
     ] as const

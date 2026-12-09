@@ -81,6 +81,7 @@ import { basketRounds } from '../src/baskets'
 import { market, marketPrice, marketTarget, paymentTotal, marketHint, marketPayment } from '../src/market'
 import { adventureMarket, marketCartPos, marketEntrancePos, marketExitPos, marketScaleAnswer, marketScaleMatches, marketScaleOrder, marketStages, marketSteps, scaleEmptyLabel } from '../src/market-mission'
 import { bernatLegPoints, bernatRevealDuration, bernatStop, sampleBernatIdle, sampleBernatReveal } from '../src/bernat-motion'
+import { marketBookClue } from '../src/market-trail-emblem'
 import { marketAmbient } from '../src/market-ambient'
 import { unlockedBookChapters } from '../src/adventure-book'
 import { footballRound, measureLimit, measureStep } from "../src/football"
@@ -3344,6 +3345,7 @@ test('en Bernat i el carro progressiu avancen en tres fases pel camí del mercat
 
   for(let stage=0;stage<3;stage++){
     const total=bernatRevealDuration(stage,false)
+    assert.ok(total>=4.5,`la marxa amb carro de la fase ${stage} té un ritme pausat (${total.toFixed(2)}s)`)
     const startPose=sampleBernatReveal(stage,0.1,{x:0,y:5},false)
     assert.equal(startPose.bernat.action,'load')
     assert.equal(startPose.cart.cargoStage,stage)
@@ -3366,4 +3368,5 @@ test('en Bernat i el carro progressiu avancen en tres fases pel camí del mercat
     assert.equal(reducedEnd.cart.cargoStage,stage+1)
     assert.equal(reducedEnd.cart.x,stops[stage+1].cart.x)
   }
+  assert.ok(marketBookClue[0]>0.5&&marketBookClue[0]<1&&marketBookClue[1]>0.4&&marketBookClue[1]<1,'el medalló de la pàgina del llibre del mercat és dins la làmina')
 })
