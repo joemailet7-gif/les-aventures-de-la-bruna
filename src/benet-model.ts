@@ -206,18 +206,3 @@ export class BenetSprite{
     }
   }
 }
-
-let portraitPromise:Promise<string|undefined>|undefined
-export function benetPortraitUrl(){
-  return portraitPromise??=(async()=>{
-    let model:BenetModel|undefined
-    try{
-      model=await BenetModel.create()
-      return model.render(hockeyStillTime,384,true).toDataURL('image/png')
-    }catch{
-      return undefined
-    }finally{
-      model?.dispose()
-    }
-  })()
-}
