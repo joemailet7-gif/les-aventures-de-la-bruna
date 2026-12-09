@@ -39,6 +39,16 @@ export class BenetModel{
     renderer.toneMapping=T.ACESFilmicToneMapping
     renderer.toneMappingExposure=1.08
 
+    // glTF 2.0 no desa el flag BackSide: invertim la cara dels 29 contorns perquè no tapin la cara ni la roba.
+    model.traverse(part=>{
+      if(!(part instanceof T.Mesh)||!part.name.includes('_outline'))return
+      part.castShadow=false
+      part.receiveShadow=false
+      for(const material of ([] as T.Material[]).concat(part.material)){
+        material.side=T.BackSide
+        material.needsUpdate=true
+      }
+    })
     this.turn.add(model)
     this.scene.add(this.turn,new T.HemisphereLight('#fff5ed','#a4b4cb',2))
     const sun=new T.DirectionalLight('#fff2d6',2.2)
