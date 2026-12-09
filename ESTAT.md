@@ -1,5 +1,11 @@
 # Estat del projecte
 
+## En Josep humà 3D i el carro dinàmic del Mercat
+
+Substituïts els antics personatges animals del Mercat i el carro estàtic per un nou model 3D articulat d’en Josep (`src/bernat-model.ts`, `src/bernat-motion.ts`) inspirat en les fotografies de referència (cabell molt curt rapat al zero, sense bigoti, barba curta a la mandíbula amb barbeta gris-blanca, buff fosc al coll, jaqueta verd oliva amb cremallera vermella i botes marrons) i un carro de fusta 3D dinàmic amb càrrega progressiva. El carro comença buit al principi del camí amb en Josep separat al costat saludant la Bruna, s’omple de fruites i avança rodant fins a mig camí després de les tres primeres bàscules, es torna a carregar amb verdures fins gairebé al final del camí i culmina al destí final amb tots els sacs, la mel i el pa. El retrat de conversa i del panell de bàscules utilitza `public/illustrat/bernat-retrat.png`, il·lustrat amb l’estil dels personatges de la introducció.
+
+Passen 180 de 181 proves automatitzades (inclosa la nova prova de les tres fases d’en Josep i el carro al Mercat; es manté la fallada prèvia del voral de l’Hort `orchard 0.13,0.58`), i la compilació de TypeScript i Vite passa sense errors. Queden pendents la verificació visual en navegador (Chrome sense depuració remota activa) i la comprovació en Android físic.
+
 ## Botons del menú principal amb medallons il·lustrats
 
 Redissenyat el menú principal (`src/menu-icons.ts`, `src/game-menu.ts` i `src/game-menu.css`) perquè coincideixi amb la maqueta de referència: píndoles de fusta amb doble vora daurada, sanefa floral gravada i medallons a tot color envoltats de fulles per a cada botó, cartell recte amb flor morada i píndola verda i daurada per a **Administració**. Queda pendent la verificació física en Android.

@@ -1,5 +1,9 @@
 # Origen dels recursos de la botiga i de l’habitació
 
+## En Josep i el carro 3D del Mercat
+
+El personatge humà 3D d’en Josep (amb cabell curt rapat al zero, sense bigoti i amb barba curta de barbeta gris-blanca) i el carro de fusta 3D amb les tres capes progressives de càrrega (`src/bernat-model.ts`) són geometries i materials procedurals propis del projecte construïts amb Three.js a partir dels materials i proporcions dels personatges existents i inspirats en les tres fotografies de referència aportades per l’usuari. `public/illustrat/bernat-retrat.png` (512×512) s’ha generat amb el generador d’imatges integrat combinant les tres fotografies de referència amb l’estil pictòric 3D de conte de la introducció (`art/trailer/dormitori.png`). Els sprites de càrrega volant (`mercat-carrega-fruita.png`, `mercat-carrega-verdures.png`, `mercat-carrega-final.png`) es mantenen per a l’efecte d’arribada al carro i la reserva 2D.
+
 ## Cartell il·lustrat del Turó
 
 `public/illustrat/turo-cartell-espiga.png` és una il·lustració d’ImageGen derivada del cartell dels Molins del mockup. El recurs transparent inclou el pal, la fusta tallada i el medalló amb espiga. Canvas hi dibuixa la destinació i la fletxa.

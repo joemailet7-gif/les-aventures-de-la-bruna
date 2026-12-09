@@ -1,10 +1,12 @@
 import { answerSeal } from './answer-seal'
 import { asset } from './assets'
+import { bernatPortraitUrl } from './bernat-model'
 import { icon } from './icons'
 import {
   marketScaleMatches,
   marketScaleOrder,
   marketStages,
+  scaleEmptyLabel,
   type MarketScaleOrder,
 } from './market-mission'
 import { prepareStorybook, storybookTitle } from './storybook-game'
@@ -37,7 +39,7 @@ function rightPanMarkup(order: MarketScaleOrder, picks: readonly number[]): stri
   const dynamic = picks
     .map(n => `<span class="scale-piece scale-piece-${n}">${n}</span>`)
     .join('')
-  const empty = !fixed && !dynamic ? '<span class="scale-empty">Afegeix pesos</span>' : ''
+  const empty = !fixed && !dynamic ? `<span class="scale-empty">${scaleEmptyLabel(order.count)}</span>` : ''
   return `<div class="balance-load balance-weights">${fixed}${dynamic}${empty}</div>`
 }
 
@@ -97,7 +99,7 @@ export function mountMarketScale(
       ${storybookTitle(order.product.icon, order.title, `${stage.title} · Comanda ${order.round + 1} de 3`)}
       <section class="storybook-board">
         <div class="market-stage-banner">
-          <img class="market-merchant-avatar" src="${asset('illustrat/shop-keeper-teixo.webp')}" alt="En Bernat">
+          <img class="market-merchant-avatar" src="${bernatPortraitUrl()}" alt="En Josep">
           <div class="market-banner-copy">
             <div class="market-banner-top">
               <span class="market-mode-pill">${esc(order.modeLabel)}</span>

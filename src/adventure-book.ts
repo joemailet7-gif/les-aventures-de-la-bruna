@@ -16,7 +16,7 @@ const pages:Record<PageId,Page>={
   valley:{title:'Les llums de la vall',art:'vall-llibre-llums.webp',description:'Els fanalets encesos guien la Bruna i en Roc fins al cartell de la mitja lluna.'},
   'valley-entry':{title:'La vall dels fanalets',line:'Les cuques de llum ens van guiar fins a la vall.'},
   mill:{title:'El molí torna a girar',art:'llibre-capitol-molins.jpg',description:'La Bruna i en Roc van tornar a posar en marxa el molí. Al costat del sac i la closca, el cartell de l’espiga indica el camí cap a la plaça.'},
-  market:{title:'El carregament del mercat',art:'llibre-capitol-mercat.jpg',description:'La Bruna i en Roc van ajudar en Bernat a pesar fruites, verdures i sacs fins a omplir el carro. A la vora del camí, un cistell d’aglans indica el nord cap a l’hort dels conills.'},
+  market:{title:'El carregament del mercat',art:'llibre-capitol-mercat.jpg',description:'La Bruna i en Roc van ajudar en Josep a pesar fruites, verdures i sacs fins a omplir el carro. A la vora del camí, un cistell d’aglans indica el nord cap a l’hort dels conills.'},
 }
 const history:Record<BookChapter,readonly [PageId,PageId]>={forest:['beginning','forest'],valley:['meeting','valley'],mill:['valley','mill'],market:['mill','market']}
 const arrivals:Record<BookChapter,readonly [number,number]>={forest:[.475,.301],valley:[.827,.356],mill:millBookClue,market:[.68,.84]}

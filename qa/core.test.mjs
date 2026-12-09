@@ -79,7 +79,8 @@ import { Bridge } from '../src/bridge'
 import { chapterMatches, chapterSize, chapterStation, garden, workshop } from '../src/chapters'
 import { basketRounds } from '../src/baskets'
 import { market, marketPrice, marketTarget, paymentTotal, marketHint, marketPayment } from '../src/market'
-import { adventureMarket, marketCartPos, marketEntrancePos, marketExitPos, marketScaleAnswer, marketScaleMatches, marketScaleOrder, marketStages, marketSteps } from '../src/market-mission'
+import { adventureMarket, marketCartPos, marketEntrancePos, marketExitPos, marketScaleAnswer, marketScaleMatches, marketScaleOrder, marketStages, marketSteps, scaleEmptyLabel } from '../src/market-mission'
+import { bernatLegPoints, bernatRevealDuration, bernatStop, sampleBernatIdle, sampleBernatReveal } from '../src/bernat-motion'
 import { marketAmbient } from '../src/market-ambient'
 import { unlockedBookChapters } from '../src/adventure-book'
 import { footballRound, measureLimit, measureStep } from "../src/football"
@@ -3241,11 +3242,16 @@ test('la música de fons combina el tema del menú amb les quatre melodies d’a
 })
 
 test('la missió del mercat valida totes 27 comandes de bàscules, rutes 2.5D, progrés i llibre',()=>{
+  assert.equal(scaleEmptyLabel(1),'Afegeix 1 pes')
+  assert.equal(scaleEmptyLabel(2),'Afegeix 2 pesos')
+  assert.equal(scaleEmptyLabel(3),'Afegeix 3 pesos')
+  assert.equal(scaleEmptyLabel(4),'Afegeix 4 pesos')
   for(let step=0;step<marketSteps;step++){
     for(let variant=0;variant<3;variant++){
       const order=marketScaleOrder(step,variant)
       assert.ok(order.product.name&&order.product.art.endsWith('.png'),`step=${step} té producte únic`)
       assert.ok(Number.isInteger(order.target)&&[2,3,4].includes(order.count),`step=${step} té pes sencer`)
+      assert.equal(scaleEmptyLabel(order.count),`Afegeix ${order.count} pesos`)
       const answer=marketScaleAnswer(order)
       assert.equal(answer.length,order.count,`step=${step} variant=${variant} necessita ${order.count} peses`)
       assert.ok(marketScaleMatches(order,answer),`step=${step} variant=${variant} ha de validar-se`)
@@ -3303,5 +3309,61 @@ test('la missió del mercat valida totes 27 comandes de bàscules, rutes 2.5D, p
   }finally{
     if(prev===undefined)memory.delete(key)
     else memory.set(key,prev)
+  }
+})
+
+test('en Bernat i el carro progressiu avancen en tres fases pel camí del mercat',()=>{
+  const stops=[0,1,2,3].map(i=>bernatStop(i))
+  assert.ok(stops[0].cart.y>stops[1].cart.y&&stops[1].cart.y>stops[2].cart.y&&stops[2].cart.y>stops[3].cart.y,'el carro avança de sud a nord')
+  assert.equal(stops[3].cart.x,marketCartPos[0])
+  assert.equal(stops[3].cart.y,marketCartPos[1])
+
+  for(let stage=0;stage<3;stage++){
+    const leg=bernatLegPoints(stage)
+    assert.ok(leg.length>=3,`tram ${stage} té punts de recorregut`)
+    for(let i=0;i<leg.length;i++){
+      const pt=leg[i]
+      const isFinalCart=stage===2&&i===leg.length-1
+      if(!isFinalCart){
+        assert.ok(sceneWalkable(market25D,pt.x,pt.y),`waypoint tram ${stage} [${i}] (${pt.x.toFixed(2)},${pt.y.toFixed(2)}) transitable`)
+      }
+    }
+  }
+
+  for(let stage=0;stage<=3;stage++){
+    const far=sampleBernatIdle(stage,1.0,{x:0,y:6},false,false)
+    const distBetween=Math.hypot(far.bernat.x-far.cart.x,far.bernat.y-far.cart.y)
+    assert.ok(distBetween>0.6,`en Bernat queda separat del carro a la parada ${stage} (${distBetween.toFixed(2)})`)
+    assert.equal(far.cart.cargoStage,stage)
+    assert.equal(far.cart.lift,0)
+
+    const near=sampleBernatIdle(stage,1.0,{x:far.bernat.x+0.4,y:far.bernat.y+0.8},false,false)
+    assert.equal(near.bernat.action,'wave',`en Bernat saluda la Bruna quan s’hi acosta a la parada ${stage}`)
+    assert.ok(near.bernat.yaw>0&&near.bernat.yaw<Math.PI/2,'gira cap a la Bruna')
+  }
+
+  for(let stage=0;stage<3;stage++){
+    const total=bernatRevealDuration(stage,false)
+    const startPose=sampleBernatReveal(stage,0.1,{x:0,y:5},false)
+    assert.equal(startPose.bernat.action,'load')
+    assert.equal(startPose.cart.cargoStage,stage)
+
+    const midPose=sampleBernatReveal(stage,total*0.55,{x:0,y:5},false)
+    assert.equal(midPose.bernat.action,'push')
+    assert.equal(midPose.cart.cargoStage,stage+1)
+    assert.ok(midPose.cart.lift>0.9,'el carro s’aixeca mentre s’empeny')
+    assert.ok(midPose.cart.wheelAngle>startPose.cart.wheelAngle,'les rodes giren en avançar')
+
+    const endPose=sampleBernatReveal(stage,total,{x:0,y:5},false)
+    assert.equal(endPose.cart.x,stops[stage+1].cart.x)
+    assert.equal(endPose.cart.y,stops[stage+1].cart.y)
+    assert.equal(endPose.bernat.x,stops[stage+1].wait.x)
+    assert.equal(endPose.bernat.y,stops[stage+1].wait.y)
+    assert.equal(endPose.cart.lift,0)
+
+    assert.equal(bernatRevealDuration(stage,true),0.35)
+    const reducedEnd=sampleBernatReveal(stage,0.35,{x:0,y:5},true)
+    assert.equal(reducedEnd.cart.cargoStage,stage+1)
+    assert.equal(reducedEnd.cart.x,stops[stage+1].cart.x)
   }
 })

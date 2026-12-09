@@ -1,7 +1,7 @@
 import { asset } from './assets'
+import { bernatStop } from './bernat-motion'
 import { MarketCharacters } from './market-characters'
 import {
-  marketCartPos,
   marketExitPos,
   marketStages,
   marketSteps,
@@ -16,8 +16,7 @@ type Point = { x: number; y: number }
 type Project = (x: number, y: number) => Point
 
 const TWO_PI = Math.PI * 2
-const LOAD_SECONDS = 1.45
-const REDUCED_LOAD_SECONDS = 0.28
+const FLY_CARGO_SECONDS = 0.72
 
 const clamp = (n: number) => Math.max(0, Math.min(1, n))
 const ease = (n: number) => {
@@ -32,7 +31,6 @@ function sprite(file: string): HTMLImageElement {
 }
 
 export class MarketScenery {
-  private cartEmpty = sprite('mercat-carro-buit.png')
   private cargoSprites = [
     sprite('mercat-carrega-fruita.png'),
     sprite('mercat-carrega-verdures.png'),
@@ -43,15 +41,12 @@ export class MarketScenery {
   private flies: StoneFireflies
   readonly characters: MarketCharacters
 
-  private visibleCartStage: 0 | 1 | 2 | 3
   private revealingStage: -1 | 0 | 1 | 2 = -1
   private revealElapsed = 0
   private onRevealDone?: () => void
   private elapsed = 0
 
   constructor(private state: () => MarketMissionState, scene: Scene25D = market25D) {
-    const current = state()
-    this.visibleCartStage = current.cartStage
     this.characters = new MarketCharacters(this.activeStage())
 
     const stops: Point[] = [
@@ -60,19 +55,20 @@ export class MarketScenery {
       { x: marketStages[2].point[0], y: marketStages[2].point[1] },
       { x: marketExitPos[0], y: marketExitPos[1] },
     ]
-    const paths = scene.fireflyPath?.length === 3
-      ? scene.fireflyPath.map(segment =>
-          segment.slice(1, -1).map(([u, v]) => {
-            const [x, y] = marketWorld(u, v)
-            return { x, y }
-          }),
-        )
-      : stops.slice(0, -1).map((from, i) => sceneRoute(scene, from, stops[i + 1]))
+    const paths =
+      scene.fireflyPath?.length === 3
+        ? scene.fireflyPath.map((segment) =>
+            segment.slice(1, -1).map(([u, v]) => {
+              const [x, y] = marketWorld(u, v)
+              return { x, y }
+            }),
+          )
+        : stops.slice(0, -1).map((from, i) => sceneRoute(scene, from, stops[i + 1]))
 
     const orbit = [
-      { x: stops[0].x + 0.35, y: stops[0].y - 0.15, height: 0.95 },
-      { x: stops[1].x - 0.35, y: stops[1].y - 0.15, height: 0.95 },
-      { x: marketCartPos[0], y: marketCartPos[1], height: 1.05 },
+      { x: stops[0].x + 0.15, y: stops[0].y - 0.15, height: 0.95 },
+      { x: stops[1].x - 0.15, y: stops[1].y - 0.15, height: 0.95 },
+      { x: stops[2].x + 0.12, y: stops[2].y - 0.15, height: 1.05 },
       { x: marketExitPos[0], y: marketExitPos[1], height: 1.08 },
     ]
     this.flies = new StoneFireflies(orbit, paths, this.activeStage(), false)
@@ -97,101 +93,42 @@ export class MarketScenery {
 
   camera(reduced: boolean): { amount: number; x: number; y: number } | undefined {
     if (reduced || this.revealingStage === -1) return undefined
-    const t = this.revealElapsed / LOAD_SECONDS
-    const amount = ease(t * 2.8) * (1 - ease((t - 0.72) * 3.5))
-    return { amount, x: marketCartPos[0] * 0.55, y: marketCartPos[1] + 0.55 }
+    const total = this.characters.revealDuration(this.revealingStage, false)
+    const t = this.revealElapsed / total
+    const amount = ease(t * 4.0) * (1 - ease((t - 0.8) * 5.0))
+    const anchor = this.characters.pose.anchor
+    return { amount, x: anchor.x, y: anchor.y }
   }
 
   update(dt: number, player: Point, reduced: boolean) {
     this.elapsed += dt
-    const current = this.state()
     if (this.revealingStage !== -1) {
       this.revealElapsed += dt
-      const duration = reduced ? REDUCED_LOAD_SECONDS : LOAD_SECONDS
-      if (this.revealElapsed >= duration * 0.65) {
-        this.visibleCartStage = Math.max(this.visibleCartStage, this.revealingStage + 1) as 0 | 1 | 2 | 3
-      }
+      const duration = this.characters.revealDuration(this.revealingStage, reduced)
+      this.characters.updateReveal(this.revealingStage, this.revealElapsed, player, reduced)
       if (this.revealElapsed >= duration) {
-        this.visibleCartStage = current.cartStage
         this.revealingStage = -1
+        this.characters.updateIdle(this.elapsed, this.activeStage(), player, reduced)
         const done = this.onRevealDone
         this.onRevealDone = undefined
         done?.()
       }
     } else {
-      this.visibleCartStage = current.cartStage
       this.flies.update(this.activeStage(), dt, reduced)
+      this.characters.updateIdle(this.elapsed, this.activeStage(), player, reduced)
     }
-    this.characters.update(dt, this.elapsed, this.activeStage(), player, reduced)
   }
 
   bounds(index: 0 | 1 | 2 | 3, project: Project, scale: number) {
     if (index === 3) {
       return trailBounds('exit', project(marketExitPos[0], marketExitPos[1]), scale)
     }
-    const [wx, wy] = marketStages[index].point
-    const p = project(wx, wy)
-    const size = Math.max(58, scale * 1.45)
-    return { x: p.x - size / 2, y: p.y - size * 0.85, width: size, height: size }
-  }
-
-  private drawCart(
-    c: CanvasRenderingContext2D,
-    point: Project,
-    scale: number,
-    scene: Scene25D,
-    reduced: boolean,
-  ) {
-    if (!this.cartEmpty.complete || !this.cartEmpty.naturalWidth) return
-    const [cx, cy] = marketCartPos
-    const localScale = scale * sceneScale(scene, cy)
-    const p = point(cx, cy)
-    const w = localScale * 1.88
-    const h = (w * this.cartEmpty.naturalHeight) / this.cartEmpty.naturalWidth
-    const bounce =
-      !reduced && this.revealingStage !== -1
-        ? Math.sin(clamp((this.revealElapsed / LOAD_SECONDS - 0.58) / 0.25) * Math.PI) * localScale * 0.06
-        : 0
-
-    c.save()
-    c.fillStyle = '#1b261c66'
-    c.beginPath()
-    c.ellipse(p.x - w * 0.02, p.y + h * 0.02, w * 0.43, w * 0.14, -0.08, 0, TWO_PI)
-    c.fill()
-
-    c.translate(p.x, p.y + bounce)
-    const drawLayer = (img: HTMLImageElement, dx: number, dy: number, ratio: number) => {
-      if (!img.complete || !img.naturalWidth) return
-      const lw = w * ratio
-      const lh = (lw * img.naturalHeight) / img.naturalWidth
-      c.drawImage(img, dx - lw / 2, dy - lh / 2, lw, lh)
-    }
-
-    // Back cargo (veggies top-right in cart bed) & final top sacks draw seamlessly with fruit baskets
-    c.drawImage(this.cartEmpty, -w / 2, -h * 0.84, w, h)
-
-    if (this.visibleCartStage >= 1) {
-      drawLayer(this.cargoSprites[0], -w * 0.08, -h * 0.44, 0.46)
-    }
-    if (this.visibleCartStage >= 2) {
-      drawLayer(this.cargoSprites[1], w * 0.12, -h * 0.54, 0.48)
-    }
-    if (this.visibleCartStage >= 3) {
-      drawLayer(this.cargoSprites[2], -w * 0.02, -h * 0.62, 0.44)
-    }
-
-    // Celebratory golden sparkle over full cart
-    if (this.state().solved >= marketSteps) {
-      const pulse = reduced ? 0.85 : 0.65 + 0.35 * Math.sin(this.elapsed * 2.8)
-      const glow = c.createRadialGradient(0, -h * 0.48, 0, 0, -h * 0.48, w * 0.45)
-      glow.addColorStop(0, `rgba(255, 224, 130, ${0.26 * pulse})`)
-      glow.addColorStop(1, 'rgba(255, 224, 130, 0)')
-      c.fillStyle = glow
-      c.beginPath()
-      c.arc(0, -h * 0.48, w * 0.45, 0, TWO_PI)
-      c.fill()
-    }
-    c.restore()
+    const stop = bernatStop(index)
+    const cx = (stop.cart.x + stop.wait.x) * 0.5
+    const cy = (stop.cart.y + stop.wait.y) * 0.5
+    const p = project(cx, cy)
+    const size = Math.max(72, scale * 1.95)
+    return { x: p.x - size / 2, y: p.y - size * 0.8, width: size, height: size }
   }
 
   private drawStallTransformation(
@@ -202,7 +139,7 @@ export class MarketScenery {
   ) {
     const solved = this.state().solved
 
-    // Fruit stall foreground baskets beside lower-right stall
+    // Cistells de fruita davant la parada inferior dreta
     const [fx, fy] = marketWorld(818 / 1254, 622 / 1254)
     const fp = point(fx, fy)
     const fScale = scale * sceneScale(scene, fy)
@@ -229,14 +166,20 @@ export class MarketScenery {
         for (let k = -1; k <= 1; k++) {
           c.fillStyle = fruitColors[(i + k + 3) % fruitColors.length]
           c.beginPath()
-          c.arc(ox + k * fScale * 0.042, oy - fScale * (0.03 + (k === 0 ? 0.02 : 0)), fScale * 0.038, 0, TWO_PI)
+          c.arc(
+            ox + k * fScale * 0.042,
+            oy - fScale * (0.03 + (k === 0 ? 0.02 : 0)),
+            fScale * 0.038,
+            0,
+            TWO_PI,
+          )
           c.fill()
         }
       }
     }
     c.restore()
 
-    // Veggie stall crates beside middle-left stall
+    // Caixes de verdures davant la parada esquerra
     const [vx, vy] = marketWorld(425 / 1254, 512 / 1254)
     const vp = point(vx, vy)
     const vScale = scale * sceneScale(scene, vy)
@@ -274,21 +217,33 @@ export class MarketScenery {
     if (reduced || this.revealingStage === -1) return
     const img = this.cargoSprites[this.revealingStage]
     if (!img.complete || !img.naturalWidth) return
-    const progress = clamp(this.revealElapsed / (LOAD_SECONDS * 0.72))
+    const progress = clamp(this.revealElapsed / FLY_CARGO_SECONDS)
     if (progress >= 1) return
 
     const t = ease(progress)
-    const [sx, sy] = marketStages[this.revealingStage].point
-    const [ex, ey] = marketCartPos
-    const x = sx + (ex - sx) * t
-    const y = sy + (ey - sy) * t - Math.sin(t * Math.PI) * 1.15
+    const source =
+      this.revealingStage === 0
+        ? marketWorld(818 / 1254, 622 / 1254)
+        : this.revealingStage === 1
+          ? marketWorld(425 / 1254, 512 / 1254)
+          : marketStages[2].point
+    const cart = this.characters.pose.cart
+    const x = source[0] + (cart.x - source[0]) * t
+    const y = source[1] + (cart.y - source[1]) * t - Math.sin(t * Math.PI) * 1.1
     const p = point(x, y)
-    const w = scale * 0.95 * (1 - 0.12 * t)
+    const w = scale * 0.92 * (1 - 0.14 * t)
     const h = (w * img.naturalHeight) / img.naturalWidth
     c.save()
     c.globalAlpha = Math.min(1, progress * 3.5) * (progress > 0.85 ? (1 - progress) / 0.15 : 1)
     c.drawImage(img, p.x - w / 2, p.y - h * 0.65, w, h)
-    paintFirefly(c, this.glyph, { x: p.x + w * 0.22, y: p.y - h * 0.3 }, scale * 0.34, 0.9, t * 4)
+    paintFirefly(
+      c,
+      this.glyph,
+      { x: p.x + w * 0.22, y: p.y - h * 0.3 },
+      scale * 0.34,
+      0.9,
+      t * 4,
+    )
     c.restore()
   }
 
@@ -300,19 +255,20 @@ export class MarketScenery {
     scene: Scene25D = market25D,
   ): { y: number; draw: () => void }[] {
     const entries: { y: number; draw: () => void }[] = [
-      { y: marketCartPos[1], draw: () => this.drawCart(c, point, scale, scene, reduced) },
-      { y: marketStages[0].point[1] - 0.08, draw: () => this.drawStallTransformation(c, point, scale, scene) },
+      {
+        y: marketStages[0].point[1] - 0.08,
+        draw: () => this.drawStallTransformation(c, point, scale, scene),
+      },
       ...this.characters.layers(c, point, scale, this.elapsed, reduced, scene),
     ]
 
-    if (this.revealingStage !== -1) {
+    if (this.revealingStage !== -1 && this.revealElapsed < FLY_CARGO_SECONDS) {
       entries.push({
-        y: marketCartPos[1] + 0.6,
+        y: this.characters.pose.cart.y + 0.6,
         draw: () => this.drawFlyingCargo(c, point, scale, reduced),
       })
     }
 
-    // Active mission signpost / indicator ring under active zone
     const active = this.activeStage()
     if (active < 3) {
       const [ax, ay] = marketStages[active].point
@@ -352,7 +308,18 @@ export class MarketScenery {
 
   swarm(c: CanvasRenderingContext2D, point: Project, scale: number, time: number) {
     for (const fly of this.flies.swarm(time)) {
-      paintFirefly(c, this.glyph, point(fly.x, fly.y - fly.height), scale * 0.39, fly.glow, fly.angle)
+      paintFirefly(
+        c,
+        this.glyph,
+        point(fly.x, fly.y - fly.height),
+        scale * 0.39,
+        fly.glow,
+        fly.angle,
+      )
     }
+  }
+
+  dispose() {
+    this.characters.dispose()
   }
 }

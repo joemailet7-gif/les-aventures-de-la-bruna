@@ -1,5 +1,9 @@
 # Decisions del projecte
 
+## Model 3D d’en Josep i carro progressiu en tres fases al Mercat
+
+`src/bernat-motion.ts` defineix de manera pura les quatre parades del carro (`principi del camí` -> `mig camí` -> `gairebé al final` -> `marketCartPos`), els tres trams transitables del recorregut pel camí de sorra i les funcions `sampleBernatIdle` i `sampleBernatReveal` (amb càrrega, agafada de mànecs, empenta amb gir de rodes i aparcament separat del carro). `src/bernat-model.ts` construeix el personatge humà 3D articulat d’en Josep (amb cabell rapat al zero per fora del crani, sense bigoti i amb barba curta de mandíbula i barbeta gris-blanca) i el carro de fusta amb tres capes de càrrega (`cargo1` fruites, `cargo2` verdures, `cargo3` sacs, mel i pa), un únic renderitzador Three.js compartit amb alliberament de recursos a `RegionWorld.dispose()`, reserva 2D si WebGL falla, i `bernatPortraitUrl()` enllaçat a `public/illustrat/bernat-retrat.png` per als retrats dels diàlegs (`src/ui.ts`) i del tauler de bàscules (`src/market-scale-ui.ts`). Els antics recursos animals (`shop-keeper-teixo.webp`, `shop-keeper-conilla.webp`) deixen d’utilitzar-se al Mercat.
+
 ## Medallons SVG i botons de fusta del menú principal
 
 Les icones del menú principal s’han separat a `src/menu-icons.ts` com a SVG en línia d’una sola línia amb identificadors de gradient únics per botó perquè no hi hagi col·lisions ni salts de línia en les proves automatitzades (`qa/core.test.mjs`). `src/game-menu.css` manté totes les opcions del menú amb fusta càlida arrodonida, reblons, sanefa gravada i medalló sobresortint tant en escriptori apaïsat com en mòbil vertical.

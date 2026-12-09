@@ -49,9 +49,9 @@ export const marketExitPos = marketWorld(585 / 1254, 175 / 1254)
 export const marketEntrancePos = [0, 5.2] as const
 
 export const marketStages: readonly MissionStageInfo<MarketStageId>[] = [
-  { id: 'fruites', title: 'La parada de les fruites', steps: 3, point: marketWorld(788 / 1254, 662 / 1254) },
-  { id: 'verdures', title: 'La parada de les verdures', steps: 3, point: marketWorld(465 / 1254, 525 / 1254) },
-  { id: 'carro', title: 'El carro del mercat', steps: 3, point: marketWorld(745 / 1254, 294 / 1254) },
+  { id: 'fruites', title: 'La parada de les fruites', steps: 3, point: marketWorld(535 / 1254, 825 / 1254) },
+  { id: 'verdures', title: 'La parada de les verdures', steps: 3, point: marketWorld(480 / 1254, 610 / 1254) },
+  { id: 'carro', title: 'El carro del mercat', steps: 3, point: marketWorld(755 / 1254, 365 / 1254) },
 ]
 
 export function marketLegacySteps(solved: number): number {
@@ -86,30 +86,30 @@ export function adventureMarket(saved: unknown, legacyMarketCount: number): Mark
 }
 
 export const marketArrival: readonly MarketLine[] = [
-  ['Comerciant', 'Bon dia, viatgers! Vigileu amb els cistells, encara tinc mig carregament per preparar.'],
+  ['Comerciant', 'Bon dia, viatgers! Tinc el carro buit aquí al principi del camí i encara l’he de carregar per a tot el mercat.'],
   ['Roc', 'Soc en Roc, i ella és la Bruna! Busquem la meva amiga Gla, una esquirola. L’heu vista per aquí?'],
   ['Comerciant', 'Una esquirola, dius? Ara que ho preguntes, aquest matí n’he vist passar una... Deixa’m fer memòria.'],
-  ['Bruna', 'Si vols, t’ajudem a pesar les comandes del mercat mentre ho recordes!'],
-  ['Comerciant', 'Quina alegria! Soc en Bernat. Comencem pels cistells de la parada de fruites i anirem omplint el carro.'],
+  ['Bruna', 'Si vols, t’ajudem a pesar les comandes mentre anem carregant el carro camí amunt!'],
+  ['Comerciant', 'Quina alegria! Soc en Josep. Comencem pels cistells de fruita; quan estiguin a punt, portaré el carro fins a mig camí!'],
 ]
 
 export const marketAfterFruits: readonly MarketLine[] = [
-  ['Comerciant', 'Mira quin goig fa el carro amb els primers cistells de fruita ben col·locats!'],
+  ['Comerciant', 'Mira quin goig fa el carro aquí a mig camí amb tots els cistells de fruita ben col·locats!'],
   ['Roc', 'T’has recordat de cap detall més sobre l’esquirola?'],
-  ['Comerciant', 'Sí! Portava un cistellet petit i es va quedar mirant les verdures fresques abans de continuar. Anem a la parada de verdures!'],
+  ['Comerciant', 'Sí! Portava un cistellet petit i es va quedar mirant les verdures fresques abans de continuar. Carreguem les verdures i seguim camí amunt!'],
 ]
 
 export const marketAfterVeggies: readonly MarketLine[] = [
-  ['Comerciant', 'Brillant! Totes les caixes de verdures han quedat endreçades al carro.'],
-  ['Bruna', 'Només ens queden els sacs i les últimes comandes del carro, oi?'],
-  ['Comerciant', 'Exacte! Acabem de carregar el carro allà al mig i et diré cap on va tirar l’esquirola.'],
+  ['Comerciant', 'Brillant! Ja gairebé som al final del camí i totes les caixes de verdures han quedat endreçades al carro.'],
+  ['Bruna', 'Només ens queden els sacs i les últimes comandes per acabar de carregar el carro, oi?'],
+  ['Comerciant', 'Exacte! Omplim-lo del tot aquí dalt i et diré cap on va tirar l’esquirola.'],
 ]
 
 export const marketEnding: readonly MarketLine[] = [
   ['Comerciant', 'Carregament complet! Sense vosaltres hauria trigat tot el matí!'],
   ['Roc', 'Ara que el carro és ple... recordes cap on va anar la Gla?'],
   ['Comerciant', 'I tant! Duia un cistell ple d’aglans i ha pujat pel camí del nord, cap a l’hort dels conills.'],
-  ['Bruna', 'Gràcies, Bernat! Som-hi, Roc, les cuques de llum ja ens assenyalen la sortida!'],
+  ['Bruna', 'Gràcies, Josep! Som-hi, Roc, les cuques de llum ja ens assenyalen la sortida!'],
 ]
 
 const orders: readonly (readonly [
@@ -484,4 +484,8 @@ export function marketScaleAnswer(order: MarketScaleOrder): number[] {
     return false
   }
   return search(0, order.count, goal) ? [...path] : []
+}
+
+export function scaleEmptyLabel(count: number): string {
+  return count === 1 ? 'Afegeix 1 pes' : `Afegeix ${count} pesos`
 }

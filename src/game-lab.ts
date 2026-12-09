@@ -3,6 +3,7 @@ import { prepareStorybook, storybookHeader, storybookFooter } from './storybook-
 import { isSpecial, mountSpecial, type AdventureGameOptions } from './game-special'
 import { newGames, type NewGameId } from './game-library'
 import { liquidAnswer, liquidColors, liquidPour, liquidPuzzle, liquidSolved, liquidStart } from './liquid-game'
+import { scaleEmptyLabel } from './market-mission'
 import { scaleAnswer, scalePuzzle } from './scale-game'
 export { liquidStart } from './liquid-game'
 
@@ -46,7 +47,7 @@ export function mountGameLab(host:HTMLElement,id:NewGameId,onExit:()=>void,adven
     <div class="lab-clock-controls">${controls('hour','Hora',String(hour),1)}${controls('minute','Minuts',String(minute).padStart(2,'0'),15)}</div>`
   }else if(id==='scale'){
    const {target,count,stock,hidden}=scalePuzzle(round),total=weights.reduce((a,b)=>a+b,0),tilt=scaleTilt(target,total)
-   const pieces=weights.length?weights.map(n=>`<span class="scale-piece scale-piece-${n}">${n}</span>`).join(''):'<span class="scale-empty">Afegeix pesos</span>'
+   const pieces=weights.length?weights.map(n=>`<span class="scale-piece scale-piece-${n}">${n}</span>`).join(''):`<span class="scale-empty">${scaleEmptyLabel(count)}</span>`
    const basket=hidden?'? kg':`${target} kg`
    const reading=total===target?'✨ Equilibrada!':total<target?'Pesa més la cistella':'Pesen més les peces'
    content=`<p class="storybook-inset scale-question">${hidden?'El pes de la cistella és un misteri. Mira quin plat baixa.':`La cistella pesa <strong>${basket}</strong>.`} Equilibra la bàscula amb <strong>exactament ${count} peces</strong>.</p><div class="balance-scene ${scaleChanged?'is-moving':''}" role="img" aria-label="Cistella: ${hidden?'pes desconegut':basket}. Peces: ${total} quilos. ${reading}">

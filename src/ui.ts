@@ -64,6 +64,7 @@ import { bookMarkup, mountAdventureBook, unlockedBookChapters, type BookChapter 
 import { mountHillPuzzle } from './mill-hill-puzzle'
 import type { MillHillProgress } from './mill-hill-progress'
 import { mountMarketScale } from './market-scale-ui'
+import { bernatPortraitUrl } from './bernat-model'
 import { marketStages, marketSteps } from './market-mission'
 import type { DialogueLine } from './mission-system'
 
@@ -1317,8 +1318,8 @@ export class UI {
     const show=()=>{
       const [speaker,line]=lines[index]
       $<HTMLImageElement>(button,'img').src=speaker==='Roc'?rocArtPath():
-        speaker==='Comerciant'?asset('illustrat/shop-keeper-teixo.webp'):brunaImagePath(brunaFrame(0))
-      $(button,'strong').textContent=speaker==='Roc'?'En Roc':speaker==='Comerciant'?'En Bernat':'La Bruna'
+        speaker==='Comerciant'?bernatPortraitUrl():brunaImagePath(brunaFrame(0))
+      $(button,'strong').textContent=speaker==='Roc'?'En Roc':speaker==='Comerciant'?'En Josep':'La Bruna'
       $(button,'.valley-line').textContent=line
     }
     show()

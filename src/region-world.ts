@@ -337,7 +337,7 @@ export class RegionWorld {
   }
   clearFootballScene(){this.footballScene=undefined}
   setJoystick(x:number,y:number){this.joystick={x,y}}
-  dispose(){this.disposed=true;cancelAnimationFrame(this.frame);this.input.abort();this.observer.disconnect();this.benet?.dispose();this.nerine?.dispose();this.canvas.remove();this.valleyOverview?.remove()}
+  dispose(){this.disposed=true;cancelAnimationFrame(this.frame);this.input.abort();this.observer.disconnect();this.benet?.dispose();this.nerine?.dispose();this.options.market?.dispose();this.canvas.remove();this.valleyOverview?.remove()}
   private mapGesture=new MapGesture()
   readMap(){this.mapGesture.play()}
   readAdventureBook(){this.mapGesture.play('book')}
