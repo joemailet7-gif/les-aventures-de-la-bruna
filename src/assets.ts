@@ -4,8 +4,16 @@ declare global {
   }
 }
 
+declare const __ASSET_VERSION__: string | undefined
+
 export function asset(path:string) {
-  return window.brunaAssets?.[path] ?? new URL(path,document.baseURI).href
+  const embedded=window.brunaAssets?.[path]
+  if(embedded) return embedded
+  const url=new URL(path,document.baseURI)
+  if(typeof __ASSET_VERSION__==='string'&&__ASSET_VERSION__){
+    url.searchParams.set('v',__ASSET_VERSION__)
+  }
+  return url.href
 }
 
 export function embeddedModel(path:string): ArrayBuffer|undefined {
