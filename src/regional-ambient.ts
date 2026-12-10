@@ -114,5 +114,50 @@ export function paintRegionalAmbient(c:CanvasRenderingContext2D,region:NewChapte
    c.beginPath();c.ellipse(-edge*.005,0,edge*.006*wing,edge*.008,-.5,0,Math.PI*2);c.ellipse(edge*.005,0,edge*.006*wing,edge*.008,.5,0,Math.PI*2);c.fill();c.fillStyle='#6f554c';c.fillRect(-edge*.001,-edge*.005,edge*.002,edge*.012);c.restore()
   }
  }
+ if(region==='skating'){
+  // Resplendor càlid suau sobre els fanals de la pista catalana.
+  for(const [i,[lx,ly]] of ([[294/1254,845/1254],[592/1254,198/1254]] as const).entries()){
+   const gx=left+edge*lx,gy=top+edge*ly,r=edge*(.044+.005*Math.sin(time*1.8+i))
+   const glow=c.createRadialGradient(gx,gy,0,gx,gy,r)
+   glow.addColorStop(0,'rgba(255,236,155,.32)');glow.addColorStop(1,'rgba(255,220,120,0)')
+   c.fillStyle=glow;c.beginPath();c.arc(gx,gy,r,0,Math.PI*2);c.fill()
+  }
+  // Herbes que es balancegen suaument als marges verds del camí.
+  for(const [i,[x,y]] of ([[.395,.665],[.455,.725],[.715,.715],[.22,.79]] as const).entries()){
+   const px=left+edge*x,py=top+edge*y,sway=Math.sin(time*1.4+i*1.7)*edge*.007
+   c.strokeStyle='rgba(76,132,54,.82)';c.lineWidth=Math.max(1,edge*.0018);c.lineCap='round'
+   for(let j=-1;j<=1;j++){c.beginPath();c.moveTo(px+j*edge*.003,py);c.quadraticCurveTo(px+sway*.5+j*edge*.003,py-edge*.012,px+sway+j*edge*.005,py-edge*.025);c.stroke()}
+  }
+  // Flors animades sobre els parterres florits del dibuix.
+  const blooms=[[125,535],[120,710],[230,390],[670,125],[985,865],[318,1020],[505,865],[555,880],[885,865],[990,800],[575,1145],[820,1105],[330,325]] as const
+  for(const [i,[bx,by]] of blooms.entries()){
+   const sway=Math.sin(time*1.35+i*1.4)*edge*.004
+   const px=left+edge*(bx/1254),py=top+edge*(by/1254),head=py-edge*.014
+   c.strokeStyle='rgba(66,120,52,.88)';c.lineWidth=Math.max(1,edge*.0013);c.lineCap='round'
+   c.beginPath();c.moveTo(px,py);c.quadraticCurveTo(px+sway*.4,py-edge*.007,px+sway,head);c.stroke()
+   c.save();c.translate(px+sway,head);c.rotate(sway/edge*12)
+   c.fillStyle=['#f59ec0','#fff3d4','#f8d968','#c8a2ee'][i%4]
+   for(let j=0;j<5;j++){const a=j*Math.PI*2/5;c.beginPath();c.ellipse(Math.cos(a)*edge*.0034,Math.sin(a)*edge*.0034,edge*.0035,edge*.0024,a,0,Math.PI*2);c.fill()}
+   c.fillStyle='#f4c84c';c.beginPath();c.arc(0,0,edge*.0018,0,Math.PI*2);c.fill();c.restore()
+  }
+  // Cinc papallones de colors aletejant entre els arbres, flors i la pista.
+  const butterflies=[[.24,.52,'#f7a8c4'],[.68,.40,'#fbe072'],[.52,.78,'#8ecaf5'],[.78,.66,'#f6a088'],[.36,.33,'#d2b0f6']] as const
+  for(const [i,[bx,by,col]] of butterflies.entries()){
+   const t=time*.58+i*1.7,x=bx+.055*Math.sin(t*.75+i),y=by+.028*Math.cos(t*1.15)
+   const wing=.32+.68*Math.abs(Math.sin(time*5.8+i*1.3))
+   const px=left+edge*x,py=top+edge*y
+   c.save();c.translate(px,py);c.rotate(Math.sin(t)*.28)
+   c.fillStyle=col
+   c.beginPath();c.ellipse(-edge*.0055,0,edge*.0068*wing,edge*.0088,-.45,0,Math.PI*2);c.ellipse(edge*.0055,0,edge*.0068*wing,edge*.0088,.45,0,Math.PI*2);c.fill()
+   c.fillStyle='#5c453e';c.fillRect(-edge*.001,-edge*.005,edge*.002,edge*.012);c.restore()
+  }
+  // Fulles i pètals suaus arrossegats per la brisa.
+  for(let i=0;i<4;i++){
+   const phase=(time*.048+i*.25)%1,x=.16+phase*.72,y=.22+i*.15+phase*.18+Math.sin(time*1.2+i)*.014
+   c.save();c.translate(left+edge*x,top+edge*y);c.rotate(time*.8+i)
+   c.fillStyle=i%2?'rgba(145,192,76,.84)':'rgba(246,184,198,.84)'
+   c.beginPath();c.ellipse(0,0,edge*.0065,edge*.0028,0,0,Math.PI*2);c.fill();c.restore()
+  }
+ }
  c.restore()
 }

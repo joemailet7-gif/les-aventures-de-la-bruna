@@ -1,8 +1,8 @@
 # Decisions del projecte
 
-## Illa retallada sense neu per a la pista de patinatge catalana
+## Illa diorama 3D catalana, camí lliure, oclusió i retrat il·lustrat a la pista de patinatge
 
-`public/illustrat/pantalla-skating-rodes.webp` adopta el format d’illa diorama arrodonida amb canal alfa i marges nets (>4%) per evitar el difuminat lateral de `softenLandscapeEdges`, i `src/landscape-backdrop.ts` deixa d’aplicar la paleta `winter` i `openTrails.skating`. S’han reajustat `routes.skating` i `levelHouse('skating')` (`src/level-layout.ts`), `illustratedLanterns.skating` (`src/region-signs.ts`) i `skatingForeground` (`src/skating-foreground.ts`) a la geometria del nou camí, botiga i barana blava i blanca.
+`public/illustrat/pantalla-skating-rodes.webp` adopta l'estil diorama 3D realista dels escenaris renovats en format d'illa més àmplia i amb fons transparent (`1254 × 1254`), sense neu ni traç de còmic, i `src/landscape-backdrop.ts` deixa d’aplicar la paleta `winter` i `openTrails.skating`. S’habilita moviment lliure en 2D amb `onSkatingParkPath` (`src/skating-park-path.ts`) i `'skating'` dins `freePathLevels` (`src/level-layout.ts`), oclusió ordenada per profunditat davant/darrere de `skatingForeground` i `skatingExtraForeground` (`src/skating-foreground.ts`, `src/region-world.ts`), fites al voral actualitzades a `illustratedLanterns.skating` (`src/region-signs.ts`), animacions ambientals dedicades a `src/regional-ambient.ts`, i el retrat il·lustrat `public/illustrat/nerine-retrat.png` als diàlegs (`src/ui.ts`).
 
 ## Redisseny procedural 3D de la Nerine sobre les animacions originals
 

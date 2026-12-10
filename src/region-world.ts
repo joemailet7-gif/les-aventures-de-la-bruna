@@ -15,7 +15,7 @@ import { serpentChildren, serpentChildArt, serpentPass, serpentPlay } from './se
 import { foregroundFor, foregroundDepth, drawForeground } from './regional-foreground'
 import { paintRegionalAmbient } from './regional-ambient'
 import { paintLandscapeBackdrop, softenLandscapeEdges } from './landscape-backdrop'
-import { skatingForeground, skatingDepth, drawSkatingForeground } from './skating-foreground'
+import { skatingForeground, skatingExtraForeground, skatingDepth, drawSkatingForeground } from './skating-foreground'
 import { hockeyForeground, hockeyDepth, drawHockeyForeground } from './hockey-foreground'
 import { isNewCharacter } from './character-variants'
 import { BenetSprite } from './benet-model'
@@ -749,7 +749,7 @@ export class RegionWorld {
       }})),
       ...(this.scene25D?.layers.filter(layer=>layer.enabled).map(layer=>({y:foregroundDepth(layer,artWidth),
         draw:()=>valleyShade?drawForeground(c,this.art,layer,artLeft,artTop,edge,valleyShade):this.drawSceneLayer(layer,artLeft,artTop,edge)}))??[]),
-      ...(this.region==='skating'?skatingForeground.map(piece=>({y:skatingDepth(piece.depth,artWidth),draw:()=>{
+      ...(this.region==='skating'?[...skatingForeground,...skatingExtraForeground].map(piece=>({y:skatingDepth(piece.depth,artWidth),draw:()=>{
         const edge=artWidth*this.scale
         drawSkatingForeground(c,this.art,piece,center.x-edge/2,center.y-edge/2,edge)
       }})):[]),

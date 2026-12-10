@@ -1,10 +1,12 @@
 # Estat del projecte
 
-## Nova pista de patinatge catalana (illa retallada sense neu)
+## Nova pista de patinatge catalana 3D, camí lliure, oclusió i retrat il·lustrat
 
-Substituït el decorat quadrat i nevat de la pista de patins de rodes per una nova il·lustració d’estil català assolellat (`public/illustrat/pantalla-skating-rodes.webp`, `1254 × 1254` amb fons transparent retallat en forma d’illa flotant com l’Hoquei, sense neu i sense vores difuminades), amb pista de patinatge artístic exterior de terracota i barana blava i blanca, pavelló de teulada de teula, pins pinyers, xiprers, oliveres i muntanyes mediterrànies. S’han adaptat el fons diürn i la ruta (`src/landscape-backdrop.ts`, `src/level-layout.ts`, `src/region-signs.ts`, `src/skating-foreground.ts`).
+Substituït el decorat anterior per una illa diorama 3D més gran i realista amb l'estil dels escenaris renovats (`public/illustrat/pantalla-skating-rodes.webp`, `1254 × 1254` amb fons transparent, sense neu, amb flors abundants, arbres mediterranis, faroles il·luminades, pavelló empedrat i pista de terracota), juntament amb el nou retrat il·lustrat d'estil conte de la Nerine per als panells de diàleg i premi (`public/illustrat/nerine-retrat.png`, `254 × 512`, enllaçat a `src/ui.ts` i `art/personatges.mjs`).
 
-Verificat visualment amb Chrome headless dins la pista en viu, `tsc --noEmit` + `vite build` sense errors i **180 de 181** proves passades (`npm.cmd test`, es manté la fallada prèvia `orchard 0.13,0.58`). Pendent de comprovació en Android físic.
+Implementada la navegació 2D lliure sobre el camí de sorra i la plaça empedrada (`src/skating-park-path.ts`, `src/level-layout.ts`), l'oclusió ordenada per profunditat al darrere de faroles, bancs, arbres, baranes i la caseta (`skatingForeground` i `skatingExtraForeground` a `src/skating-foreground.ts` i `src/region-world.ts`), les fites reubicades al voral (`src/region-signs.ts`) i les animacions ambientals pròpies (`src/regional-ambient.ts`: halos càlids de faroles, flors i herbes que es gronxen, cinc papallones i pètals en suspensió).
+
+Verificat visualment amb captures en viu a Chrome headless, `tsc --noEmit` + `vite build` sense errors i **181 de 182** proves passades (`npm.cmd test`, només falla la prova prèvia `orchard 0.13,0.58`). Pendent de comprovació en Android físic.
 
 ## Redisseny 3D de la Nerine (pista de patins de rodes)
 

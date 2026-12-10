@@ -9,7 +9,7 @@ export const personatges=[
   {name:'La Martina',zone:'La muntanya dels amics',art:['martina-excursio.webp']},
   {name:'En Marcel',zone:'El jardí dels estels',art:['marcel.webp','marcel-telescopi.webp','marcel-saluda.webp']},
   {name:'En Benet',zone:'La pista d’hoquei patins',art:['benet.webp']},
-  {name:'La Nerine',zone:'La pista de patins de rodes',model:'nerine-patinatge',art:['nerine-rodes-retrat.webp']},
+  {name:'La Nerine',zone:'La pista de patins de rodes',model:'nerine-patinatge',art:['nerine-retrat.png']},
   {name:'En Magí',zone:'El circuit de trial',model:'magi-trial',art:['magi-trial-retrat.webp','magi-trial-cavallet.webp']},
   {name:'En Leo',zone:'El prat del festival',art:['festival-leo.webp']},
   {name:'La Clàudia',zone:'El prat del festival',art:['festival-claudia.webp']},

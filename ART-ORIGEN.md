@@ -1,8 +1,8 @@
 # Origen dels recursos de la botiga i de l’habitació
 
-## Pista de patinatge catalana en illa retallada
+## Pista de patinatge catalana 3D i retrat il·lustrat de la Nerine
 
-`public/illustrat/pantalla-skating-rodes.webp` s’ha generat amb el generador d’imatges integrat a partir del format d’illa de `pantalla-hockey-pista.png` i la distribució de l’anterior pista de rodes, en ambient assolellat català sense neu, i s’ha retallat amb transparència neta a `1254 × 1254`.
+`public/illustrat/pantalla-skating-rodes.webp` (`1254 × 1254`, amb transparència neta) s’ha generat amb l'estil diorama 3D realista dels escenaris renovats (`pantalla-market-renovada.png`, `pantalla-garden-botiga.png`), sense neu i amb flors, arbres mediterranis, faroles i pista exterior de terracota catalana. `public/illustrat/nerine-retrat.png` (`254 × 512`, amb fons transparent) s’ha generat amb l'estil il·lustrat de conte de `menu-bosc.webp` i `benet-retrat.png` per als diàlegs i premis de la Nerine.
 
 ## Redisseny 3D de la Nerine sobre rodes
 

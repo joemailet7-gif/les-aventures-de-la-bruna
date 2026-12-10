@@ -22,7 +22,7 @@ const illustratedLanterns:Partial<Record<NewChapter,readonly (RoutePoint|undefin
   festival:[undefined,[-1.65,-1.90],[3.26,-3.76]],
   hockey:[undefined,undefined,[1.70,-4.16]],
   space:[[-3.45,2.67],[1.85,1.08],[3.70,-2.84]],
-  skating:[[-3.05,5.15],[-6.85,-2.55],[-.35,-3.85]],
+  skating:[[-5.75,3.85],[-4.35,-3.85],[4.55,-0.45]],
   trial:[[-3.30,3.30],undefined,undefined],
 }
 function trailVerge([x,y]:RoutePoint,[dx,dy]:RoutePoint,onPath:(x:number,y:number)=>boolean,previous:readonly RoutePoint[]):RoutePoint{
