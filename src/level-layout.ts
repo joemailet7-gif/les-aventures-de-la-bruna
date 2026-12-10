@@ -7,7 +7,7 @@ import { onSerpentParkPath } from './serpent-park-path'
 const routes={
   serpent:[[0,7.2],[-4.7,4.9],[-6.5,1.1],[-3.6,1.2],[3.2,1.2],[2.8,-.7],[5.8,-3.4]],
   trial:[[-7.2,6.5],[-4,4.6],[1,4.6],[4.8,2.3],[3.15,-.6],[3.6,-3.3],[.8,-6.8]],
-  skating:[[.8,7.3],[-1,4],[-6,1.6],[-7,-1.8],[-4.5,-4.2],[.6,-4.5],[8.2,-2.7]],
+  skating:[[.7,6.9],[-2.1,3.5],[-5.95,1.55],[-5.45,-2.25],[-1.35,-3.0],[1.15,-2.55],[7.0,-1.95]],
   space:[[-6.3,1.7],[-3.5,1.8],[-2.25,1.1],[.8,.25],[3.1,-1.3],[2,-3.2],[0,-5.15]],
   hockey:[[0,5.2],[-2.6,3.1],[-3.3,1.2],[.8,0],[2.5,-1.25],[1.5,-2.9],[6,-3.05]],
   festival:[[0,5.2],[-2.9,3],[-3.35,1.2],[.8,.25],[3.1,-1.3],[2,-3.2],[0,-5.15]],
@@ -35,7 +35,7 @@ export const levelHouse=(id:NewChapter):RoutePoint=>{
   if(id==='mountain')return [3,-2.97]
   if(id==='hockey')return [3.5,-2.97]
   if(id==='words')return [3.5,-3.6]
-  if(id==='skating')return [4.5,-3.58]
+  if(id==='skating')return [3.5,-1.75]
   if(id==='trial')return [3.15,-.6]
   if(id==='serpent')return [3.2,1.2]
   const [x,y]=levelArrival(id,true)
@@ -50,7 +50,7 @@ export const levelHouseVisual=(id:NewChapter):RoutePoint=>{
   const [x,y]=levelHouse(id)
   if(id==='trial')return [5.5,0]
   if(id==='serpent')return [5.2,1.2]
-  if(id==='skating')return [4.5,-3.35]
+  if(id==='skating')return [3.5,-1.55]
   if(id==='mountain')return [x+.12,y-.44]
   if(id==='words'||id==='hockey')return [x-.5,y-1.3]
   if(id==='workshop'||id==='tower')return [x-2.4,y-.32]

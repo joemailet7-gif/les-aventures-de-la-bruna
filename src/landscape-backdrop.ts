@@ -11,7 +11,6 @@ type LandscapeExit={x:number;y:number;dx:number;dy:number}
 type TrailEdge={x:number;y:number;dx:number;dy:number;width:number}
 // The older panoramic illustrations have visible paving at these canvas edges.
 const openTrails:Partial<Record<NewChapter,readonly TrailEdge[]>>={
-  skating:[{x:1,y:.319,dx:.96,dy:-.27,width:.052},{x:.544,y:1,dx:-.10,dy:1,width:.365}],
   trial:[{x:.107,y:1,dx:-.47,dy:.88,width:.212}],
   serpent:[{x:.993,y:.073,dx:.9,dy:-.44,width:.073},{x:.49,y:1,dx:0,dy:1,width:.254}],
 }
@@ -59,7 +58,7 @@ export function paintLandscapeBackdrop(c:CanvasRenderingContext2D,region:NewChap
     const start=parseInt(a.slice(i,i+2),16),end=parseInt(b.slice(i,i+2),16)
     return Math.round(start+(end-start)*daylight)
   }).join(',')+')'
-  const colors=region==='caves'?cave:nightSky?night.map((color,i)=>blend(color,day[i])):region==='skating'?winter:day
+  const colors=region==='caves'?cave:nightSky?night.map((color,i)=>blend(color,day[i])):day
   const horizon=Math.max(h*.24,Math.min(h*.49,(y-edge*.5)*.4+h*.32))
   const drift=(x-w*.5)*.19
   const sky=c.createLinearGradient(0,0,0,horizon)

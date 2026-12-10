@@ -1,5 +1,11 @@
 # Estat del projecte
 
+## Nova pista de patinatge catalana (illa retallada sense neu)
+
+Substituït el decorat quadrat i nevat de la pista de patins de rodes per una nova il·lustració d’estil català assolellat (`public/illustrat/pantalla-skating-rodes.webp`, `1254 × 1254` amb fons transparent retallat en forma d’illa flotant com l’Hoquei, sense neu i sense vores difuminades), amb pista de patinatge artístic exterior de terracota i barana blava i blanca, pavelló de teulada de teula, pins pinyers, xiprers, oliveres i muntanyes mediterrànies. S’han adaptat el fons diürn i la ruta (`src/landscape-backdrop.ts`, `src/level-layout.ts`, `src/region-signs.ts`, `src/skating-foreground.ts`).
+
+Verificat visualment amb Chrome headless dins la pista en viu, `tsc --noEmit` + `vite build` sense errors i **180 de 181** proves passades (`npm.cmd test`, es manté la fallada prèvia `orchard 0.13,0.58`). Pendent de comprovació en Android físic.
+
 ## Redisseny 3D de la Nerine (pista de patins de rodes)
 
 S’ha redissenyat el model 3D articulat de la Nerine (`art/genera-nerine.mjs` -> `public/models/nerine-patinatge.glb`) i s’han regenerat `public/illustrat/nerine-rodes-retrat.webp` i `public/illustrat/nerine-rodes-coreografia.webp`. El nou model conserva exactament els cinc clips originals (`lliscament`, `pirueta`, `angel`, `salt`, `salutacio`), elimina les separacions entre cames, malucs, genolls, turmells, espatlles i colzes amb perfils `LatheGeometry` i articulacions esfèriques contínues, millora el rostre, el cabell rosset amb monyo alt i llaç vermell, el maillot vermell-a-negre amb faldilleta plisada i els patins de quatre rodes, ajusta la mida a la pista (`characterScale = 1.16` a `src/nerine-model.ts`, ~1,49 unitats d’alçada base) perquè quedi lleugerament més alta que la Bruna i accelera la coreografia (`choreographySpeed = 1.65` a 30 fps) per fer el patinatge més àgil.

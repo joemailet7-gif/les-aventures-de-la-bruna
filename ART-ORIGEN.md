@@ -1,5 +1,9 @@
 # Origen dels recursos de la botiga i de l’habitació
 
+## Pista de patinatge catalana en illa retallada
+
+`public/illustrat/pantalla-skating-rodes.webp` s’ha generat amb el generador d’imatges integrat a partir del format d’illa de `pantalla-hockey-pista.png` i la distribució de l’anterior pista de rodes, en ambient assolellat català sense neu, i s’ha retallat amb transparència neta a `1254 × 1254`.
+
 ## Redisseny 3D de la Nerine sobre rodes
 
 `public/models/nerine-patinatge.glb` es genera de manera procedural i reproduïble amb `art/genera-nerine.mjs` a partir de la geometria i materials propis del projecte (dins l’estil infantil de conte de la Bruna), conservant les cinc animacions originals de `art/models/nerine-patinatge-original.glb`. `public/illustrat/nerine-rodes-retrat.webp` i `public/illustrat/nerine-rodes-coreografia.webp` s’han tornat a renderitzar localment amb Three.js des del nou GLB.

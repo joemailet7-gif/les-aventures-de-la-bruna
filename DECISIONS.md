@@ -1,5 +1,9 @@
 # Decisions del projecte
 
+## Illa retallada sense neu per a la pista de patinatge catalana
+
+`public/illustrat/pantalla-skating-rodes.webp` adopta el format d’illa diorama arrodonida amb canal alfa i marges nets (>4%) per evitar el difuminat lateral de `softenLandscapeEdges`, i `src/landscape-backdrop.ts` deixa d’aplicar la paleta `winter` i `openTrails.skating`. S’han reajustat `routes.skating` i `levelHouse('skating')` (`src/level-layout.ts`), `illustratedLanterns.skating` (`src/region-signs.ts`) i `skatingForeground` (`src/skating-foreground.ts`) a la geometria del nou camí, botiga i barana blava i blanca.
+
 ## Redisseny procedural 3D de la Nerine sobre les animacions originals
 
 `art/genera-nerine.mjs` llegeix les cinc animacions del model original desat a `art/models/nerine-patinatge-original.glb`, reescala les pistes de translació de `pelvis`, `nerineRoot` i `browL`/`browR` a la nova estatura (`~1.49` unitats davant d’`~1.67` anteriors) i exporta un `public/models/nerine-patinatge.glb` completament redissenyat amb `LatheGeometry` (perfils d’abaix cap amunt per garantir normals exteriors) i articulacions esfèriques contínues, eliminant les escletxes a les cames i als braços. A `src/nerine-model.ts`, `characterScale` passa a `1.16` amb escala uniforme `(1, 1, 1)`, `choreographySpeed = 1.65` accelera la volta completa a ~12,1 s (a 30 fps) mantenint intacte `skatingSeconds`, i la càmera del retrat (`poster`) ajusta el camp ortogràfic a `0.92` i `lookY = 0.76` (acordant `skatingGround` a `src/skating-motion.ts` a `lookY = 0.78`).
