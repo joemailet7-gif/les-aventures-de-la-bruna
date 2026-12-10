@@ -83,7 +83,7 @@ import { adventureMarket, marketCartPos, marketEntrancePos, marketExitPos, marke
 import { bernatLegPoints, bernatPoseBlocks, bernatRevealDuration, bernatStop, loadLandAt, marketStallSources, resolveBernatOverlap, sampleBernatIdle, sampleBernatReveal } from '../src/bernat-motion'
 import { marketBookClue } from '../src/market-trail-emblem'
 import { marketAmbient } from '../src/market-ambient'
-import { unlockedBookChapters } from '../src/adventure-book'
+import { bookChapterPlacement, bookSpreads, unlockedBookChapters } from '../src/adventure-book'
 import { footballRound, measureLimit, measureStep } from "../src/football"
 import { ballInTree, catchPoint, footballCamera, footballRescueFrame, rescueDuration } from "../src/football-scene"
 import { towerRound } from "../src/tower"
@@ -978,12 +978,15 @@ test('la placeta renovada connecta les parades, la botiga i la sortida',()=>{
  }
 })
 
-test('a la plaça renovada les bases de les parades i el banc són obstacles',()=>{
+test('a la plaça renovada les bases de les parades són obstacles i la zona de l’antic banc queda lliure',()=>{
  const world=(px,py)=>({x:(px/1254-.5)*17.5,y:(py/1254-.5)*17.5})
- for(const [px,py] of [[720,610],[920,608],[850,620],[920,402]]){
+ for(const [px,py] of [[920,608],[850,620],[920,402]]){
   const p=world(px,py)
   assert.equal(onLevelPath('market',p.x,p.y,true),false)
  }
+ const freed=world(720,610)
+ assert.equal(onLevelPath('market',freed.x,freed.y,true),true)
+ assert.equal(sceneWalkable(market25D,freed.x,freed.y),true)
  const from=levelArrival('market',false),to={x:2.5,y:-5.15}
  const path=routeClick('market',{x:from[0],y:from[1]},to,true)
  assert.ok(path.length)
@@ -3413,4 +3416,37 @@ test('en Bernat i el carro progressiu avancen en tres fases pel camí del mercat
     assert.equal(blocked(stepped.x,stepped.y),false,`sceneStep impedeix travessar en Josep a la parada ${stage}`)
   }
   assert.ok(marketBookClue[0]>0.5&&marketBookClue[0]<1&&marketBookClue[1]>0.4&&marketBookClue[1]<1,'el medalló de la pàgina del llibre del mercat és dins la làmina')
+})
+
+test('el llibre d’aventures es comporta com un llibre real sense repetir pàgines',()=>{
+  const pForest=bookChapterPlacement('forest')
+  assert.equal(pForest.side,'right')
+  assert.equal(pForest.turnsPage,false)
+  assert.deepEqual(pForest.spread,{left:'beginning',right:'forest'})
+
+  const pValley=bookChapterPlacement('valley')
+  assert.equal(pValley.side,'left')
+  assert.equal(pValley.turnsPage,true)
+  assert.deepEqual(pValley.previousSpread,{left:'beginning',right:'forest'})
+  assert.deepEqual(pValley.spread,{left:'valley',right:null})
+
+  const pMill=bookChapterPlacement('mill')
+  assert.equal(pMill.side,'right')
+  assert.equal(pMill.turnsPage,false)
+  assert.deepEqual(pMill.spread,{left:'valley',right:'mill'})
+
+  const pMarket=bookChapterPlacement('market')
+  assert.equal(pMarket.side,'left')
+  assert.equal(pMarket.turnsPage,true)
+  assert.deepEqual(pMarket.previousSpread,{left:'valley',right:'mill'})
+  assert.deepEqual(pMarket.spread,{left:'market',right:null})
+
+  const spreads=bookSpreads(['forest','valley','mill','market'])
+  assert.deepEqual(spreads,[
+    {left:'beginning',right:'forest'},
+    {left:'valley',right:'mill'},
+    {left:'market',right:null},
+  ])
+  const shown=spreads.flatMap(s=>s.right?[s.left,s.right]:[s.left])
+  assert.equal(new Set(shown).size,shown.length,'cap pàgina no es repeteix en passar els fulls del llibre')
 })

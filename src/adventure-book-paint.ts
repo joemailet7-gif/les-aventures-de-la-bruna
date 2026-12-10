@@ -6,7 +6,9 @@ type Stop=readonly [number,string]
 const clamp=(x:number)=>Math.max(0,Math.min(1,x));
 const ease=(x:number)=>x*x*(3-2*x);
 const spellSeconds=4.02,arrivalSeconds=1.16;
-const artOrigin=[440.3,346.97] as const;
+const rightArtOrigin=[440.3,346.97] as const;
+const leftArtOrigin=[50.15,346.97] as const;
+export type BookSide='left'|'right';
 
 const dustClouds=[
   [.17,.42,.55],[.34,.14,.67],[.78,.17,.76],[.91,.54,.87],
@@ -31,20 +33,24 @@ function cubic(t:number,a:number,b:number,c:number,d:number){
   const inv=1-t;
   return inv**3*a+3*inv**2*t*b+3*inv*t*t*c+t**3*d;
 }
-function fairyPosition(at:number,w:number,h:number,exitPoint:Point):Point{
+function fairyPosition(at:number,w:number,h:number,exitPoint:Point,side:BookSide='right'):Point{
+  const origin=side==='left'?leftArtOrigin:rightArtOrigin;
   if(at>=arrivalSeconds){
     const p=flight(at-arrivalSeconds,exitPoint);
     return [p[0]*w,p[1]*h];
   }
   const landing=flight(0,exitPoint);
-  const end=[(artOrigin[0]+landing[0]*w)/850,(artOrigin[1]+landing[1]*h)/850-.18];
-  const entry=[
+  const end=[(origin[0]+landing[0]*w)/850,(origin[1]+landing[1]*h)/850-.18];
+  const entry=side==='left'?[
+    [[1-.12,-.16],[1-.41,-.14],[1-.19,.21],[1-.32,.37]],
+    [[1-.32,.37],[1-.43,.50],[1-.62,.45],end]
+  ]:[
     [[.12,-.16],[.41,-.14],[.19,.21],[.32,.37]],
     [[.32,.37],[.43,.50],[.62,.45],end]
   ];
   const beat=at/arrivalSeconds*2,part=Math.min(1,Math.floor(beat));
   const [x,y]=[0,1].map(axis=>cubic(beat-part,entry[part][0][axis],entry[part][1][axis],entry[part][2][axis],entry[part][3][axis]));
-  return [x*850-artOrigin[0],(y+.18)*850-artOrigin[1]];
+  return [x*850-origin[0],(y+.18)*850-origin[1]];
 }
 
 function glowSprite(size:number,stops:readonly Stop[]){
@@ -84,8 +90,9 @@ function dustMask(){
   };
 }
 
-export function paintBookPage(canvas:HTMLCanvasElement,fairyCanvas:HTMLCanvasElement,art:HTMLImageElement,exitPoint:Point,active:()=>boolean,showTitle:()=>void,detail?:(c:CanvasRenderingContext2D,w:number,h:number,alpha:number)=>void){
+export function paintBookPage(canvas:HTMLCanvasElement,fairyCanvas:HTMLCanvasElement,art:HTMLImageElement,exitPoint:Point,active:()=>boolean,showTitle:()=>void,detail?:(c:CanvasRenderingContext2D,w:number,h:number,alpha:number)=>void,side:BookSide='right'){
   const w=canvas.width,h=canvas.height;
+  const origin=side==='left'?leftArtOrigin:rightArtOrigin;
   const picture=canvas.getContext('2d')!,lights=fairyCanvas.getContext('2d')!;
   const fade=dustMask();
   const mist=glowSprite(96,[[0,'#ffecb987'],[.46,'#ffdf9a55'],[1,'#ffefb200']]);
@@ -111,7 +118,7 @@ export function paintBookPage(canvas:HTMLCanvasElement,fairyCanvas:HTMLCanvasEle
       const at=Math.min(spellSeconds+arrivalSeconds,(now-start)/1000);
       const seconds=Math.max(0,at-arrivalSeconds);
       if(!titled&&seconds>.36){showTitle();titled=true;}
-      const [x,y]=fairyPosition(at,w,h,exitPoint);
+      const [x,y]=fairyPosition(at,w,h,exitPoint,side);
       const tilt=previous&&seconds<3.41?Math.atan2(y-previous[1],x-previous[0]):-.4;
       previous=[x,y];
       if(seconds<3.39)release(x,y,at);
@@ -127,7 +134,7 @@ export function paintBookPage(canvas:HTMLCanvasElement,fairyCanvas:HTMLCanvasEle
       const settle=1-ease(clamp((seconds-3.23)/.78));
       lights.setTransform(1,0,0,1,0,0);
       lights.clearRect(0,0,fairyCanvas.width,fairyCanvas.height);
-      lights.translate(...artOrigin);
+      lights.translate(origin[0],origin[1]);
       while(haze.length&&at-haze[0].at>1.18)haze.shift();
       for(const puff of haze){
         const life=clamp((at-puff.at)/1.18),size=53+life*102;

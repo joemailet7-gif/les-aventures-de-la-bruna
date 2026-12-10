@@ -29,7 +29,8 @@ export function gameMenu(page:MenuPage,progress:Progress,location:string,message
   if(page==='book'&&unlockedBookChapters(progress).length)return `
     <h2 id="panel-title">El meu llibre d’aventures</h2>
     ${bookMarkup()}
-    <div class="book-actions"><button type="button" class="primary book-other" hidden></button>
+    <div class="book-actions"><button type="button" class="primary book-prev" hidden>← Pàgina anterior</button>
+    <button type="button" class="primary book-next" hidden>Pàgina següent →</button>
     <button type="button" class="primary book-close" data-action="resume">Torna al camí</button></div>`
   if(page==='book')return `
     <header class="menu-header"><div class="menu-emblem">${icon('scroll',26)}</div><h2 id="panel-title">El meu llibre d’aventures</h2></header>

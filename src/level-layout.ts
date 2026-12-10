@@ -3,11 +3,12 @@ import type { RoutePoint } from './regions'
 import { Vector2 } from 'three'
 import { findGridPath } from './navigation'
 import { onSerpentParkPath } from './serpent-park-path'
+import { onSkatingParkPath } from './skating-park-path'
 
 const routes={
   serpent:[[0,7.2],[-4.7,4.9],[-6.5,1.1],[-3.6,1.2],[3.2,1.2],[2.8,-.7],[5.8,-3.4]],
   trial:[[-7.2,6.5],[-4,4.6],[1,4.6],[4.8,2.3],[3.15,-.6],[3.6,-3.3],[.8,-6.8]],
-  skating:[[.7,6.9],[-2.1,3.5],[-5.95,1.55],[-5.45,-2.25],[-1.35,-3.0],[1.15,-2.55],[7.0,-1.95]],
+  skating:[[1.05,6.9],[-2.70,4.10],[-6.30,1.35],[-4.85,-2.7],[.15,-3.80],[2.2,-2.8],[6.55,-3.75]],
   space:[[-6.3,1.7],[-3.5,1.8],[-2.25,1.1],[.8,.25],[3.1,-1.3],[2,-3.2],[0,-5.15]],
   hockey:[[0,5.2],[-2.6,3.1],[-3.3,1.2],[.8,0],[2.5,-1.25],[1.5,-2.9],[6,-3.05]],
   festival:[[0,5.2],[-2.9,3],[-3.35,1.2],[.8,.25],[3.1,-1.3],[2,-3.2],[0,-5.15]],
@@ -35,7 +36,7 @@ export const levelHouse=(id:NewChapter):RoutePoint=>{
   if(id==='mountain')return [3,-2.97]
   if(id==='hockey')return [3.5,-2.97]
   if(id==='words')return [3.5,-3.6]
-  if(id==='skating')return [3.5,-1.75]
+  if(id==='skating')return [2.75,-3.05]
   if(id==='trial')return [3.15,-.6]
   if(id==='serpent')return [3.2,1.2]
   const [x,y]=levelArrival(id,true)
@@ -50,7 +51,7 @@ export const levelHouseVisual=(id:NewChapter):RoutePoint=>{
   const [x,y]=levelHouse(id)
   if(id==='trial')return [5.5,0]
   if(id==='serpent')return [5.2,1.2]
-  if(id==='skating')return [3.5,-1.55]
+  if(id==='skating')return [2.75,-2.85]
   if(id==='mountain')return [x+.12,y-.44]
   if(id==='words'||id==='hockey')return [x-.5,y-1.3]
   if(id==='workshop'||id==='tower')return [x-2.4,y-.32]
@@ -62,6 +63,7 @@ export const levelStop=(id:NewChapter,index:number)=>levelStation(id,chapterStat
 
 export function onLevelPath(id:NewChapter,x:number,y:number,renovatedMarket=false){
   if(id==='serpent'&&renovatedMarket)return onSerpentParkPath(x,y)
+  if(id==='skating')return onSkatingParkPath(x,y)
   const route=routes[id]
   let distance=Infinity
   for(let i=1;i<route.length;i++){
@@ -77,8 +79,7 @@ export function onLevelPath(id:NewChapter,x:number,y:number,renovatedMarket=fals
     distance=Math.min(distance,Math.hypot(x-ax-t*dx,y-ay-t*dy))
     // Només les bases sòlides: es pot caminar per davant i per darrere.
     const px=(x/17.5+.5)*1254,py=(y/17.5+.5)*1254
-    if((px>675&&px<762&&py>598&&py<628)||
-       (px>851&&px<1005&&py>590&&py<622)||
+    if((px>851&&px<1005&&py>590&&py<622)||
        (px>826&&px<881&&py>603&&py<640)||
        (px>855&&px<989&&py>390&&py<416))return false
   }
@@ -137,7 +138,7 @@ export function onLevelPath(id:NewChapter,x:number,y:number,renovatedMarket=fals
 
 export type WalkPoint={x:number;y:number}
 const clamp=(n:number)=>Math.max(0,Math.min(1,n))
-const freePathLevels=new Set<NewChapter>(['garden','workshop','market','orchard','football','tower','serpent'])
+const freePathLevels=new Set<NewChapter>(['garden','workshop','market','orchard','football','tower','serpent','skating'])
 
 function nearestPath(id:NewChapter,point:WalkPoint) {
   const route=routes[id]
@@ -158,8 +159,8 @@ export function routeClick(id:NewChapter,from:WalkPoint,to:WalkPoint,renovatedMa
     const steps=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/(renovatedMarket?.025:.12)))
     return Array.from({length:steps+1},(_,i)=>onLevelPath(id,a.x+(b.x-a.x)*i/steps,a.y+(b.y-a.y)*i/steps,renovatedMarket)).every(Boolean)
   }
-  if((id==='market'||id==='workshop'||id==='orchard'||id==='football'||id==='tower'||id==='serpent')&&renovatedMarket){
-    const valid=(point:WalkPoint)=>onLevelPath(id,point.x,point.y,true)
+  if(((id==='market'||id==='workshop'||id==='orchard'||id==='football'||id==='tower'||id==='serpent')&&renovatedMarket)||id==='skating'){
+    const valid=(point:WalkPoint)=>onLevelPath(id,point.x,point.y,renovatedMarket)
     let target=to
     if(!valid(target)){
       let found:WalkPoint|undefined
@@ -174,7 +175,7 @@ export function routeClick(id:NewChapter,from:WalkPoint,to:WalkPoint,renovatedMa
     }
     if(clear(from,target))return [target]
     return findGridPath(new Vector2(from.x,from.y),new Vector2(target.x,target.y),
-      (x,y)=>onLevelPath(id,x,y,true),{step:.25,width:71,depth:71,originX:-8.75,originZ:-8.75,precision:.006})
+      (x,y)=>onLevelPath(id,x,y,renovatedMarket),{step:.25,width:71,depth:71,originX:-8.75,originZ:-8.75,precision:.006})
   }
   if(freePathLevels.has(id)&&onLevelPath(id,to.x,to.y,renovatedMarket)&&clear(from,to))return [to]
   if(freePathLevels.has(id)&&onLevelPath(id,to.x,to.y,renovatedMarket)){
@@ -193,7 +194,7 @@ export function routeClick(id:NewChapter,from:WalkPoint,to:WalkPoint,renovatedMa
 export function slideAlongPath(id:NewChapter,point:WalkPoint,dx:number,dy:number,heading:number,renovatedMarket=false) {
   const next={x:point.x+dx,y:point.y+dy}
   if(onLevelPath(id,next.x,next.y,renovatedMarket))return next
-  if(id==='serpent'||((id==='market'||id==='workshop'||id==='orchard'||id==='football'||id==='tower')&&renovatedMarket)){
+  if(id==='serpent'||id==='skating'||((id==='market'||id==='workshop'||id==='orchard'||id==='football'||id==='tower')&&renovatedMarket)){
     const horizontal={x:point.x+dx,y:point.y},vertical={x:point.x,y:point.y+dy}
     if(Math.abs(dx)>=Math.abs(dy)){
       if(onLevelPath(id,horizontal.x,horizontal.y,renovatedMarket))return horizontal

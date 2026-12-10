@@ -7,20 +7,56 @@ import { drawMillTrailEmblem,millBookClue } from './mill-trail-emblem'
 import { drawMarketTrailEmblem,marketBookClue } from './market-trail-emblem'
 
 export type BookChapter='forest'|'valley'|'mill'|'market'
+export type BookPageId=BookChapter|'beginning'
+export type BookSpread={readonly left:BookPageId;readonly right:BookPageId|null}
+export interface BookChapterPlacement{
+  readonly chapter:BookChapter
+  readonly index:number
+  readonly spreadIndex:number
+  readonly side:'left'|'right'
+  readonly spread:BookSpread
+  readonly previousSpread?:BookSpread
+  readonly turnsPage:boolean
+}
 type Page={title:string;line?:string;art?:string;description?:string}
-type PageId=BookChapter|'beginning'|'bridge'|'meeting'|'valley-entry'
-const pages:Record<PageId,Page>={
+const pages:Record<BookPageId,Page>={
   beginning:{title:'El conte de la Bruna',line:'Tot va començar amb un conte sense final.'},
-  bridge:{title:'El pont del bosc',art:'promo-riu.webp',description:'La Bruna travessa el pont que ha reconstruït.'},
-  meeting:{title:'En Roc i el fanalet',art:'promo-cuques.webp',description:'La Bruna coneix en Roc i surten junts amb el fanalet.'},
   forest:{title:'El pont i la porta',art:'llibre-capitol-bosc.webp',description:'La Bruna i en Roc travessen el pont de fusta. La porta és oberta i el fanalet els mostra el camí.'},
   valley:{title:'Les llums de la vall',art:'vall-llibre-llums.webp',description:'Els fanalets encesos guien la Bruna i en Roc fins al cartell de la mitja lluna.'},
-  'valley-entry':{title:'La vall dels fanalets',line:'Les cuques de llum ens van guiar fins a la vall.'},
   mill:{title:'El molí torna a girar',art:'llibre-capitol-molins.jpg',description:'La Bruna i en Roc van tornar a posar en marxa el molí. Al costat del sac i la closca, el cartell de l’espiga indica el camí cap a la plaça.'},
   market:{title:'El carregament del mercat',art:'llibre-capitol-mercat.jpg',description:'La Bruna i en Roc van ajudar en Josep a pesar fruites, verdures i sacs fins a omplir el carro. A la vora del camí, el cartell de l’aglà indica el nord cap a l’hort dels conills.'},
 }
-const history:Record<BookChapter,readonly [PageId,PageId]>={forest:['beginning','forest'],valley:['meeting','valley'],mill:['valley','mill'],market:['mill','market']}
+const bookOrder:readonly BookPageId[]=['beginning','forest','valley','mill','market']
 const arrivals:Record<BookChapter,readonly [number,number]>={forest:[.475,.301],valley:[.827,.356],mill:millBookClue,market:marketBookClue}
+
+export function bookChapterPlacement(chapter:BookChapter):BookChapterPlacement{
+  const index=bookOrder.indexOf(chapter)
+  const spreadIndex=Math.floor(index/2)
+  const side:BookChapterPlacement['side']=index%2===0?'left':'right'
+  const left=bookOrder[spreadIndex*2]
+  const right=side==='right'?bookOrder[index]:null
+  const previousSpread=spreadIndex>0
+    ?{left:bookOrder[(spreadIndex-1)*2],right:bookOrder[(spreadIndex-1)*2+1]}
+    :undefined
+  return {
+    chapter,
+    index,
+    spreadIndex,
+    side,
+    spread:{left,right},
+    previousSpread,
+    turnsPage:side==='left'&&spreadIndex>0,
+  }
+}
+
+export function bookSpreads(unlocked:readonly BookChapter[]):BookSpread[]{
+  const seq:BookPageId[]=['beginning',...unlocked]
+  const spreads:BookSpread[]=[]
+  for(let i=0;i<seq.length;i+=2){
+    spreads.push({left:seq[i],right:seq[i+1]??null})
+  }
+  return spreads
+}
 
 function paintMillDetail(c:CanvasRenderingContext2D,w:number,h:number,alpha:number){
   if(alpha<=0)return
@@ -53,48 +89,63 @@ export function bookMarkup(){
   </div>`
 }
 
+function writeLeaf(node:HTMLElement,id:BookPageId|null,isRight:boolean,blank=false,forcePaper=false){
+  node.classList.toggle('book-paper',Boolean(forcePaper||(!isRight&&id!==null&&id!=='beginning')))
+  if(!id){node.innerHTML='';return}
+  const page=pages[id]
+  node.innerHTML=`<h3${blank?' hidden':''}>${page.title}</h3>${page.line?`<p>${page.line}</p>`:''}`
+  if(blank){
+    node.insertAdjacentHTML('beforeend',`<figure class="book-art book-new-art ${id}"><canvas aria-hidden="true" width="360" height="540"></canvas></figure>`)
+  }else if(page.art){
+    const figure=document.createElement('figure')
+    figure.className=`book-art book-new-art ${id}`
+    const image=document.createElement('img')
+    image.src=asset('illustrat/'+page.art)
+    image.alt=page.description??''
+    figure.append(image)
+    if(id==='mill'||id==='market'){
+      const detail=document.createElement('canvas')
+      detail.className='book-mill-detail';detail.width=360;detail.height=540
+      detail.setAttribute('aria-hidden','true')
+      ;(id==='mill'?paintMillDetail:paintMarketDetail)(detail.getContext('2d')!,360,540,1)
+      figure.append(detail)
+    }
+    node.append(figure)
+  }
+}
+
+export function mountAdventureSpread(host:HTMLElement,spread:BookSpread){
+  const left=host.querySelector<HTMLElement>('.book-left')!,right=host.querySelector<HTMLElement>('.book-right')!
+  const sheet=host.querySelector<HTMLElement>('.book-turn')!,fairy=host.querySelector<HTMLElement>('.book-fairy')!
+  sheet.hidden=true
+  fairy.hidden=true
+  delete host.dataset.chapter
+  writeLeaf(left,spread.left,false)
+  writeLeaf(right,spread.right,true)
+  host.dataset.painted='true'
+  return {dispose:()=>{}}
+}
+
 export function mountAdventureBook(host:HTMLElement,chapter:BookChapter,premiere=false,onRevealed=()=>{}){
   const left=host.querySelector<HTMLElement>('.book-left')!,right=host.querySelector<HTMLElement>('.book-right')!
   const sheet=host.querySelector<HTMLElement>('.book-turn')!,front=sheet.querySelector<HTMLElement>('.book-front')!,back=sheet.querySelector<HTMLElement>('.book-back')!
   const fairy=host.querySelector<HTMLElement>('.book-fairy')!,lights=fairy.querySelector('canvas')!
-  const [previous,next]=history[chapter]
+  const placement=bookChapterPlacement(chapter)
   if(chapter==='mill'||chapter==='market')host.dataset.chapter=chapter
   else delete host.dataset.chapter
   let active=true,settled=false,turn:Animation|undefined
   const art=new Image()
-  art.src=asset('illustrat/'+pages[next].art)
+  art.src=asset('illustrat/'+pages[chapter].art)
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-  const write=(node:HTMLElement,id:PageId,blank=false)=>{
-    const page=pages[id]
-    node.classList.toggle('book-paper',id==='bridge'||id==='meeting'||id==='valley-entry'||chapter==='mill'||chapter==='market')
-    node.innerHTML=`<h3${blank?' hidden':''}>${page.title}</h3>${page.line?`<p>${page.line}</p>`:''}`
-    if(blank){
-      node.insertAdjacentHTML('beforeend','<figure class="book-art book-new-art"><canvas aria-hidden="true" width="360" height="540"></canvas></figure>')
-    }else if(page.art){
-      const figure=document.createElement('figure')
-      figure.className='book-art '+(id===next?'book-new-art':id)
-      const image=document.createElement('img')
-      image.src=asset('illustrat/'+page.art)
-      image.alt=page.description??''
-      figure.append(image)
-      if(id==='mill'||id==='market'){
-        const detail=document.createElement('canvas')
-        detail.className='book-mill-detail';detail.width=360;detail.height=540
-        detail.setAttribute('aria-hidden','true')
-        ;(id==='mill'?paintMillDetail:paintMarketDetail)(detail.getContext('2d')!,360,540,1)
-        figure.append(detail)
-      }
-      node.append(figure)
-    }
-  }
+
   const skip=()=>{
     if(!active||settled)return
     active=false
     turn?.cancel()
     sheet.hidden=true
     fairy.hidden=true
-    write(left,previous)
-    write(right,next)
+    writeLeaf(left,placement.spread.left,false)
+    writeLeaf(right,placement.spread.right,true)
     settled=true
     host.dataset.painted='true'
     if(premiere)onRevealed()
@@ -103,53 +154,50 @@ export function mountAdventureBook(host:HTMLElement,chapter:BookChapter,premiere
   if(!premiere||reduced){skip();return {skip,dispose:()=>{}}}
 
   host.dataset.painted='false'
-  write(left,chapter==='market'?'valley':'beginning')
-  write(right,chapter==='market'?'mill':chapter==='mill'?'forest':chapter==='valley'?'bridge':next,chapter==='forest')
-  const flip=async(frontPage:PageId,backPage:PageId,rightPage:PageId,blank:boolean)=>{
-    write(front,frontPage)
-    write(back,backPage)
+  const flip=async(frontPage:BookPageId,backPage:BookPageId)=>{
+    writeLeaf(front,frontPage,true,false,true)
+    writeLeaf(back,backPage,false,true,true)
     sheet.hidden=false
     turn=sheet.animate([{transform:'rotateY(0)'},{transform:'rotateY(-180deg)'}],{
       duration:820,easing:'cubic-bezier(.35,.15,.43,.98)',fill:'forwards'
     })
-    write(right,rightPage,blank)
+    writeLeaf(right,null,true)
     await turn.finished.catch(()=>{})
     if(!active)return
-    write(left,backPage)
+    writeLeaf(left,backPage,false,true)
     sheet.hidden=true
     turn.cancel()
   }
+
+  if(placement.turnsPage&&placement.previousSpread){
+    writeLeaf(left,placement.previousSpread.left,false)
+    writeLeaf(right,placement.previousSpread.right,true)
+  }else{
+    writeLeaf(left,placement.spread.left,false)
+    writeLeaf(right,chapter,true,true)
+  }
+
   void (async()=>{
     try {await art.decode()} catch {skip();return}
-    if(chapter==='valley'){
-      await new Promise(resolve=>window.setTimeout(resolve,1450))
+    if(placement.turnsPage&&placement.previousSpread?.right){
+      await new Promise(resolve=>window.setTimeout(resolve,720))
       if(!active)return
-      await flip('bridge',previous,next,true)
+      await flip(placement.previousSpread.right,chapter)
       if(!active)return
-    }else if(chapter==='mill'){
-      await new Promise(resolve=>window.setTimeout(resolve,670))
-      if(!active)return
-      await flip('forest','meeting','valley-entry',false)
-      await new Promise(resolve=>window.setTimeout(resolve,350))
-      if(!active)return
-      await flip('valley-entry',previous,next,true)
-      if(!active)return
-    }else if(chapter==='market'){
-      await new Promise(resolve=>window.setTimeout(resolve,670))
-      if(!active)return
-      await flip('mill',previous,next,true)
-      if(!active)return
+      await new Promise(resolve=>window.setTimeout(resolve,320))
+    }else{
+      await new Promise(resolve=>window.setTimeout(resolve,420))
     }
-    await new Promise(resolve=>window.setTimeout(resolve,380))
     if(!active)return
-    const canvas=right.querySelector('canvas')!
-    const title=right.querySelector('h3')!
+    const targetLeaf=placement.side==='left'?left:right
+    const canvas=targetLeaf.querySelector('canvas')!
+    const title=targetLeaf.querySelector('h3')!
     fairy.hidden=false
     const drawDetail=chapter==='mill'?paintMillDetail:chapter==='market'?paintMarketDetail:undefined
-    await paintBookPage(canvas,lights,art,arrivals[chapter],()=>active,()=>{title.hidden=false},drawDetail)
+    await paintBookPage(canvas,lights,art,arrivals[chapter],()=>active,()=>{title.hidden=false},drawDetail,placement.side)
     if(!active)return
     canvas.setAttribute('role','img')
-    canvas.setAttribute('aria-label',pages[next].description??'')
+    canvas.setAttribute('aria-label',pages[chapter].description??'')
     canvas.removeAttribute('aria-hidden')
     settled=true
     host.dataset.painted='true'

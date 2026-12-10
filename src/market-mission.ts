@@ -49,7 +49,7 @@ export const marketExitPos = marketWorld(585 / 1254, 175 / 1254)
 export const marketEntrancePos = [0, 5.2] as const
 
 export const marketStages: readonly MissionStageInfo<MarketStageId>[] = [
-  { id: 'fruites', title: 'La parada de les fruites', steps: 3, point: marketWorld(726 / 1254, 776 / 1254) },
+  { id: 'fruites', title: 'La parada de les fruites', steps: 3, point: marketWorld(722 / 1254, 744 / 1254) },
   { id: 'verdures', title: 'La parada de les verdures', steps: 3, point: marketWorld(495 / 1254, 616 / 1254) },
   { id: 'carro', title: 'El carro del mercat', steps: 3, point: marketWorld(736 / 1254, 422 / 1254) },
 ]

@@ -60,7 +60,7 @@ import { challengeCount, type Activity } from './math'
 import type { Progress } from './progress'
 import { maxPrize, stats } from './progress'
 import type { ValleyLine } from './valley-story'
-import { bookMarkup, mountAdventureBook, unlockedBookChapters, type BookChapter } from './adventure-book'
+import { bookMarkup, bookSpreads, mountAdventureBook, mountAdventureSpread, unlockedBookChapters, type BookChapter } from './adventure-book'
 import { mountHillPuzzle } from './mill-hill-puzzle'
 import type { MillHillProgress } from './mill-hill-progress'
 import { mountMarketScale } from './market-scale-ui'
@@ -1201,7 +1201,7 @@ export class UI {
         `<img src="${asset('illustrat/marc-rescat-final.webp')}" alt="">`:
         chapter==='serpent'?`<img src="${asset(serpentChildArt('jan'))}" style="height:125px;width:auto;object-fit:contain" alt=""><img src="${asset(serpentChildArt('berta'))}" style="height:110px;width:auto;object-fit:contain" alt=""><img src="${asset(serpentChildArt('jana'))}" style="height:110px;width:auto;object-fit:contain" alt="">`:
         chapter==='trial'?`<img src="${asset('illustrat/magi-trial-cavallet.webp')}" style="height:140px;width:auto;object-fit:contain" alt="">`:
-        chapter==='skating'?`<img src="${asset('illustrat/nerine-rodes-retrat.webp')}" style="height:140px;width:auto;object-fit:contain" alt="">`:
+        chapter==='skating'?`<img src="${asset('illustrat/nerine-retrat.png')}" style="height:140px;width:auto;object-fit:contain" alt="">`:
         chapter==='space'?`<img src="${asset('illustrat/marcel.webp')}" style="height:140px;width:auto;object-fit:contain" alt="">`:
         chapter==='hockey'?`<img src="${asset('illustrat/benet-retrat.png')}" style="height:140px;width:auto;object-fit:contain" alt="">`:
         chapter==='mountain'?`<img class="mountain-duo" src="${asset('illustrat/excursio-mapa-i-corda.webp')}" alt="">`:chapter==='tower'?`<picture><source media="(prefers-reduced-motion: reduce)" srcset="${asset('illustrat/abril.webp')}"><img src="${asset('illustrat/abril-festa.webp')}" alt=""></picture>${towerStack(chapterSize.tower)}<img class="tower-aina" src="${asset('illustrat/festival-aina.webp')}" alt="">`:
@@ -1247,7 +1247,7 @@ export class UI {
     <button class="primary" data-action="start">Anem al circuit ${icon('arrow',18)}</button><button class="secondary" data-action="resume">Ara no, torna al camí</button></div>`,'mountain-panel',false)
   }
   skatingIntro(){
-    this.panel('star','La coreografia de la Nerine',`<div class="mountain-intro"><div class="mountain-friends"><figure><img src="${asset('illustrat/nerine-rodes-retrat.webp')}" alt="La Nerine"><figcaption>La Nerine</figcaption></figure></div>
+    this.panel('star','La coreografia de la Nerine',`<div class="mountain-intro"><div class="mountain-friends"><figure><img src="${asset('illustrat/nerine-retrat.png')}" alt="La Nerine"><figcaption>La Nerine</figcaption></figure></div>
     <p><strong>Nerine:</strong> Hola, Bruna! Estic assajant una coreografia de patinatge artístic sobre rodes i vull que quedi perfecta.</p><p>M’ajudes a comptar els moviments, seguir el ritme i preparar el ball final?</p>
     <button class="primary" data-action="start">Anem a la pista ${icon('arrow',18)}</button><button class="secondary" data-action="resume">Ara no, torna al camí</button></div>`,'mountain-panel',false)
   }
@@ -1792,15 +1792,18 @@ export class UI {
     this.modal.innerHTML=gameMenu(page,progress,region?regions[region].name:'El bosc dels nombres',message,testing,inAdventure)
     this.modal.scrollTop=0
     if(chapters.length){
-      const other=$<HTMLButtonElement>(this.modal,'.book-other')
-      let index=chapters.length-1
+      const prev=$<HTMLButtonElement>(this.modal,'.book-prev')
+      const next=$<HTMLButtonElement>(this.modal,'.book-next')
+      const spreads=bookSpreads(chapters)
+      let index=spreads.length-1
       const show=()=>{
         this.bookDispose?.()
-        this.bookDispose=mountAdventureBook($(this.modal,'.adventure-book'),chapters[index]).dispose
-        other.hidden=chapters.length<2
-        other.textContent=index>0?`← Capítol anterior (${index}/${chapters.length})`:`Darrer capítol (${chapters.length}/${chapters.length}) →`
+        this.bookDispose=mountAdventureSpread($(this.modal,'.adventure-book'),spreads[index]).dispose
+        prev.hidden=index<=0
+        next.hidden=index>=spreads.length-1
       }
-      other.onclick=()=>{index=(index+chapters.length-1)%chapters.length;show()}
+      prev.onclick=()=>{if(index>0){index--;show()}}
+      next.onclick=()=>{if(index<spreads.length-1){index++;show()}}
       show()
     }
     this.modal.oninput=this.modal.onchange=this.modal.ondragstart=this.modal.ondragend=this.modal.ondragover=this.modal.ondrop=null

@@ -66,11 +66,11 @@ export const marketStallSources: readonly (readonly [number, number])[] = [
 
 const stops: readonly BernatStop[] = [
   {
-    cart: px(768, 664),
-    cartYaw: -1.85,
-    wait: px(748, 724),
+    cart: px(758, 620),
+    cartYaw: -1.8,
+    wait: px(742, 684),
     waitYaw: 0.1,
-    stagePoint: px(726, 776),
+    stagePoint: px(722, 744),
   },
   {
     cart: px(456, 556),
@@ -97,10 +97,9 @@ const stops: readonly BernatStop[] = [
 
 const rawLegs: readonly (readonly [number, number][])[] = [
   [
-    [768, 664],
-    [720, 646],
-    [656, 626],
-    [555, 594],
+    [758, 620],
+    [665, 598],
+    [558, 578],
     [456, 556],
   ],
   [
