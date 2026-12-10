@@ -49,9 +49,9 @@ export const marketExitPos = marketWorld(585 / 1254, 175 / 1254)
 export const marketEntrancePos = [0, 5.2] as const
 
 export const marketStages: readonly MissionStageInfo<MarketStageId>[] = [
-  { id: 'fruites', title: 'La parada de les fruites', steps: 3, point: marketWorld(535 / 1254, 825 / 1254) },
-  { id: 'verdures', title: 'La parada de les verdures', steps: 3, point: marketWorld(480 / 1254, 610 / 1254) },
-  { id: 'carro', title: 'El carro del mercat', steps: 3, point: marketWorld(755 / 1254, 365 / 1254) },
+  { id: 'fruites', title: 'La parada de les fruites', steps: 3, point: marketWorld(726 / 1254, 776 / 1254) },
+  { id: 'verdures', title: 'La parada de les verdures', steps: 3, point: marketWorld(495 / 1254, 616 / 1254) },
+  { id: 'carro', title: 'El carro del mercat', steps: 3, point: marketWorld(736 / 1254, 422 / 1254) },
 ]
 
 export function marketLegacySteps(solved: number): number {
@@ -86,23 +86,23 @@ export function adventureMarket(saved: unknown, legacyMarketCount: number): Mark
 }
 
 export const marketArrival: readonly MarketLine[] = [
-  ['Comerciant', 'Bon dia, viatgers! Tinc el carro buit aquí al principi del camí i encara l’he de carregar per a tot el mercat.'],
+  ['Comerciant', 'Bon dia, viatgers! Tinc el carro buit aquí davant la parada de les fruites i encara l’he de carregar per a tot el mercat.'],
   ['Roc', 'Soc en Roc, i ella és la Bruna! Busquem la meva amiga Gla, una esquirola. L’heu vista per aquí?'],
   ['Comerciant', 'Una esquirola, dius? Ara que ho preguntes, aquest matí n’he vist passar una... Deixa’m fer memòria.'],
-  ['Bruna', 'Si vols, t’ajudem a pesar les comandes mentre anem carregant el carro camí amunt!'],
-  ['Comerciant', 'Quina alegria! Soc en Josep. Comencem pels cistells de fruita; quan estiguin a punt, portaré el carro fins a mig camí!'],
+  ['Bruna', 'Si vols, t’ajudem a pesar les comandes mentre anem carregant el carro de parada en parada!'],
+  ['Comerciant', 'Quina alegria! Soc en Josep. Comencem aquí a la parada de les fruites; quan els cistells siguin al carro, el portaré fins a la parada de les verdures!'],
 ]
 
 export const marketAfterFruits: readonly MarketLine[] = [
-  ['Comerciant', 'Mira quin goig fa el carro aquí a mig camí amb tots els cistells de fruita ben col·locats!'],
+  ['Comerciant', 'Mira quin goig fa el carro davant la parada de les verdures amb tots els cistells de fruita ben col·locats!'],
   ['Roc', 'T’has recordat de cap detall més sobre l’esquirola?'],
-  ['Comerciant', 'Sí! Portava un cistellet petit i es va quedar mirant les verdures fresques abans de continuar. Carreguem les verdures i seguim camí amunt!'],
+  ['Comerciant', 'Sí! Portava un cistellet petit i es va quedar mirant les verdures fresques abans de continuar. Carreguem les verdures i seguim cap a l’última parada!'],
 ]
 
 export const marketAfterVeggies: readonly MarketLine[] = [
-  ['Comerciant', 'Brillant! Ja gairebé som al final del camí i totes les caixes de verdures han quedat endreçades al carro.'],
+  ['Comerciant', 'Brillant! Ja som a l’última parada del mercat i totes les caixes de verdures han quedat endreçades al carro.'],
   ['Bruna', 'Només ens queden els sacs i les últimes comandes per acabar de carregar el carro, oi?'],
-  ['Comerciant', 'Exacte! Omplim-lo del tot aquí dalt i et diré cap on va tirar l’esquirola.'],
+  ['Comerciant', 'Exacte! Omplim-lo del tot aquí i et diré cap on va tirar l’esquirola.'],
 ]
 
 export const marketEnding: readonly MarketLine[] = [

@@ -1,5 +1,12 @@
 import { asset } from './assets'
-import { bernatStop, loadFlySeconds, loadLandAt } from './bernat-motion'
+import {
+  bernatPoseBlocks,
+  bernatStop,
+  loadFlySeconds,
+  loadLandAt,
+  marketStallSources,
+  resolveBernatOverlap,
+} from './bernat-motion'
 import { MarketCharacters } from './market-characters'
 import {
   marketExitPos,
@@ -77,6 +84,14 @@ export class MarketScenery {
 
   get busy(): boolean {
     return this.revealingStage !== -1
+  }
+
+  blocks(x: number, y: number): boolean {
+    return bernatPoseBlocks(this.characters.pose, x, y)
+  }
+
+  resolvePlayer(p: Point, walkable: (x: number, y: number) => boolean): Point {
+    return resolveBernatOverlap(p, this.characters.pose, walkable)
   }
 
   activeStage(): 0 | 1 | 2 | 3 {
@@ -190,7 +205,7 @@ export class MarketScenery {
     return { x: p.x - size / 2, y: p.y - size * 0.8, width: size, height: size }
   }
 
-  private drawStallTransformation(
+  private drawFruitBaskets(
     c: CanvasRenderingContext2D,
     point: Project,
     scale: number,
@@ -237,6 +252,15 @@ export class MarketScenery {
       }
     }
     c.restore()
+  }
+
+  private drawVeggieCrates(
+    c: CanvasRenderingContext2D,
+    point: Project,
+    scale: number,
+    scene: Scene25D,
+  ) {
+    const solved = this.state().solved
 
     // Caixes de verdures davant la parada esquerra
     const [vx, vy] = marketWorld(425 / 1254, 512 / 1254)
@@ -278,12 +302,7 @@ export class MarketScenery {
   }
 
   private cargoArcPoint(stage: 0 | 1 | 2, t: number): Point {
-    const source =
-      stage === 0
-        ? marketWorld(818 / 1254, 622 / 1254)
-        : stage === 1
-          ? marketWorld(425 / 1254, 512 / 1254)
-          : marketStages[2].point
+    const source = marketStallSources[stage]
     const cart = this.characters.pose.cart
     return {
       x: source[0] + (cart.x - source[0]) * t,
@@ -303,6 +322,7 @@ export class MarketScenery {
     const progress = clamp(this.revealElapsed / loadFlySeconds)
     if (progress >= 1) return
 
+    const source = marketStallSources[this.revealingStage]
     const t = ease(progress)
     const pos = this.cargoArcPoint(this.revealingStage, t)
     const p = point(pos.x, pos.y)
@@ -312,6 +332,33 @@ export class MarketScenery {
     const alpha = Math.min(1, progress * 4.5) * (progress > 0.86 ? (1 - progress) / 0.14 : 1)
 
     c.save()
+    // Resplendor d'enlairament a l'aparador de la parada en sortir la càrrega
+    if (progress < 0.35) {
+      const liftT = clamp(progress / 0.35)
+      const sp = point(source[0], source[1])
+      const puffR = scale * (0.28 + ease(liftT) * 0.65)
+      const puff = c.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, puffR)
+      puff.addColorStop(0, `rgba(255, 236, 160, ${(1 - liftT) * 0.62})`)
+      puff.addColorStop(1, 'rgba(255, 224, 130, 0)')
+      c.fillStyle = puff
+      c.beginPath()
+      c.arc(sp.x, sp.y, puffR, 0, TWO_PI)
+      c.fill()
+
+      for (let i = 0; i < 6; i++) {
+        const ang = (i / 6) * TWO_PI + liftT * 1.4
+        const dist = scale * (0.14 + ease(liftT) * 0.42)
+        c.globalAlpha = (1 - liftT) * 0.9
+        c.fillStyle = i % 2 === 0 ? '#fff9d6' : '#ffd978'
+        this.drawStar(
+          c,
+          sp.x + Math.cos(ang) * dist,
+          sp.y + Math.sin(ang) * dist * 0.6 - liftT * scale * 0.22,
+          scale * 0.04 * (1 - liftT * 0.45),
+        )
+      }
+      c.globalAlpha = 1
+    }
     // Estela màgica daurada darrere la càrrega
     for (let i = 1; i <= 12; i++) {
       const lag = clamp(progress - i * 0.032)
@@ -446,17 +493,23 @@ export class MarketScenery {
     reduced: boolean,
     scene: Scene25D = market25D,
   ): { y: number; draw: () => void }[] {
+    const [, fruitY] = marketWorld(818 / 1254, 622 / 1254)
+    const [, veggieY] = marketWorld(425 / 1254, 512 / 1254)
     const entries: { y: number; draw: () => void }[] = [
       {
-        y: marketStages[0].point[1] - 0.08,
-        draw: () => this.drawStallTransformation(c, point, scale, scene),
+        y: fruitY,
+        draw: () => this.drawFruitBaskets(c, point, scale, scene),
+      },
+      {
+        y: veggieY,
+        draw: () => this.drawVeggieCrates(c, point, scale, scene),
       },
       ...this.characters.layers(c, point, scale, this.elapsed, reduced, scene),
     ]
 
     if (this.revealingStage !== -1 && this.revealElapsed < loadFlySeconds) {
       entries.push({
-        y: this.characters.pose.cart.y + 0.6,
+        y: Math.max(this.characters.pose.cart.y, marketStallSources[this.revealingStage][1]) + 1.2,
         draw: () => this.drawFlyingCargo(c, point, scale, reduced),
       })
     }

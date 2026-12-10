@@ -14,6 +14,10 @@ S’han retirat els dos cartells antics del Mercat (inici i final) i, un cop com
 
 Passen 180 de 181 proves automatitzades (inclosa la nova prova de les tres fases d’en Josep i el carro al Mercat; es manté la fallada prèvia del voral de l’Hort `orchard 0.13,0.58`), i la compilació de TypeScript i Vite passa sense errors. Queden pendents la verificació visual en navegador (Chrome sense depuració remota activa) i la comprovació en Android físic.
 
+## Parades vora les tres botigues i col·lisió sòlida al Mercat
+
+S’han situat en Josep i el carro a tocar de cada una de les tres botigues del Mercat (parada de les fruites a la dreta inferior, parada de les verdures a l’esquerra i parada blava a la dreta superior) abans d’aparcar al fons de la plaça. La càrrega de fruites, verdures i sacs ara surt volant directament des de l’aparador de la parada corresponent amb un resplendor d’enlairament cap al carro (`marketStallSources`), i tot seguit en Josep l’empeny fins a la parada següent. A més, tant el carro com en Josep tenen col·lisió dinàmica sòlida (`bernatPoseBlocks` + `resolveBernatOverlap` integrats a `sceneWalkable`, `sceneStep`, `sceneRoute` i `CompanionTrail`) i es dibuixen en dues capes independents ordenades per profunditat (`renderCart` i `renderBernat` sobre el mateix `WebGLRenderer`) perquè la Bruna no els pugui travessar mai i passi correctament pel davant o pel darrere. Passen 180 de 181 proves automatitzades (es manté la fallada prèvia del voral de l’Hort `orchard 0.13,0.58`), `tsc --noEmit` i `vite build` passen sense errors. Pendents de verificació visual en navegador i en Android físic.
+
 ## Botons del menú principal amb medallons il·lustrats
 
 Redissenyat el menú principal (`src/menu-icons.ts`, `src/game-menu.ts` i `src/game-menu.css`) perquè coincideixi amb la maqueta de referència: píndoles de fusta amb doble vora daurada, sanefa floral gravada i medallons a tot color envoltats de fulles per a cada botó, cartell recte amb flor morada i píndola verda i daurada per a **Administració**. Queda pendent la verificació física en Android.

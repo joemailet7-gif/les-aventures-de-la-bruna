@@ -80,7 +80,7 @@ import { chapterMatches, chapterSize, chapterStation, garden, workshop } from '.
 import { basketRounds } from '../src/baskets'
 import { market, marketPrice, marketTarget, paymentTotal, marketHint, marketPayment } from '../src/market'
 import { adventureMarket, marketCartPos, marketEntrancePos, marketExitPos, marketScaleAnswer, marketScaleMatches, marketScaleOrder, marketStages, marketSteps, scaleEmptyLabel } from '../src/market-mission'
-import { bernatLegPoints, bernatRevealDuration, bernatStop, loadLandAt, sampleBernatIdle, sampleBernatReveal } from '../src/bernat-motion'
+import { bernatLegPoints, bernatPoseBlocks, bernatRevealDuration, bernatStop, loadLandAt, marketStallSources, resolveBernatOverlap, sampleBernatIdle, sampleBernatReveal } from '../src/bernat-motion'
 import { marketBookClue } from '../src/market-trail-emblem'
 import { marketAmbient } from '../src/market-ambient'
 import { unlockedBookChapters } from '../src/adventure-book'
@@ -95,7 +95,7 @@ import { regionIds, routeFor, unlocked } from '../src/regions'
 import { decorItems, decorItem, fitsDecorSlot, shopItems } from '../src/decor'
 import { newDecorItems } from '../src/decor-shop-items'
 import { levelHouse, levelHouseVisual, shopVisualSize, routeClick, slideAlongPath, levelArrival, levelEntrance, levelExit, levelRoute, levelStop, levelStation, onLevelPath } from '../src/level-layout'
-import { market25D, parseScene25D, sceneRoute, sceneScale, sceneWalkable, valley25D } from '../src/scenes-25d'
+import { market25D, parseScene25D, sceneRoute, sceneScale, sceneStep, sceneWalkable, valley25D } from '../src/scenes-25d'
 import { sparkMatches, valleyCount, valleyExercise, valleyStages, valleyWorld } from '../src/valley-mission'
 import { ambientFlags, resolveAmbient } from '../src/ambient-25d-config'
 import { valleyAmbient } from '../src/valley-ambient'
@@ -3372,6 +3372,45 @@ test('en Bernat i el carro progressiu avancen en tres fases pel camí del mercat
     const reducedEnd=sampleBernatReveal(stage,0.35,{x:0,y:5},true)
     assert.equal(reducedEnd.cart.cargoStage,stage+1)
     assert.equal(reducedEnd.cart.x,stops[stage+1].cart.x)
+
+    const stallSrc=marketStallSources[stage]
+    const stallDist=Math.hypot(stops[stage].cart.x-stallSrc[0],stops[stage].cart.y-stallSrc[1])
+    assert.ok(stallDist<3.5,`el carro de la fase ${stage} queda a prop de la seva parada (${stallDist.toFixed(2)})`)
+  }
+
+  for(let stage=0;stage<=3;stage++){
+    const idlePose=sampleBernatIdle(stage,1.0,{x:0,y:6},false,false)
+    const blocked=(x,y)=>bernatPoseBlocks(idlePose,x,y)
+    assert.ok(blocked(idlePose.cart.x,idlePose.cart.y),`el centre del carro bloqueja el pas a la parada ${stage}`)
+    assert.ok(blocked(idlePose.bernat.x,idlePose.bernat.y),`en Josep bloqueja el pas a la parada ${stage}`)
+    assert.equal(blocked(marketEntrancePos[0],marketEntrancePos[1]),false,`entrada lliure a la parada ${stage}`)
+    assert.equal(blocked(marketExitPos[0],marketExitPos[1]),false,`sortida lliure a la parada ${stage}`)
+    assert.equal(blocked(2.5,-5.15),false,`porta de la botiga lliure a la parada ${stage}`)
+
+    const activeGoal=marketStages[Math.min(2,stage)].point
+    if(stage<3){
+      assert.equal(blocked(activeGoal[0],activeGoal[1]),false,`punt de parada ${stage} lliure de col·lisió`)
+    }
+
+    const from={x:marketEntrancePos[0],y:marketEntrancePos[1]}
+    const routeStage=sceneRoute(market25D,from,{x:activeGoal[0],y:activeGoal[1]},blocked)
+    assert.ok(routeStage.length>0,`ruta fins la parada activa ${stage} esquiva carro i en Josep`)
+    const routeDoor=sceneRoute(market25D,{x:activeGoal[0],y:activeGoal[1]},{x:2.5,y:-5.15},blocked)
+    assert.ok(routeDoor.length>0,`ruta fins a la botiga lliure a la fase ${stage}`)
+    const routeExit=sceneRoute(market25D,{x:activeGoal[0],y:activeGoal[1]},{x:marketExitPos[0],y:marketExitPos[1]},blocked)
+    assert.ok(routeExit.length>0,`ruta fins a la sortida lliure a la fase ${stage}`)
+    for(const pt of [...routeStage,...routeDoor,...routeExit]){
+      assert.equal(blocked(pt.x,pt.y),false,`cap punt de ruta travessa carro ni en Josep a la fase ${stage}`)
+    }
+
+    // Comprova que caminar manualment cap al carro o cap a en Josep no deixa entrar-hi
+    const edgePt=resolveBernatOverlap({x:idlePose.bernat.x,y:idlePose.bernat.y},idlePose,(x,y)=>sceneWalkable(market25D,x,y))
+    assert.equal(blocked(edgePt.x,edgePt.y),false,`resolveBernatOverlap treu la Bruna fora d’en Josep a la parada ${stage}`)
+    assert.ok(sceneWalkable(market25D,edgePt.x,edgePt.y))
+    const dx=(idlePose.bernat.x-edgePt.x)*0.8
+    const dy=(idlePose.bernat.y-edgePt.y)*0.8
+    const stepped=sceneStep(market25D,edgePt,dx,dy,blocked)
+    assert.equal(blocked(stepped.x,stepped.y),false,`sceneStep impedeix travessar en Josep a la parada ${stage}`)
   }
   assert.ok(marketBookClue[0]>0.5&&marketBookClue[0]<1&&marketBookClue[1]>0.4&&marketBookClue[1]<1,'el medalló de la pàgina del llibre del mercat és dins la làmina')
 })

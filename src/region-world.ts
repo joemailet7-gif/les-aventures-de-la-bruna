@@ -212,7 +212,7 @@ export class RegionWorld {
     for(let i=0;i<3;i++)stones.push(options.nightPassage&&i===1?[.27,-.98]:stationVerge(region,i,this.station(i),this.usesRenovatedPath,stones))
     this.stonePositions=stones
     this.companions=new CompanionTrail(this.player,(x,y)=>this.scene25D?
-      sceneWalkable(this.scene25D,x,y):onLevelPath(region,x,y,this.usesRenovatedPath),arrival==='south'?Math.PI:0)
+      sceneWalkable(this.scene25D,x,y,this.marketBlocked):onLevelPath(region,x,y,this.usesRenovatedPath),arrival==='south'?Math.PI:0)
     this.camera={x:0,y:this.player.y*.48+.26}
     if(!options.nightPassage){
       this.shopTile=shopTiles[region]
@@ -311,6 +311,7 @@ export class RegionWorld {
   }
 
   private clear(){this.pressed.clear();this.route=[];this.setJoystick(0,0)}
+  private marketBlocked=(x:number,y:number)=>this.options.market?.blocks(x,y)??false
   setPaused(paused:boolean){
     this.paused=paused
     if(!paused)this.syncMountainStage()
@@ -377,7 +378,7 @@ export class RegionWorld {
   exit():readonly [number,number]{if(this.options.market)return marketExitPos;const point=this.options.hill?.exit;return point?[point.x,point.y]:this.renovatedSerpent?serpentParkExit:levelExit(this.region)}
   shopDoor():readonly [number,number]{return this.renovatedSerpent?serpentParkDoor:this.renovatedGarden?[2.15,-3.75]:this.renovatedMarket?[2.5,-5.15]:this.renovatedWorkshop?[-3.2,-5.1]:this.renovatedOrchard?[3.35,-4.05]:this.renovatedFootball?[2.55,-4.5]:this.renovatedTower?[3.05,-3.8]:levelHouse(this.region)}
   shopVisual():readonly [number,number]{return this.renovatedSerpent?serpentParkDoor:this.renovatedGarden?[2.7,-4.2]:this.renovatedMarket?[3.1,-5.8]:this.renovatedWorkshop?[-3.4,-5.8]:this.renovatedOrchard?[3.5,-4.7]:this.renovatedFootball?[3,-5]:this.renovatedTower?[3.2,-4.5]:levelHouseVisual(this.region)}
-  walkTo(x:number,y:number){this.route=this.scene25D?sceneRoute(this.scene25D,this.player,{x,y}):
+  walkTo(x:number,y:number){this.route=this.scene25D?sceneRoute(this.scene25D,this.player,{x,y},this.marketBlocked):
     routeClick(this.region,this.player,{x,y},this.usesRenovatedPath)}
 
   private drawSceneLayer(layer:Layer,left:number,top:number,edge:number){
@@ -431,9 +432,14 @@ export class RegionWorld {
     if(!distance||!dt)return false
     const stride=Math.min(3.55*dt,manual?Infinity:distance)
     const dx=x/distance*stride,dy=y/distance*stride
-    const next=manual?(this.scene25D?sceneStep(this.scene25D,this.player,dx,dy):
+    let next=manual?(this.scene25D?sceneStep(this.scene25D,this.player,dx,dy,this.marketBlocked):
       slideAlongPath(this.region,this.player,dx,dy,this.heading,this.usesRenovatedPath)):
       {x:this.player.x+dx,y:this.player.y+dy}
+    if(!manual&&this.scene25D&&this.options.market&&
+      (this.marketBlocked(next.x,next.y)||this.marketBlocked((this.player.x+next.x)/2,(this.player.y+next.y)/2))){
+      next=sceneStep(this.scene25D,this.player,dx,dy,this.marketBlocked)
+      if(next===this.player)this.route=[]
+    }
     const stepX=next.x-this.player.x,stepY=next.y-this.player.y
     if(Math.hypot(stepX,stepY)<.001)return false
     if(Math.abs(stepY)>.003)this.heading=stepY>0?-1:1
@@ -454,6 +460,9 @@ export class RegionWorld {
       if(this.canvas.getAttribute('aria-description')!==description)this.canvas.setAttribute('aria-description',description)
     }
     this.options.market?.update(dt,this.player,this.motionReduced)
+    if(!this.marketBusy&&this.scene25D&&this.options.market?.blocks(this.player.x,this.player.y)){
+      this.player=this.options.market.resolvePlayer(this.player,(x,y)=>sceneWalkable(this.scene25D!,x,y))
+    }
     this.joy=Math.max(0,this.joy-dt)
     const moving=this.move(dt)
     if(this.options.dawn&&!this.paused&&this.art.complete&&this.dawnElapsed<valleyDawnSeconds){

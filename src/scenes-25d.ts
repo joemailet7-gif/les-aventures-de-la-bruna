@@ -82,14 +82,14 @@ export const market25D:Scene25D={
   ],
   scale:[{y:.12,factor:.72},{y:.34,factor:.84},{y:.52,factor:.94},{y:.74,factor:1.05},{y:.92,factor:1.14}],
   markers:[
-    {id:'fruites',label:'Parada de les fruites',point:[535/1254,825/1254]},
-    {id:'verdures',label:'Parada de les verdures',point:[480/1254,610/1254]},
-    {id:'carro',label:'El carro del mercat',point:[755/1254,365/1254]},
+    {id:'fruites',label:'Parada de les fruites',point:[726/1254,776/1254]},
+    {id:'verdures',label:'Parada de les verdures',point:[495/1254,616/1254]},
+    {id:'carro',label:'El carro del mercat',point:[736/1254,422/1254]},
   ],
   fireflyPath:[
-    traceMarket([[535,825],[475,700],[480,610]]),
-    traceMarket([[480,610],[635,540],[775,455],[755,365]]),
-    traceMarket([[755,365],[735,235],[585,175]]),
+    traceMarket([[726,776],[725,650],[570,602],[495,616]]),
+    traceMarket([[495,616],[565,536],[685,526],[778,465],[736,422]]),
+    traceMarket([[736,422],[742,300],[585,175]]),
   ],
 }
 
@@ -104,20 +104,36 @@ function contains(poly:Polygon,x:number,y:number){
   return inside
 }
 
-export function sceneWalkable(scene:Scene25D,x:number,y:number){
+export function sceneWalkable(scene:Scene25D,x:number,y:number,blocked?:(x:number,y:number)=>boolean){
   const [u,v]=worldUV(x,y)
-  return scene.walk.some(poly=>contains(poly,u,v))&&!scene.obstacles.some(poly=>contains(poly,u,v))
+  return scene.walk.some(poly=>contains(poly,u,v))&&!scene.obstacles.some(poly=>contains(poly,u,v))&&!blocked?.(x,y)
 }
 
-export function sceneStep(scene:Scene25D,from:Point,dx:number,dy:number){
-  for(const next of [{x:from.x+dx,y:from.y+dy},{x:from.x+dx,y:from.y},{x:from.x,y:from.y+dy}]){
-    if(sceneWalkable(scene,next.x,next.y)&&sceneWalkable(scene,(from.x+next.x)/2,(from.y+next.y)/2))return next
+export function sceneStep(scene:Scene25D,from:Point,dx:number,dy:number,blocked?:(x:number,y:number)=>boolean){
+  const candidates=[{x:from.x+dx,y:from.y+dy},{x:from.x+dx,y:from.y},{x:from.x,y:from.y+dy}]
+  for(const next of candidates){
+    if(sceneWalkable(scene,next.x,next.y,blocked)&&sceneWalkable(scene,(from.x+next.x)/2,(from.y+next.y)/2,blocked))return next
+  }
+  if(blocked?.(from.x,from.y)){
+    for(const next of candidates){
+      if(sceneWalkable(scene,next.x,next.y)&&(!blocked(next.x,next.y)||Math.hypot(next.x-from.x,next.y-from.y)>0)){
+        return next
+      }
+    }
   }
   return from
 }
 
-export function sceneRoute(scene:Scene25D,from:Point,to:Point){
-  const valid=(x:number,y:number)=>sceneWalkable(scene,x,y)
+export function sceneRoute(scene:Scene25D,from:Point,to:Point,blocked?:(x:number,y:number)=>boolean){
+  const valid=(x:number,y:number)=>sceneWalkable(scene,x,y,blocked)
+  let start=from
+  if(!valid(from.x,from.y)){
+    for(let r=.14;r<=1.2&&start===from;r+=.14)for(let i=0;i<24;i++){
+      const a=i*Math.PI/12
+      const point={x:from.x+r*Math.cos(a),y:from.y+r*Math.sin(a)}
+      if(valid(point.x,point.y)){start=point;break}
+    }
+  }
   let target=to
   if(!valid(to.x,to.y)){
     for(let r=.12;r<=1.32&&target===to;r+=.12)for(let i=0;i<24;i++){
@@ -127,7 +143,7 @@ export function sceneRoute(scene:Scene25D,from:Point,to:Point){
     }
     if(target===to)return []
   }
-  return findGridPath(new Vector2(from.x,from.y),new Vector2(target.x,target.y),valid,
+  return findGridPath(new Vector2(start.x,start.y),new Vector2(target.x,target.y),valid,
     {step:.22,width:81,depth:81,originX:-sceneWidth/2,originZ:-sceneWidth/2,precision:.045})
 }
 

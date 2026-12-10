@@ -8,6 +8,10 @@ export const bernatElevation = 0.56
 export const bernatGround = 0.5 + (bernatLookY * Math.cos(bernatElevation)) / bernatSpan
 export const bernatScale = 1.08
 
+export const bernatSingleSpan = 3.0
+export const bernatSingleLookY = 0.78
+export const bernatSingleGround = 0.5 + (bernatSingleLookY * Math.cos(bernatElevation)) / bernatSingleSpan
+
 export const loadFlySeconds = 2.15
 export const loadLandAt = 1.95
 export const loadPhaseSeconds = 3.25
@@ -54,55 +58,63 @@ const px = (u: number, v: number): Point => {
   return { x, y }
 }
 
+export const marketStallSources: readonly (readonly [number, number])[] = [
+  marketWorld(905 / 1254, 545 / 1254), // Parada 1: Parada de les fruites (dreta inferior)
+  marketWorld(318 / 1254, 448 / 1254), // Parada 2: Parada de les verdures (esquerra)
+  marketWorld(908 / 1254, 355 / 1254), // Parada 3: Parada blava (dreta superior)
+]
+
 const stops: readonly BernatStop[] = [
   {
-    cart: px(455, 760),
-    cartYaw: 0.48,
-    wait: px(518, 770),
-    waitYaw: 0.15,
-    stagePoint: px(535, 825),
-  },
-  {
-    cart: px(555, 575),
-    cartYaw: 1.05,
-    wait: px(500, 560),
-    waitYaw: -0.35,
-    stagePoint: px(480, 610),
-  },
-  {
-    cart: px(758, 298),
-    cartYaw: -0.65,
-    wait: px(792, 338),
+    cart: px(768, 664),
+    cartYaw: -1.85,
+    wait: px(748, 724),
     waitYaw: 0.1,
-    stagePoint: px(755, 365),
+    stagePoint: px(726, 776),
+  },
+  {
+    cart: px(456, 556),
+    cartYaw: 1.65,
+    wait: px(526, 544),
+    waitYaw: -0.35,
+    stagePoint: px(495, 616),
+  },
+  {
+    cart: px(802, 348),
+    cartYaw: -2.85,
+    wait: px(792, 415),
+    waitYaw: -1.4,
+    stagePoint: px(736, 422),
   },
   {
     cart: { x: marketCartPos[0], y: marketCartPos[1] },
-    cartYaw: -0.85,
-    wait: px(732, 260),
-    waitYaw: 0.2,
-    stagePoint: px(755, 365),
+    cartYaw: -1.85,
+    wait: px(750, 248),
+    waitYaw: 0.25,
+    stagePoint: px(736, 422),
   },
 ]
 
 const rawLegs: readonly (readonly [number, number][])[] = [
   [
-    [455, 760],
-    [465, 675],
-    [505, 615],
-    [555, 575],
+    [768, 664],
+    [720, 646],
+    [656, 626],
+    [555, 594],
+    [456, 556],
   ],
   [
-    [555, 575],
-    [635, 535],
-    [755, 510],
-    [792, 435],
-    [782, 355],
-    [758, 298],
+    [456, 556],
+    [548, 536],
+    [658, 526],
+    [762, 512],
+    [784, 442],
+    [802, 348],
   ],
   [
-    [758, 298],
-    [736, 265],
+    [802, 348],
+    [766, 294],
+    [732, 262],
     [665, 248],
   ],
 ]
@@ -114,7 +126,7 @@ const smooth = (n: number) => {
   const t = clamp01(n)
   return t * t * (3 - 2 * t)
 }
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+const lerp = (a: number, b: number, t: number) => (t <= 0 ? a : t >= 1 ? b : a + (b - a) * t)
 function lerpAngle(a: number, b: number, t: number) {
   let diff = ((b - a + Math.PI) % (Math.PI * 2)) - Math.PI
   if (diff < -Math.PI) diff += Math.PI * 2
@@ -166,8 +178,47 @@ function samplePolyline(pts: readonly Point[], t: number) {
 function handleBehindCart(cart: Point, yaw: number): Point {
   return {
     x: cart.x - Math.sin(yaw) * HANDLE_OFFSET,
-    y: cart.y - Math.cos(yaw) * HANDLE_OFFSET,
+    y: cart.y - Math.cos(yaw) * HANDLE_OFFSET * Math.sin(bernatElevation),
   }
+}
+
+export function bernatPoseBlocks(pose: BernatCartPose, x: number, y: number, padding = 0): boolean {
+  const cdx = x - pose.cart.x
+  const cdy = (y - pose.cart.y) / 0.76
+  const sinYaw = Math.sin(pose.cart.yaw)
+  const cosYaw = Math.cos(pose.cart.yaw)
+  const localForward = cdx * sinYaw + cdy * cosYaw
+  const localSide = cdx * cosYaw - cdy * sinYaw
+  const rx = 0.46 + padding
+  const rz = 0.58 + padding
+  if ((localSide * localSide) / (rx * rx) + (localForward * localForward) / (rz * rz) <= 1) {
+    return true
+  }
+
+  const bdx = x - pose.bernat.x
+  const bdy = y - pose.bernat.y
+  const brx = 0.36 + padding
+  const bry = 0.26 + padding
+  return (bdx * bdx) / (brx * brx) + (bdy * bdy) / (bry * bry) <= 1
+}
+
+export function resolveBernatOverlap(
+  point: Point,
+  pose: BernatCartPose,
+  walkable: (x: number, y: number) => boolean,
+): Point {
+  if (!bernatPoseBlocks(pose, point.x, point.y)) return point
+  for (let r = 0.14; r <= 1.4; r += 0.14) {
+    for (let i = 0; i < 24; i++) {
+      const a = (i * Math.PI) / 12
+      const cx = point.x + r * Math.cos(a)
+      const cy = point.y + r * Math.sin(a)
+      if (walkable(cx, cy) && !bernatPoseBlocks(pose, cx, cy, 0.04)) {
+        return { x: cx, y: cy }
+      }
+    }
+  }
+  return point
 }
 
 export function sampleBernatIdle(

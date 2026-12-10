@@ -5,6 +5,7 @@ import { adventureMill, hillRounds, MillHillProgress } from './mill-hill-progres
 import { MillHillScenery } from './mill-hill-scenery'
 import './mill-repair.css'
 import { adventureMarket, marketAfterFruits, marketAfterVeggies, marketArrival, marketEnding, marketMissionTitle, marketScaleMatches, marketScaleOrder, marketStages, marketSteps } from './market-mission'
+import { bernatStop } from './bernat-motion'
 import { MarketScenery } from './market-scenery'
 import { readScene25D } from './scenes-25d'
 import { GroveWorld } from './grove-world'
@@ -1343,6 +1344,12 @@ function enterRegion(next:NewChapter|null,arrival:'north'|'south'='south',illust
   }
 }
 
+function nearMarketStage(scene:RegionWorld,stage:0|1|2){
+  const pt=marketStages[stage].point
+  const wait=bernatStop(stage).wait
+  return scene.near(pt[0],pt[1],.95)||scene.near(wait.x,wait.y,1.28)
+}
+
 function regionFrame(moving:boolean,dt:number) {
   if(!region||!regionalWorld)return
   time+=dt
@@ -1360,8 +1367,10 @@ function regionFrame(moving:boolean,dt:number) {
     }
   }
   if(show&&marketApproach!==undefined&&marketRun&&regionalWorld instanceof RegionWorld){
-    const target=marketApproach==='exit'?regionalExit('market'):marketStages[marketApproach].point
-    if(regionalWorld.near(target[0],target[1],.92)){
+    const near=marketApproach==='exit'
+      ?regionalWorld.near(...regionalExit('market'),.92)
+      :nearMarketStage(regionalWorld,marketApproach as 0|1|2)
+    if(near){
       const exit=marketApproach==='exit'
       marketApproach=undefined
       if(exit)regionAction('north')
@@ -1388,7 +1397,10 @@ function regionFrame(moving:boolean,dt:number) {
         const index=action==='north'?3:stage<3?stage:undefined
         const available=index!==undefined&&!regionalWorld.marketBusy&&(action!=='north'||stage===3)
         const bounds=available?regionalWorld.marketBounds(index):undefined
-        ui.regionPosition(action,show?bounds??null:null,available&&!!point&&regionalWorld.near(point[0],point[1],.92),true)
+        const near=available&&(action==='north'
+          ?!!point&&regionalWorld.near(point[0],point[1],.92)
+          :stage<3&&nearMarketStage(regionalWorld,stage as 0|1|2))
+        ui.regionPosition(action,show?bounds??null:null,near,true)
         continue
       }
     }
@@ -1441,7 +1453,7 @@ function regionAction(action:'stop'|'north'|'south'|'house') {
     const stage=marketRun.scenery.activeStage()
     if(stage>=3)return
     const point=marketStages[stage].point
-    if(regionalWorld.near(point[0],point[1],.92))openMarketRound(regionalWorld,marketRun)
+    if(nearMarketStage(regionalWorld,stage as 0|1|2))openMarketRound(regionalWorld,marketRun)
     else {marketApproach=stage;regionalWorld.walkTo(point[0],point[1])}
     return
   }

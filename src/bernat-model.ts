@@ -2,9 +2,11 @@ import * as T from 'three'
 import { asset } from './assets'
 import {
   bernatElevation,
-  bernatGround,
   bernatLookY,
   bernatScale,
+  bernatSingleGround,
+  bernatSingleLookY,
+  bernatSingleSpan,
   bernatSpan,
   type BernatCartPose,
   type Point,
@@ -591,7 +593,7 @@ export class BernatCartModel {
   private bernat: BernatRig
   private cart: CartRig
   private lastSize = 0
-  private lastPortrait = false
+  private frustumMode: 'none' | 'combined' | 'single' | 'portrait' = 'none'
 
   static async create(): Promise<BernatCartModel> {
     const renderer = new T.WebGLRenderer({
@@ -709,30 +711,33 @@ export class BernatCartModel {
     b.head.rotation.y = Math.sin(elapsed * 0.9) * 0.06
   }
 
-  render(pose: BernatCartPose, size: number, elapsed: number) {
-    this.cart.root.visible = true
+  private ensureSize(size: number) {
     if (this.lastSize !== size) {
       this.renderer.setSize(size, size, false)
       this.lastSize = size
     }
-    if (this.lastPortrait) {
-      const half = bernatSpan / 2
+  }
+
+  private setFrustum(
+    mode: 'combined' | 'single' | 'portrait',
+    half: number,
+    lookY: number,
+    dist = 8,
+    elev = bernatElevation,
+  ) {
+    if (this.frustumMode !== mode) {
       this.camera.left = -half
       this.camera.right = half
       this.camera.top = half
       this.camera.bottom = -half
       this.camera.updateProjectionMatrix()
-      this.lastPortrait = false
+      this.frustumMode = mode
     }
-    this.camera.position.set(
-      0,
-      bernatLookY + 8 * Math.sin(bernatElevation),
-      8 * Math.cos(bernatElevation),
-    )
-    this.camera.lookAt(0, bernatLookY, 0)
+    this.camera.position.set(0, lookY + dist * Math.sin(elev), dist * Math.cos(elev))
+    this.camera.lookAt(0, lookY, 0)
+  }
 
-    const cx = (pose.cart.x - pose.anchor.x) * WORLD_TO_MODEL
-    const cz = (pose.cart.y - pose.anchor.y) * WORLD_TO_MODEL
+  private applyCartPose(pose: BernatCartPose, cx: number, cz: number) {
     this.cart.root.position.set(cx, pose.cart.bounce, cz)
     this.cart.root.rotation.y = pose.cart.yaw
     this.cart.tiltGroup.rotation.x = pose.cart.lift * 0.14
@@ -753,19 +758,56 @@ export class BernatCartModel {
     this.cart.cargo1.scale.setScalar(pose.cart.cargoStage === 1 ? popScale : 1)
     this.cart.cargo2.scale.setScalar(pose.cart.cargoStage === 2 ? popScale : 1)
     this.cart.cargo3.scale.setScalar(pose.cart.cargoStage === 3 ? popScale : 1)
+  }
 
-    const bx = (pose.bernat.x - pose.anchor.x) * WORLD_TO_MODEL
-    const bz = (pose.bernat.y - pose.anchor.y) * WORLD_TO_MODEL
-    this.bernat.root.position.set(bx, 0, bz)
-    this.bernat.root.rotation.y = pose.bernat.yaw
-    this.applyBernatAction(pose, elapsed)
-
+  private snapSolesToGround() {
     this.bernat.root.updateMatrixWorld(true)
     const boxTmp = new T.Box3()
     const soleMin = Math.min(...this.bernat.soles.map((s) => boxTmp.setFromObject(s).min.y))
     if (Number.isFinite(soleMin)) {
       this.bernat.root.position.y -= soleMin
     }
+  }
+
+  renderCart(pose: BernatCartPose, size: number) {
+    this.cart.root.visible = true
+    this.bernat.root.visible = false
+    this.ensureSize(size)
+    this.setFrustum('single', bernatSingleSpan / 2, bernatSingleLookY)
+    this.applyCartPose(pose, 0, 0)
+    this.renderer.render(this.scene, this.camera)
+    return this.canvas
+  }
+
+  renderBernat(pose: BernatCartPose, size: number, elapsed: number) {
+    this.cart.root.visible = false
+    this.bernat.root.visible = true
+    this.ensureSize(size)
+    this.setFrustum('single', bernatSingleSpan / 2, bernatSingleLookY)
+    this.bernat.root.position.set(0, 0, 0)
+    this.bernat.root.rotation.y = pose.bernat.yaw
+    this.applyBernatAction(pose, elapsed)
+    this.snapSolesToGround()
+    this.renderer.render(this.scene, this.camera)
+    return this.canvas
+  }
+
+  render(pose: BernatCartPose, size: number, elapsed: number) {
+    this.cart.root.visible = true
+    this.bernat.root.visible = true
+    this.ensureSize(size)
+    this.setFrustum('combined', bernatSpan / 2, bernatLookY)
+
+    const cx = (pose.cart.x - pose.anchor.x) * WORLD_TO_MODEL
+    const cz = (pose.cart.y - pose.anchor.y) * WORLD_TO_MODEL
+    this.applyCartPose(pose, cx, cz)
+
+    const bx = (pose.bernat.x - pose.anchor.x) * WORLD_TO_MODEL
+    const bz = (pose.bernat.y - pose.anchor.y) * WORLD_TO_MODEL
+    this.bernat.root.position.set(bx, 0, bz)
+    this.bernat.root.rotation.y = pose.bernat.yaw
+    this.applyBernatAction(pose, elapsed)
+    this.snapSolesToGround()
 
     this.renderer.render(this.scene, this.camera)
     return this.canvas
@@ -773,6 +815,7 @@ export class BernatCartModel {
 
   renderPortrait(size = 384) {
     this.cart.root.visible = false
+    this.bernat.root.visible = true
     this.resetBernatPose()
     this.bernat.root.position.set(0, 0, 0)
     this.bernat.root.rotation.y = -0.24
@@ -781,11 +824,8 @@ export class BernatCartModel {
     this.bernat.armR.rotation.z = 0.08
     for (const eye of [this.bernat.blinkL, this.bernat.blinkR]) eye.scale.y = 1
 
-    if (this.lastSize !== size) {
-      this.renderer.setSize(size, size, false)
-      this.lastSize = size
-    }
-    this.lastPortrait = true
+    this.ensureSize(size)
+    this.frustumMode = 'portrait'
     const half = 0.56
     this.camera.left = -half
     this.camera.right = half
@@ -866,7 +906,7 @@ export class BernatCartSprite {
     this.model = undefined
   }
 
-  draw(
+  drawCart(
     c: CanvasRenderingContext2D,
     pose: BernatCartPose,
     point: (x: number, y: number) => Point,
@@ -876,29 +916,8 @@ export class BernatCartSprite {
     scene?: Scene25D,
   ) {
     const cartScale = scale * (scene ? sceneScale(scene, pose.cart.y) : 1)
-    const bernatScaleLocal = scale * (scene ? sceneScale(scene, pose.bernat.y) : 1)
-    const anchorScale = scale * (scene ? sceneScale(scene, pose.anchor.y) : 1)
+    const cartP = point(pose.cart.x, pose.cart.y)
 
-    const anchorP = point(pose.anchor.x, pose.anchor.y)
-    const cx = (pose.cart.x - pose.anchor.x) * WORLD_TO_MODEL
-    const cz = (pose.cart.y - pose.anchor.y) * WORLD_TO_MODEL
-    const bx = (pose.bernat.x - pose.anchor.x) * WORLD_TO_MODEL
-    const bz = (pose.bernat.y - pose.anchor.y) * WORLD_TO_MODEL
-    const sinEl = Math.sin(bernatElevation)
-    const cartP = this.model
-      ? {
-          x: anchorP.x + cx * bernatScale * anchorScale,
-          y: anchorP.y + cz * sinEl * bernatScale * anchorScale,
-        }
-      : point(pose.cart.x, pose.cart.y)
-    const bernatP = this.model
-      ? {
-          x: anchorP.x + bx * bernatScale * anchorScale,
-          y: anchorP.y + bz * sinEl * bernatScale * anchorScale,
-        }
-      : point(pose.bernat.x, pose.bernat.y)
-
-    // Ombres de contacte independents sota el carro i sota en Bernat
     c.save()
     c.fillStyle = '#1b261c58'
     c.beginPath()
@@ -912,29 +931,18 @@ export class BernatCartSprite {
       Math.PI * 2,
     )
     c.fill()
-    c.beginPath()
-    c.ellipse(
-      bernatP.x,
-      bernatP.y,
-      bernatScaleLocal * 0.24,
-      bernatScaleLocal * 0.075,
-      0,
-      0,
-      Math.PI * 2,
-    )
-    c.fill()
     c.restore()
 
     if (this.model) {
-      const span = anchorScale * bernatScale * bernatSpan
-      const left = anchorP.x - span / 2
-      const top = anchorP.y - span * bernatGround
+      const span = cartScale * bernatScale * bernatSingleSpan
+      const left = cartP.x - span / 2
+      const top = cartP.y - span * bernatSingleGround
       const density = c.getTransform().a
-      const size = Math.min(768, Math.max(192, Math.ceil((span * density) / 32) * 32))
-      const canvas = this.model.render(pose, size, elapsed)
+      const size = Math.min(512, Math.max(160, Math.ceil((span * density) / 32) * 32))
+      const canvas = this.model.renderCart(pose, size)
       c.drawImage(canvas, left, top, span, span)
     } else {
-      this.drawFallback2D(c, pose, cartP, bernatP, cartScale, bernatScaleLocal)
+      this.drawFallbackCart2D(c, pose, cartP, cartScale)
     }
 
     if (pose.cart.cargoStage >= 3) {
@@ -958,13 +966,69 @@ export class BernatCartSprite {
     }
   }
 
-  private drawFallback2D(
+  drawBernat(
+    c: CanvasRenderingContext2D,
+    pose: BernatCartPose,
+    point: (x: number, y: number) => Point,
+    scale: number,
+    elapsed: number,
+    _reduced: boolean,
+    scene?: Scene25D,
+  ) {
+    const bernatScaleLocal = scale * (scene ? sceneScale(scene, pose.bernat.y) : 1)
+    const bernatP = point(pose.bernat.x, pose.bernat.y)
+
+    c.save()
+    c.fillStyle = '#1b261c58'
+    c.beginPath()
+    c.ellipse(
+      bernatP.x,
+      bernatP.y,
+      bernatScaleLocal * 0.24,
+      bernatScaleLocal * 0.075,
+      0,
+      0,
+      Math.PI * 2,
+    )
+    c.fill()
+    c.restore()
+
+    if (this.model) {
+      const span = bernatScaleLocal * bernatScale * bernatSingleSpan
+      const left = bernatP.x - span / 2
+      const top = bernatP.y - span * bernatSingleGround
+      const density = c.getTransform().a
+      const size = Math.min(512, Math.max(160, Math.ceil((span * density) / 32) * 32))
+      const canvas = this.model.renderBernat(pose, size, elapsed)
+      c.drawImage(canvas, left, top, span, span)
+    } else {
+      this.drawFallbackBernat2D(c, bernatP, bernatScaleLocal)
+    }
+  }
+
+  draw(
+    c: CanvasRenderingContext2D,
+    pose: BernatCartPose,
+    point: (x: number, y: number) => Point,
+    scale: number,
+    elapsed: number,
+    reduced: boolean,
+    scene?: Scene25D,
+  ) {
+    if (pose.cart.y <= pose.bernat.y) {
+      this.drawCart(c, pose, point, scale, elapsed, reduced, scene)
+      this.drawBernat(c, pose, point, scale, elapsed, reduced, scene)
+    } else {
+      this.drawBernat(c, pose, point, scale, elapsed, reduced, scene)
+      this.drawCart(c, pose, point, scale, elapsed, reduced, scene)
+    }
+  }
+
+  private drawFallbackCart2D(
     c: CanvasRenderingContext2D,
     pose: BernatCartPose,
     cartP: Point,
-    bernatP: Point,
     cartScale: number,
-    bernatScaleLocal: number,
   ) {
     if (this.cartEmpty.complete && this.cartEmpty.naturalWidth) {
       const w = cartScale * 1.75
@@ -983,8 +1047,14 @@ export class BernatCartSprite {
       if (pose.cart.cargoStage >= 3) drawLayer(this.cargoSprites[2], -w * 0.02, -h * 0.62, 0.44)
       c.restore()
     }
+  }
 
-    // Silueta humana d'en Bernat en fallback
+  private drawFallbackBernat2D(
+    c: CanvasRenderingContext2D,
+    bernatP: Point,
+    bernatScaleLocal: number,
+  ) {
+    // Silueta humana d'en Josep en fallback
     c.save()
     c.translate(bernatP.x, bernatP.y)
     const s = bernatScaleLocal

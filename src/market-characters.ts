@@ -75,8 +75,12 @@ export class MarketCharacters {
     const pose = this.currentPose
     return [
       {
-        y: Math.max(pose.cart.y, pose.bernat.y),
-        draw: () => this.sprite.draw(c, pose, point, scale, elapsed, reduced, scene),
+        y: pose.cart.y,
+        draw: () => this.sprite.drawCart(c, pose, point, scale, elapsed, reduced, scene),
+      },
+      {
+        y: pose.bernat.y,
+        draw: () => this.sprite.drawBernat(c, pose, point, scale, elapsed, reduced, scene),
       },
     ]
   }
