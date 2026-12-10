@@ -1,5 +1,9 @@
 # Full de ruta
 
+## Redisseny 3D de la Nerine
+
+Completat el redisseny 3D de la Nerine (`public/models/nerine-patinatge.glb`) i la regeneració dels seus WebP amb proporcions equilibrades respecte la Bruna i articulacions contínues. Pendent de verificació en Android físic.
+
 ## Aventures incorporades al recorregut principal
 
 La versió 0.101.0 integra les proves aprovades del Sender de Mitjanit i del Turó dels Molins. El cartell il·lustrat del Turó indica la destinació següent, la Plaça de les Parades.

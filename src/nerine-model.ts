@@ -4,7 +4,8 @@ import { asset, embeddedModel } from './assets'
 import { skatingColumns, skatingFrames, skatingGround, skatingMotion, skatingRoutine, skatingSeconds, skatingSpan, skatingStillTime } from './skating-motion'
 
 const modelPath='models/nerine-patinatge.glb'
-const characterScale=4/3
+const characterScale=1.16
+const choreographySpeed=1.65
 
 /** Same articulated model for the live compositor, portrait and offline fallback. */
 export class NerineModel{
@@ -37,12 +38,11 @@ export class NerineModel{
     renderer.toneMapping=T.ACESFilmicToneMapping
     renderer.toneMappingExposure=1.08
 
-    model.scale.set(1.15,1,1.08)
     this.turn.add(model)
-    this.scene.add(this.turn,new T.HemisphereLight('#fff5ed','#a4b4cb',2))
-    const sun=new T.DirectionalLight('#fff2d6',2.2)
+    this.scene.add(this.turn,new T.HemisphereLight('#fff4e2','#adb1bf',2.1))
+    const sun=new T.DirectionalLight('#ffebd0',2.35)
     sun.position.set(-4,7,5);this.scene.add(sun)
-    const rim=new T.DirectionalLight('#d1e8ff',1.3)
+    const rim=new T.DirectionalLight('#d1e8ff',1.4)
     rim.position.set(5,3,-4);this.scene.add(rim)
     this.mixer=new T.AnimationMixer(model)
     this.actions=new Map(animations.map(clip=>[clip.name,this.mixer.clipAction(clip)]))
@@ -69,15 +69,19 @@ export class NerineModel{
     use(phase,before?blend:1)
     this.mixer.update(0)
     this.model.position.y=0
-    this.turn.rotation.y=poster?-.55:skatingMotion(time).yaw
+    this.turn.rotation.y=poster?-.26:skatingMotion(time).yaw
     this.turn.updateMatrixWorld(true)
     const surface=Math.min(...this.feet.map(foot=>this.box.setFromObject(foot).min.y))
     this.model.position.y=this.root.position.y-surface
     if(this.lastSize!==size)this.renderer.setSize(size,size,false)
     if(this.lastTime<0||this.lastPoster!==poster){
-      const elevation=poster?.32:.56
-      this.camera.position.set(0,.87+8*Math.sin(elevation),8*Math.cos(elevation))
-      this.camera.lookAt(0,.87,0)
+      const half=poster?.92:skatingSpan/2
+      this.camera.left=-half;this.camera.right=half;this.camera.top=half;this.camera.bottom=-half
+      this.camera.updateProjectionMatrix()
+      const elevation=poster?.16:.56
+      const lookY=poster?.76:.78
+      this.camera.position.set(0,lookY+8*Math.sin(elevation),8*Math.cos(elevation))
+      this.camera.lookAt(0,lookY,0)
     }
     this.renderer.render(this.scene,this.camera)
     this.lastTime=time
@@ -130,7 +134,7 @@ export class NerineSprite{
   get seconds(){return this.reduced?skatingStillTime:this.time}
   get pose(){return skatingMotion(this.seconds)}
   get frame(){return Math.floor(this.seconds*skatingFrames/skatingSeconds)%skatingFrames}
-  update(dt:number){this.time=(this.time+dt)%skatingSeconds}
+  update(dt:number){this.time=(this.time+dt*choreographySpeed)%skatingSeconds}
   dispose(){
     this.disposed=true
     this.model?.canvas.removeEventListener('webglcontextlost',this.onLost)
@@ -149,7 +153,7 @@ export class NerineSprite{
     c.fill()
     if(this.model){
       const size=Math.min(768,Math.ceil(span*density/32)*32)
-      const time=Math.floor(this.seconds*24)/24
+      const time=Math.floor(this.seconds*30)/30
       c.drawImage(this.model.render(time,size),left,top,span,span)
     }else if(this.atlas){
       const side=this.atlas.naturalWidth/skatingColumns

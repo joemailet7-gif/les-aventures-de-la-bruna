@@ -1,5 +1,9 @@
 # Les aventures de la Bruna
 
+## Millora 3D i proporcions de la Nerine (patins de rodes)
+
+La Nerine de la pista de patins de rodes s’ha redissenyat en 3D (`art/genera-nerine.mjs`, `public/models/nerine-patinatge.glb`) amb proporcions més naturals i una mida ajustada a la de la Bruna (lleugerament més alta), sense separacions a les cames ni als braços i amb un estil de conte més acurat conservant el cabell rosset amb monyo alt, el maillot vermell-a-negre amb faldilleta i els patins de quatre rodes.
+
 ## Redisseny dels botons del menú principal
 
 Els botons del menú principal s’han renovat amb taulons arrodonits de fusta tallada, rivet daurat, reblons als extrems, sanefa botànica gravada a la dreta i medallons circulars il·lustrats amb fulles verdes (brúixola per **Aventura**, peça de trencaclosques per **Jocs**, llibre obert per **Catàleg**, llit per **Habitació**, roda dentada per **Opcions** i fletxa de retorn per **Sortir**), juntament amb el cartell d’inici i la píndola verda i daurada d’**Administració** (`src/menu-icons.ts`, `src/game-menu.ts` i `src/game-menu.css`).

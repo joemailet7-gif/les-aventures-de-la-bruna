@@ -3,7 +3,7 @@ export const skatingSeconds=20
 export const skatingFrames=360
 export const skatingColumns=18
 export const skatingSpan=2.8
-export const skatingGround=.5+.87*Math.cos(.56)/skatingSpan
+export const skatingGround=.5+.78*Math.cos(.56)/skatingSpan
 export const skatingStillTime=16.5
 
 export const skatingRoutine=[

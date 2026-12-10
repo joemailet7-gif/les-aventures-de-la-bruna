@@ -1,5 +1,9 @@
 # Guia tècnica
 
+## Generació i renderització de la Nerine
+
+`art/models/nerine-patinatge-original.glb` conserva les cinc animacions originals (`lliscament`, `pirueta`, `angel`, `salt`, `salutacio`). `node art/genera-nerine.mjs` reconstrueix `public/models/nerine-patinatge.glb` amb la nova geometria articulada sense escletxes i reescala les translacions animades. `src/nerine-model.ts` i `src/skating-motion.ts` comparteixen la càmera (`lookY = 0.78`, `characterScale = 1.16`) per al renderitzador en viu i `art/render-nerine.ts`.
+
 ## Desament del molí i edició autocontinguda
 
 `Progress.mill` desa els nou reptes, les peces a mig encaixar i la pàgina del llibre. El camp `workshop` manté els sis passos de progrés que fa servir el mapa i l’economia. Les partides antigues s’adapten amb `adventureMill`. L’empaquetador omet els fitxers de la Bruna alternativa i els recursos de les proves descartades.
