@@ -743,6 +743,17 @@ export class BernatCartModel {
     this.cart.cargo2.visible = pose.cart.cargoStage >= 2
     this.cart.cargo3.visible = pose.cart.cargoStage >= 3
 
+    const p = pose.cart.cargoPop
+    const popScale =
+      p >= 1
+        ? 1
+        : p <= 0
+          ? 0.01
+          : 0.2 + 0.8 * (p * p * (3 - 2 * p)) + Math.sin(p * Math.PI) * 0.16
+    this.cart.cargo1.scale.setScalar(pose.cart.cargoStage === 1 ? popScale : 1)
+    this.cart.cargo2.scale.setScalar(pose.cart.cargoStage === 2 ? popScale : 1)
+    this.cart.cargo3.scale.setScalar(pose.cart.cargoStage === 3 ? popScale : 1)
+
     const bx = (pose.bernat.x - pose.anchor.x) * WORLD_TO_MODEL
     const bz = (pose.bernat.y - pose.anchor.y) * WORLD_TO_MODEL
     this.bernat.root.position.set(bx, 0, bz)

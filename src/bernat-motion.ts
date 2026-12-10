@@ -8,9 +8,11 @@ export const bernatElevation = 0.56
 export const bernatGround = 0.5 + (bernatLookY * Math.cos(bernatElevation)) / bernatSpan
 export const bernatScale = 1.08
 
-export const loadPhaseSeconds = 1.35
-export const pushSeconds = [3.6, 4.4, 2.4] as const
-export const parkSeconds = 0.95
+export const loadFlySeconds = 2.15
+export const loadLandAt = 1.95
+export const loadPhaseSeconds = 3.25
+export const pushSeconds = [6.2, 7.8, 4.4] as const
+export const parkSeconds = 1.45
 
 export type BernatAction = 'wait' | 'wave' | 'load' | 'grab' | 'push' | 'park' | 'cheer'
 
@@ -23,6 +25,7 @@ export interface BernatCartPose {
     wheelAngle: number
     bounce: number
     cargoStage: 0 | 1 | 2 | 3
+    cargoPop: number
   }
   bernat: {
     x: number
@@ -202,6 +205,7 @@ export function sampleBernatIdle(
       wheelAngle: stage * 2.4,
       bounce: 0,
       cargoStage: stage,
+      cargoPop: 1,
     },
     bernat: {
       x: stop.wait.x,
@@ -247,11 +251,13 @@ export function sampleBernatReveal(
   const baseWheels = stageIndex * 2.4
 
   if (t < loadPhaseSeconds) {
-    const loadRatio = t / loadPhaseSeconds
-    const cargoLoaded = t >= 0.65
-    const bounce = cargoLoaded ? Math.sin(clamp01((t - 0.65) / 0.26) * Math.PI) * 0.08 : 0
+    const cargoLoaded = t >= loadLandAt
+    const popElapsed = t - loadLandAt
+    const cargoPop = cargoLoaded ? clamp01(popElapsed / 0.6) : 1
+    const bounce = cargoLoaded ? Math.sin(clamp01(popElapsed / 0.42) * Math.PI) * 0.095 : 0
+    const grabStart = 2.25
 
-    if (t < 0.75) {
+    if (t < grabStart) {
       const lookCartYaw = Math.atan2(from.cart.x - from.wait.x, from.cart.y - from.wait.y)
       return {
         cart: {
@@ -262,6 +268,7 @@ export function sampleBernatReveal(
           wheelAngle: baseWheels,
           bounce,
           cargoStage: cargoLoaded ? nextStage : stageIndex,
+          cargoPop,
         },
         bernat: {
           x: from.wait.x,
@@ -272,7 +279,7 @@ export function sampleBernatReveal(
           lean: 0,
           headYaw: 0,
           blink: false,
-          armLift: smooth(t / 0.45) * 0.65,
+          armLift: smooth(t / 1.1) * 0.72,
         },
         anchor: {
           x: (from.cart.x + from.wait.x) * 0.5,
@@ -281,7 +288,7 @@ export function sampleBernatReveal(
       }
     }
 
-    const grabT = smooth((t - 0.75) / (loadPhaseSeconds - 0.75))
+    const grabT = smooth((t - grabStart) / (loadPhaseSeconds - grabStart))
     const bx = lerp(from.wait.x, grabPoint.x, grabT)
     const by = lerp(from.wait.y, grabPoint.y, grabT)
     const byaw = lerpAngle(
@@ -289,16 +296,17 @@ export function sampleBernatReveal(
       from.cartYaw,
       grabT,
     )
-    const lift = smooth((loadRatio - 0.72) / 0.28)
+    const lift = smooth((t - (grabStart + 0.3)) / (loadPhaseSeconds - (grabStart + 0.3)))
     return {
       cart: {
         x: from.cart.x,
         y: from.cart.y,
-        yaw: lerpAngle(from.cartYaw, startMove.yaw, grabT * 0.5),
+        yaw: lerpAngle(from.cartYaw, startMove.yaw, grabT * 0.45),
         lift,
         wheelAngle: baseWheels,
         bounce,
         cargoStage: nextStage,
+        cargoPop,
       },
       bernat: {
         x: bx,
@@ -309,7 +317,7 @@ export function sampleBernatReveal(
         lean: grabT * 0.14,
         headYaw: 0,
         blink: false,
-        armLift: 0.45,
+        armLift: 0.45 + 0.35 * grabT,
       },
       anchor: {
         x: (from.cart.x + bx) * 0.5,
@@ -329,7 +337,7 @@ export function sampleBernatReveal(
           ? lerpAngle(sampled.yaw, to.cartYaw, (pushT - 0.85) / 0.15)
           : sampled.yaw
     const behind = handleBehindCart(sampled, yawBlend)
-    const stridePhase = sampled.distance * 4.8
+    const stridePhase = sampled.distance * 4.4
     return {
       cart: {
         x: sampled.x,
@@ -339,6 +347,7 @@ export function sampleBernatReveal(
         wheelAngle: baseWheels + sampled.distance * 2.8,
         bounce: Math.abs(Math.sin(stridePhase)) * 0.015,
         cargoStage: nextStage,
+        cargoPop: 1,
       },
       bernat: {
         x: behind.x,
@@ -374,6 +383,7 @@ export function sampleBernatReveal(
       wheelAngle: baseWheels + endMove.total * 2.8,
       bounce: 0,
       cargoStage: nextStage,
+      cargoPop: 1,
     },
     bernat: {
       x: bx,

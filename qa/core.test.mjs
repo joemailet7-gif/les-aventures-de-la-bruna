@@ -80,7 +80,7 @@ import { chapterMatches, chapterSize, chapterStation, garden, workshop } from '.
 import { basketRounds } from '../src/baskets'
 import { market, marketPrice, marketTarget, paymentTotal, marketHint, marketPayment } from '../src/market'
 import { adventureMarket, marketCartPos, marketEntrancePos, marketExitPos, marketScaleAnswer, marketScaleMatches, marketScaleOrder, marketStages, marketSteps, scaleEmptyLabel } from '../src/market-mission'
-import { bernatLegPoints, bernatRevealDuration, bernatStop, sampleBernatIdle, sampleBernatReveal } from '../src/bernat-motion'
+import { bernatLegPoints, bernatRevealDuration, bernatStop, loadLandAt, sampleBernatIdle, sampleBernatReveal } from '../src/bernat-motion'
 import { marketBookClue } from '../src/market-trail-emblem'
 import { marketAmbient } from '../src/market-ambient'
 import { unlockedBookChapters } from '../src/adventure-book'
@@ -3345,10 +3345,14 @@ test('en Bernat i el carro progressiu avancen en tres fases pel camí del mercat
 
   for(let stage=0;stage<3;stage++){
     const total=bernatRevealDuration(stage,false)
-    assert.ok(total>=4.5,`la marxa amb carro de la fase ${stage} té un ritme pausat (${total.toFixed(2)}s)`)
+    assert.ok(total>=9.0,`la marxa amb carro de la fase ${stage} té un ritme pausat (${total.toFixed(2)}s)`)
     const startPose=sampleBernatReveal(stage,0.1,{x:0,y:5},false)
     assert.equal(startPose.bernat.action,'load')
     assert.equal(startPose.cart.cargoStage,stage)
+
+    const popPose=sampleBernatReveal(stage,loadLandAt+0.15,{x:0,y:5},false)
+    assert.equal(popPose.cart.cargoStage,stage+1)
+    assert.ok(popPose.cart.cargoPop>0&&popPose.cart.cargoPop<1,'la càrrega nova fa efecte pop en entrar al carro')
 
     const midPose=sampleBernatReveal(stage,total*0.55,{x:0,y:5},false)
     assert.equal(midPose.bernat.action,'push')
@@ -3362,6 +3366,7 @@ test('en Bernat i el carro progressiu avancen en tres fases pel camí del mercat
     assert.equal(endPose.bernat.x,stops[stage+1].wait.x)
     assert.equal(endPose.bernat.y,stops[stage+1].wait.y)
     assert.equal(endPose.cart.lift,0)
+    assert.equal(endPose.cart.cargoPop,1)
 
     assert.equal(bernatRevealDuration(stage,true),0.35)
     const reducedEnd=sampleBernatReveal(stage,0.35,{x:0,y:5},true)

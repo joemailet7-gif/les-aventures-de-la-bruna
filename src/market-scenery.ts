@@ -1,5 +1,5 @@
 import { asset } from './assets'
-import { bernatStop } from './bernat-motion'
+import { bernatStop, loadFlySeconds, loadLandAt } from './bernat-motion'
 import { MarketCharacters } from './market-characters'
 import {
   marketExitPos,
@@ -17,7 +17,6 @@ type Point = { x: number; y: number }
 type Project = (x: number, y: number) => Point
 
 const TWO_PI = Math.PI * 2
-const FLY_CARGO_SECONDS = 0.72
 const EXIT_SIGN_WIDTH = 1.62
 
 const clamp = (n: number) => Math.max(0, Math.min(1, n))
@@ -97,7 +96,7 @@ export class MarketScenery {
     if (reduced || this.revealingStage === -1) return undefined
     const total = this.characters.revealDuration(this.revealingStage, false)
     const t = this.revealElapsed / total
-    const amount = ease(t * 5.0) * (1 - ease((t - 0.86) * 7.0))
+    const amount = ease(t * 7.5) * (1 - ease((t - 0.9) * 10.0))
     const anchor = this.characters.pose.anchor
     return { amount, x: anchor.x, y: anchor.y }
   }
@@ -268,6 +267,30 @@ export class MarketScenery {
     c.restore()
   }
 
+  private drawStar(c: CanvasRenderingContext2D, x: number, y: number, r: number) {
+    c.beginPath()
+    c.moveTo(x - r, y)
+    c.quadraticCurveTo(x, y - r * 0.18, x, y - r * 1.2)
+    c.quadraticCurveTo(x, y - r * 0.18, x + r, y)
+    c.quadraticCurveTo(x, y + r * 0.18, x, y + r * 1.2)
+    c.quadraticCurveTo(x, y + r * 0.18, x - r, y)
+    c.fill()
+  }
+
+  private cargoArcPoint(stage: 0 | 1 | 2, t: number): Point {
+    const source =
+      stage === 0
+        ? marketWorld(818 / 1254, 622 / 1254)
+        : stage === 1
+          ? marketWorld(425 / 1254, 512 / 1254)
+          : marketStages[2].point
+    const cart = this.characters.pose.cart
+    return {
+      x: source[0] + (cart.x - source[0]) * t,
+      y: source[1] + (cart.y - source[1]) * t - Math.sin(t * Math.PI) * 1.55,
+    }
+  }
+
   private drawFlyingCargo(
     c: CanvasRenderingContext2D,
     point: Project,
@@ -277,33 +300,142 @@ export class MarketScenery {
     if (reduced || this.revealingStage === -1) return
     const img = this.cargoSprites[this.revealingStage]
     if (!img.complete || !img.naturalWidth) return
-    const progress = clamp(this.revealElapsed / FLY_CARGO_SECONDS)
+    const progress = clamp(this.revealElapsed / loadFlySeconds)
     if (progress >= 1) return
 
     const t = ease(progress)
-    const source =
-      this.revealingStage === 0
-        ? marketWorld(818 / 1254, 622 / 1254)
-        : this.revealingStage === 1
-          ? marketWorld(425 / 1254, 512 / 1254)
-          : marketStages[2].point
-    const cart = this.characters.pose.cart
-    const x = source[0] + (cart.x - source[0]) * t
-    const y = source[1] + (cart.y - source[1]) * t - Math.sin(t * Math.PI) * 1.1
-    const p = point(x, y)
-    const w = scale * 0.92 * (1 - 0.14 * t)
+    const pos = this.cargoArcPoint(this.revealingStage, t)
+    const p = point(pos.x, pos.y)
+    const arcScale = 1 + 0.14 * Math.sin(progress * Math.PI) - 0.22 * ease((progress - 0.78) / 0.22)
+    const w = scale * 0.98 * arcScale
     const h = (w * img.naturalHeight) / img.naturalWidth
+    const alpha = Math.min(1, progress * 4.5) * (progress > 0.86 ? (1 - progress) / 0.14 : 1)
+
     c.save()
-    c.globalAlpha = Math.min(1, progress * 3.5) * (progress > 0.85 ? (1 - progress) / 0.15 : 1)
-    c.drawImage(img, p.x - w / 2, p.y - h * 0.65, w, h)
-    paintFirefly(
-      c,
-      this.glyph,
-      { x: p.x + w * 0.22, y: p.y - h * 0.3 },
-      scale * 0.34,
-      0.9,
-      t * 4,
-    )
+    // Estela màgica daurada darrere la càrrega
+    for (let i = 1; i <= 12; i++) {
+      const lag = clamp(progress - i * 0.032)
+      if (lag <= 0) continue
+      const lt = ease(lag)
+      const lp = point(
+        this.cargoArcPoint(this.revealingStage, lt).x + Math.sin(i * 2.1 + progress * 12) * 0.06,
+        this.cargoArcPoint(this.revealingStage, lt).y + Math.cos(i * 1.7 + progress * 10) * 0.05,
+      )
+      const fade = (1 - i / 13) * alpha
+      c.globalAlpha = fade * 0.82
+      c.fillStyle = i % 2 === 0 ? '#ffe799' : '#fff8d4'
+      const r = scale * (0.045 - i * 0.0028)
+      if (i % 3 === 0) this.drawStar(c, lp.x, lp.y - scale * 0.22, r * 1.8)
+      else {
+        c.beginPath()
+        c.arc(lp.x, lp.y - scale * 0.22, Math.max(1.5, r), 0, TWO_PI)
+        c.fill()
+      }
+    }
+
+    // Halo càlid darrere el conjunt flotant
+    c.globalAlpha = alpha
+    const halo = c.createRadialGradient(p.x, p.y - h * 0.28, 0, p.x, p.y - h * 0.28, w * 0.72)
+    halo.addColorStop(0, 'rgba(255, 232, 148, 0.52)')
+    halo.addColorStop(0.55, 'rgba(255, 212, 108, 0.22)')
+    halo.addColorStop(1, 'rgba(255, 212, 108, 0)')
+    c.fillStyle = halo
+    c.beginPath()
+    c.arc(p.x, p.y - h * 0.28, w * 0.72, 0, TWO_PI)
+    c.fill()
+
+    // Balanceig suau de la càrrega mentre vola
+    c.save()
+    c.translate(p.x, p.y - h * 0.22)
+    c.rotate(Math.sin(progress * Math.PI * 3) * 0.09)
+    c.drawImage(img, -w / 2, -h * 0.43, w, h)
+    c.restore()
+
+    // Tres cuques de llum guiant la càrrega fins al carro
+    for (let k = 0; k < 3; k++) {
+      const ang = progress * 6.5 + (k * TWO_PI) / 3
+      const fx = p.x + Math.cos(ang) * w * 0.48
+      const fy = p.y - h * 0.28 + Math.sin(ang * 1.3) * h * 0.28
+      paintFirefly(c, this.glyph, { x: fx, y: fy }, scale * 0.3, 0.92, ang)
+    }
+    c.restore()
+  }
+
+  private drawLoadBurst(
+    c: CanvasRenderingContext2D,
+    point: Project,
+    scale: number,
+    reduced: boolean,
+  ) {
+    if (reduced || this.revealingStage === -1) return
+    const age = this.revealElapsed - loadLandAt
+    if (age < 0 || age > 0.95) return
+    const t = clamp(age / 0.95)
+    const cart = this.characters.pose.cart
+    const p = point(cart.x, cart.y)
+    const cy = p.y - scale * 0.56
+
+    c.save()
+    // Resplendor i anell expansiu en encaixar la càrrega al carro
+    const ringR = scale * (0.25 + ease(t) * 1.15)
+    c.strokeStyle = `rgba(255, 226, 138, ${(1 - t) * 0.85})`
+    c.lineWidth = Math.max(2, scale * 0.045 * (1 - t * 0.6))
+    c.beginPath()
+    c.ellipse(p.x, cy, ringR, ringR * 0.48, 0, 0, TWO_PI)
+    c.stroke()
+
+    const glow = c.createRadialGradient(p.x, cy, 0, p.x, cy, scale * 0.9)
+    glow.addColorStop(0, `rgba(255, 236, 164, ${(1 - t) * 0.55})`)
+    glow.addColorStop(1, 'rgba(255, 236, 164, 0)')
+    c.fillStyle = glow
+    c.beginPath()
+    c.arc(p.x, cy, scale * 0.9, 0, TWO_PI)
+    c.fill()
+
+    // 14 espurnes daurades sortint del carro
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * TWO_PI + 0.25
+      const dist = scale * (0.18 + ease(t) * (0.68 + (i % 3) * 0.16))
+      const sx = p.x + Math.cos(a) * dist
+      const sy = cy + Math.sin(a) * dist * 0.55 - t * scale * 0.32
+      c.globalAlpha = (1 - t) * 0.95
+      c.fillStyle = i % 2 === 0 ? '#fff9d6' : '#ffd978'
+      this.drawStar(c, sx, sy, scale * (0.048 + (i % 2) * 0.022) * (1 - t * 0.4))
+    }
+    c.restore()
+  }
+
+  private drawPushTrail(
+    c: CanvasRenderingContext2D,
+    point: Project,
+    scale: number,
+    reduced: boolean,
+  ) {
+    if (reduced || this.revealingStage === -1) return
+    const pose = this.characters.pose
+    if (pose.bernat.action !== 'push') return
+    const p = point(pose.cart.x, pose.cart.y)
+    const dirX = Math.sin(pose.cart.yaw)
+    const dirY = Math.cos(pose.cart.yaw)
+
+    c.save()
+    for (let i = 0; i < 5; i++) {
+      const cycle = ((this.elapsed * 2.2 + i * 0.2) % 1)
+      const back = 0.22 + cycle * 0.48
+      const jitter = Math.sin(i * 3.1 + this.elapsed * 4) * 0.12
+      const px = p.x - dirX * back * scale + jitter * scale
+      const py = p.y - dirY * back * scale * 0.65
+      c.globalAlpha = (1 - cycle) * 0.36
+      c.fillStyle = 'rgba(225, 200, 155, 0.9)'
+      c.beginPath()
+      c.arc(px, py, scale * (0.04 + cycle * 0.055), 0, TWO_PI)
+      c.fill()
+      if (i < 2) {
+        c.globalAlpha = (1 - cycle) * 0.55
+        c.fillStyle = '#ffe599'
+        this.drawStar(c, px, py - scale * 0.08, scale * 0.032)
+      }
+    }
     c.restore()
   }
 
@@ -322,10 +454,26 @@ export class MarketScenery {
       ...this.characters.layers(c, point, scale, this.elapsed, reduced, scene),
     ]
 
-    if (this.revealingStage !== -1 && this.revealElapsed < FLY_CARGO_SECONDS) {
+    if (this.revealingStage !== -1 && this.revealElapsed < loadFlySeconds) {
       entries.push({
         y: this.characters.pose.cart.y + 0.6,
         draw: () => this.drawFlyingCargo(c, point, scale, reduced),
+      })
+    }
+    if (
+      this.revealingStage !== -1 &&
+      this.revealElapsed >= loadLandAt &&
+      this.revealElapsed <= loadLandAt + 0.95
+    ) {
+      entries.push({
+        y: this.characters.pose.cart.y + 0.65,
+        draw: () => this.drawLoadBurst(c, point, scale, reduced),
+      })
+    }
+    if (this.revealingStage !== -1 && this.characters.pose.bernat.action === 'push') {
+      entries.push({
+        y: this.characters.pose.cart.y - 0.05,
+        draw: () => this.drawPushTrail(c, point, scale, reduced),
       })
     }
 
