@@ -1,7 +1,7 @@
 export const defaultMusic='soundtrack'
 export const defaultMusicVolume=20
 export const menuMusicScale=.75
-export const maxMusicGain=.45
+export const maxMusicGain=.20
 export function normalizeMusicVolume(value:unknown):number{
   return typeof value==='number'&&Number.isFinite(value)?Math.min(100,Math.max(0,Math.round(value))):defaultMusicVolume
 }
