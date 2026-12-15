@@ -1,5 +1,5 @@
 import { forestStoryStart, forestGate, glaZone, lakeRoute, startsAtForestDoor } from './lake-story'
-import { nightPassage, stageAvailable } from './interstage'
+import { stageAvailable } from './interstage'
 import { groveProgress, isGrove, type GroveId } from './grove-def'
 import { transformationZones } from './transformation-registry'
 import { readTransformation, type Transformations, type TransformationZone } from './transformations'
@@ -20,6 +20,7 @@ import { assignedGame, nativeExercise, portableGame, portableRound } from './gam
 import { fieldGames, readFieldLearning, type FieldAttempt, type FieldLearning } from './field-games'
 import { adventureMill, hillRounds, type HillProgress } from './mill-hill-progress'
 import { adventureMarket, marketLegacySteps, marketScaleMatches, marketScaleOrder, marketSteps, type MarketMissionState } from './market-mission'
+import { adventureOrchard, orchardSteps, type OrchardMissionState } from './orchard-mission'
 
 const attemptGroups=['bridge','baskets',...regionIds] as const
 export type AttemptGroup=typeof attemptGroups[number]
@@ -46,6 +47,7 @@ export interface Progress {
   market: number
   marketMission?: MarketMissionState
   orchard: number
+  orchardMission?: OrchardMissionState
   football: number
   tower: number
   mountain:number
@@ -69,7 +71,6 @@ export interface Progress {
   story?: StoryEvent[]
   transformations?: Transformations
   grove?: GroveId
-  atNightPassage?: true
   region: NewChapter|null
 }
 const fresh:Progress = {version:2,legacyCredit:0,variant:0,challengeCoins:0,misses:{},solved:0,reward:false,muted:false,music:defaultMusic,musicVolume:defaultMusicVolume,help:0,baskets:0,garden:0,workshop:0,market:0,orchard:0,football:0,tower:0,mountain:0,words:0,caves:0,festival:0,hockey:0,space:0,skating:0,trial:0,serpent:0,sudoku:0,region:null,story:forestStoryStart()}
@@ -126,6 +127,7 @@ function decode(raw: string|null): Progress {
     }
     if(garden===chapterSize.garden&&(parsed.mill||workshop>0))p.mill=adventureMill(parsed.mill,workshop)
     if(workshop===chapterSize.workshop&&(parsed.marketMission||market>0))p.marketMission=adventureMarket(parsed.marketMission,market)
+    if(market===chapterSize.market&&(parsed.orchardMission||orchard>0))p.orchardMission=adventureOrchard(parsed.orchardMission,orchard,baskets)
     for(const group of attemptGroups){
       const limit=group==='bridge'?challengeCount:group==='baskets'?basketRounds.length:chapterSize[group]
       const step=group==='bridge'?p.solved:p[group]
@@ -168,8 +170,12 @@ function decode(raw: string|null): Progress {
     const region=regionIds.find(id=>id===parsed.region)
     if(lakeRoute(p)&&(p.garden>0||region==='garden')&&!p.story?.includes('sender-creuat'))p.story=[...(p.story??[]),'sender-creuat']
     if(region&&stageAvailable(region,p))p.region=region
-    if(parsed.atNightPassage===true&&!p.region&&stageAvailable(nightPassage,p))p.atNightPassage=true
-    if(isGrove(parsed.grove)&&groveProgress(p,parsed.grove))p.grove=parsed.grove
+    else if(parsed.atNightPassage===true&&stageAvailable('garden',p))p.region='garden'
+    else if(lakeRoute(p)&&parsed.grove==='branques'){
+      if(stageAvailable('orchard',p))p.region='orchard'
+      else if(stageAvailable('market',p))p.region='market'
+    }
+    else if(!lakeRoute(p)&&isGrove(parsed.grove)&&groveProgress(p,parsed.grove))p.grove=parsed.grove
     return p
   } catch {
     return {...fresh}
@@ -230,6 +236,19 @@ export class Save {
     const market=marketLegacySteps(solved)
     return this.complete('market',{marketMission:{...state,welcomed:true,solved,cartStage},market},skipped)
   }
+  setOrchardMission(orchardMission:OrchardMissionState){
+    this.refresh()
+    if(!unlocked('orchard',this.current))return
+    const clean=adventureOrchard(orchardMission,this.current.orchard,this.current.baskets)
+    const patch:Partial<Progress>={orchardMission:clean}
+    if(clean.solved>=orchardSteps&&(clean.clueSeen||clean.bookUnlocked)){
+      patch.baskets=Math.max(this.current.baskets,basketRounds.length)
+      const story=new Set<StoryEvent>(this.current.story??[])
+      story.add('reunion');story.add('gla-trobada');story.add('gla-company')
+      patch.story=[...story]
+    }
+    this.update(patch)
+  }
   private persist() {
     if(this.temporary)return true
     try {
@@ -283,10 +302,9 @@ export class Save {
   }
   private canTransform(zone:TransformationZone){
     if(this.current.solved!==challengeCount)return false
-    if(zone.id===nightPassage)return this.current.atNightPassage===true&&stageAvailable(nightPassage,this.current)
+    if(zone.id==='night-passage'||zone.id===glaZone.id)return false
     if(zone.id===forestGate.id)return lakeRoute(this.current)&&this.current.story?.includes('roc-trobat')===true
-    if(zone.id===glaZone.id)return lakeRoute(this.current)&&stageAvailable('branques',this.current)&&this.current.story?.includes('gla-trobada')===true
-    return !isGrove(zone.id)||groveProgress(this.current,zone.id)
+    return !isGrove(zone.id)||(!lakeRoute(this.current)&&groveProgress(this.current,zone.id))
   }
   finishTransformation(zone:TransformationZone,id:string,answer:string,skipped=false){
     this.refresh()
@@ -366,7 +384,10 @@ export class Save {
     const level=index<3?0:1
     const {solution}=arcadePuzzle(level,index+this.current.variant*6)
     if(!skipped&&(board.length!==solution.length||!solution.every((n,i)=>n===board[i])))return false
-    return this.complete('orchard',{orchard:index+1},skipped)
+    const prev=adventureOrchard(this.current.orchardMission,this.current.orchard,this.current.baskets)
+    const solved=index+1
+    const stage=Math.min(3,Math.floor(solved/2)) as 0|1|2|3
+    return this.complete('orchard',{orchard:solved,orchardMission:{...prev,welcomed:true,solved,stage}},skipped)
   }
   finishSudoku(level:number,board:readonly number[],skipped=false) {
     this.refresh()
@@ -517,17 +538,11 @@ export class Save {
   }
   setRegion(region:NewChapter|null) {
     this.refresh()
-    if(!region||stageAvailable(region,this.current))this.update({region,grove:undefined,atNightPassage:undefined})
+    if(!region||stageAvailable(region,this.current))this.update({region,grove:undefined})
   }
   setGrove(grove:GroveId){
     this.refresh()
-    if(groveProgress(this.current,grove))this.update({region:null,grove,atNightPassage:undefined})
-  }
-  setNightPassage(){
-    this.refresh()
-    if(!stageAvailable(nightPassage,this.current))return false
-    this.update({region:null,grove:undefined,atNightPassage:true})
-    return true
+    if(!lakeRoute(this.current)&&groveProgress(this.current,grove))this.update({region:null,grove})
   }
   seeStory(event:StoryEvent){
     this.refresh()

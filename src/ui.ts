@@ -2,8 +2,7 @@ import { shopRoomMarkup } from './shop-room-markup'
 import { glaArtPath, rocArtPath } from './companion-images'
 import { mountMillRepair } from './mill-repair-panel'
 import type { MillRepair, MillStation } from './mill-repair'
-import { glaZone, mapConversation } from './lake-story'
-import { compassPuzzle, forestCipherPuzzle, forestLockPuzzle, foundMap } from './lake-puzzles'
+import { forestCipherPuzzle, forestLockPuzzle } from './lake-puzzles'
 import { groveZones, modernRoute, type GroveId } from './grove-def'
 import { grovePuzzle } from './grove-puzzle'
 import { lightwood, lightwoodCount, lightwoodSeries } from './lightwood-def'
@@ -50,7 +49,7 @@ import { basketCounts, basketRounds, basketsReady } from './baskets'
 import { journalPage } from './journal'
 import { bindTrailMap, trailMap } from './trail-map'
 import { mapLayout, mapTravelPoint, mapTravelStops } from './map-layout'
-import { nightPassage, nightPassageName, storyStages, type Stage } from './interstage'
+import { storyStages, type Stage } from './interstage'
 import { asset } from './assets'
 import { fieldCatalog, mountFieldGame, type FieldScope } from './field-interface'
 import { type FieldAttempt, type FieldId } from './field-games'
@@ -66,6 +65,7 @@ import type { MillHillProgress } from './mill-hill-progress'
 import { mountMarketScale } from './market-scale-ui'
 import { bernatPortraitUrl } from './bernat-model'
 import { marketStages, marketSteps } from './market-mission'
+import { adventureOrchard, orchardStages, orchardSteps } from './orchard-mission'
 import type { DialogueLine } from './mission-system'
 
 export const modes = ['loading','play','dialogue','roc-intro','marc-intro','marc-rescue','abril-intro','mountain-intro','festival-intro','hockey-intro','space-intro','skating-intro','trial-intro','serpent-intro','challenge','building','cross','chest','reward','wallet','cottage','decor-room','journal','travel','squirrel','baskets','basket-reward','sudoku','sudoku-reward','chapter','chapter-reward','field-game','pause','story','valley-book-prelude','film','error'] as const
@@ -493,11 +493,11 @@ export class UI {
   }
 
 
-  groveScene(id:GroveId,clearing=false){
+  groveScene(id:GroveId){
     this.setRegion(null)
     this.host.style.visibility='hidden'
     this.regionHost.hidden=false
-    $(this.root,'.location span').textContent=clearing?glaZone.title:groveZones[id].title
+    $(this.root,'.location span').textContent=groveZones[id].title
     $(this.root,'.game').dataset.region=id
   }
   doorChallenge(index:number,validate:(answer:string)=>boolean,sound:(index:number)=>void){
@@ -515,25 +515,6 @@ export class UI {
       $(puzzle,'.lock-board').inert=true
       $(puzzle,'.lock-progress').textContent='Prova completada. El candau s’ha obert!'
     }else $(puzzle,'.storybook-feedback').textContent='Prova completada. Segueix la llum per començar.'
-  }
-  lostMap(variant:number,validate:(answer:string)=>boolean){
-    this.panel('compass','La brúixola del mapa perdut','<div class="lake-puzzle"></div>','lake-puzzle-panel',false)
-    const board=$(this.modal,'.lake-puzzle')
-    prepareStorybook(board,'lost-map')
-    compassPuzzle(board,variant,validate)
-  }
-  discoveredMap(close:()=>void){
-    this.panel('compass','El mapa del bosc',`${foundMap()}<p class="grove-speaker"></p><p class="grove-line" aria-live="polite"></p><button type="button" class="primary map-next">Continua</button>`,'grove-story map-cinematic',false)
-    let index=0
-    const button=$<HTMLButtonElement>(this.modal,'.map-next')
-    const render=()=>{
-      $(this.modal,'.grove-speaker').textContent=mapConversation[index].speaker
-      $(this.modal,'.grove-line').textContent=mapConversation[index].text
-      button.textContent=index===mapConversation.length-1?'Seguim el mapa':'Continua'
-      this.modal.classList.toggle('map-closeup',index>=1)
-    }
-    button.onclick=()=>{if(++index===mapConversation.length)close();else render()}
-    render()
   }
   forestOpening(){
     const curtain=document.createElement('div')
@@ -570,17 +551,6 @@ export class UI {
     this.regionHost.classList.add('lightwood-active')
     $(this.root,'.location span').textContent=lightwood.title
     $(this.root,'.game').dataset.region=lightwood.id
-  }
-  passageScene(){
-    this.lightwoodScene()
-    $(this.root,'.location span').textContent=nightPassageName
-    $(this.root,'.game').dataset.region=nightPassage
-    const back=this.regionMarkers.south
-    back.setAttribute('aria-label','Torna al Bosc dels Nombres')
-    $(back,'.action-label').textContent='← Torna al bosc'
-    const exit=this.regionMarkers.north
-    exit.setAttribute('aria-label','Entra a la Vall dels Fanalets')
-    $(exit,'.action-label').textContent='Entra a la vall →'
   }
   lightwoodQuestion(index:number,variant:number,coins:number){
     const {title}=lightwood.objectives[index]
@@ -671,23 +641,26 @@ export class UI {
     const lamps=valleyMission?valleyCount(progress.garden,progress.story):0
     const marketMission=region==='market'?progress.marketMission:undefined
     const marketDone=marketMission?marketMission.solved>=marketSteps:steps>=total
+    const orchardMission=region==='orchard'?adventureOrchard(progress.orchardMission,progress.orchard,progress.baskets):undefined
+    const orchardDone=orchardMission?orchardMission.solved>=orchardSteps&&orchardMission.clueSeen:false
     {
       const pos=regionIds.indexOf(region)
       const following=regionIds[pos+1]
       const previous=regionIds[pos-1]
-      const basketsPending=region==='orchard'&&steps===total&&progress.baskets<basketRounds.length
-      const northLocked=marketMission?!marketDone:steps<total||basketsPending
+      const basketsPending=region==='orchard'&&!orchardMission&&steps===total&&progress.baskets<basketRounds.length
+      const northLocked=marketMission?!marketDone:orchardMission?!orchardDone:steps<total||basketsPending
       const marketStage=marketMission&&!marketDone?marketStages[Math.floor(marketMission.solved/3)]:undefined
-      const labels={stop:valleyMission?'Fanalet del camí':marketStage?marketStage.title:basketsPending?'El berenador dels conills':steps===total?'':regions[region].stops[chapterStation(steps)],south:previous?'Torna enrere':'Torna al bosc',north:northLocked?'Camí tancat':following?regions[following].name:'Obre el mapa',house:'Entra a la botiga'}
-      const signs={south:'Inici del camí',north:valleyMission&&!northLocked?'Cartell de la lluna · Segueix el camí':marketMission&&marketDone?'Cartell de l’aglà · Segueix el camí':'Segueix el camí',stop:valleyMission?valleyStages[valleyStage(lamps)].title:marketStage?`${marketStage.title} · ${(marketMission!.solved%3)+1}/3`:basketsPending?'Els cistells de la Gla':`Pedra ${chapterStation(steps)+1} · ${steps%2+1}/2`,house:'Botiga del camí'}
+      const orchardStage=orchardMission&&!orchardDone?orchardStages[Math.min(2,Math.floor(orchardMission.solved/2))]:undefined
+      const labels={stop:valleyMission?'Fanalet del camí':marketStage?marketStage.title:orchardStage?orchardStage.title:basketsPending?'El berenador dels conills':steps===total?'':regions[region].stops[chapterStation(steps)],south:previous?'Torna enrere':'Torna al bosc',north:northLocked?'Camí tancat':following?regions[following].name:'Obre el mapa',house:'Entra a la botiga'}
+      const signs={south:'Inici del camí',north:valleyMission&&!northLocked?'Cartell de la lluna · Segueix el camí':marketMission&&marketDone?'Cartell de l’aglà · Segueix el camí':orchardMission&&orchardDone?'Cartell de la pilota · Segueix el camí':'Segueix el camí',stop:valleyMission?valleyStages[valleyStage(lamps)].title:marketStage?`${marketStage.title} · ${(marketMission!.solved%3)+1}/3`:orchardStage?(orchardMission!.solved>=orchardSteps?orchardStage.title:`${orchardStage.title} · ${(orchardMission!.solved%2)+1}/2`):basketsPending?'Els cistells de la Gla':`Pedra ${chapterStation(steps)+1} · ${steps%2+1}/2`,house:'Botiga del camí'}
       for(const action of regionActions){
         const button=this.regionMarkers[action]
         const label=[signs[action],labels[action]].filter(Boolean).join(' · ')
         button.setAttribute('aria-label',label)
         button.title=label
-        button.classList.toggle('path-lantern-hit',action==='stop'&&!basketsPending&&!marketStage)
-        button.classList.toggle('mill-spot',action==='stop'&&!!marketStage)
-        $(button,'.action-label').textContent=action==='stop'?(valleyMission?'✦ Comparteix la llum':marketStage?`⚖️ ${marketStage.title}`:basketsPending?'Toca per començar':`Juga al repte ${chapterStation(steps)+1}`):action==='south'?'👆 Toca per tornar':action==='north'?(northLocked?'🔒 Camí tancat':'👆 Toca per avançar'):'👆 Entra a la botiga'
+        button.classList.toggle('path-lantern-hit',action==='stop'&&!basketsPending&&!marketStage&&!orchardStage)
+        button.classList.toggle('mill-spot',action==='stop'&&(!!marketStage||!!orchardStage))
+        $(button,'.action-label').textContent=action==='stop'?(valleyMission?'✦ Comparteix la llum':marketStage?`⚖️ ${marketStage.title}`:orchardStage?`🥕 ${orchardStage.title}`:basketsPending?'Toca per començar':`Juga al repte ${chapterStation(steps)+1}`):action==='south'?'👆 Toca per tornar':action==='north'?(northLocked?'🔒 Camí tancat':'👆 Toca per avançar'):'👆 Entra a la botiga'
       }
     }
   }
@@ -808,11 +781,11 @@ export class UI {
       <p>${index?'Encara tenim cistells per preparar. Hi tornem?':'Bruna! He perdut de vista en Roc. Li estava preparant el berenar. M’ajudes amb els cistells?'}</p>
       <button class="primary" data-action="basket-start">${index?'Continua':'Preparem el berenar'} ${icon('arrow',19)}</button><button class="secondary" data-action="resume">Ara no, torna al camí</button></div></div>`, 'squirrel-panel')
   }
-  baskets(index:number,placements:readonly number[],coins:number,practice=false,adventure=false,glaRound?:number) {
+  baskets(index:number,placements:readonly number[],coins:number,practice=false,adventure=false) {
 
     const round=basketRounds[index]
     this.panel('acorn',round.title,`<div class="basket-storybook">
-      <div>${storybookTitle('🌰',glaRound!==undefined?'Els aglans de la Gla':adventure?'Els aglans perduts':round.title,glaRound!==undefined?'La clariana · Ronda '+glaRound+' de 2':adventure?'La cruïlla dels roures · Repte 1':`Cistells · Repte ${index+1} de ${basketRounds.length}`)}${this.prizeRow(coins)}</div>
+      <div>${storybookTitle('🌰',adventure?'Els aglans perduts':round.title,adventure?'La cruïlla dels roures · Repte 1':`Cistells · Repte ${index+1} de ${basketRounds.length}`)}${this.prizeRow(coins)}</div>
       <p class="storybook-inset basket-instruction">${round.instruction}</p><div class="basket-board"></div>
       <p class="basket-status" role="status" tabindex="-1"></p>
       <div class="basket-confirm lab-actions storybook-actions">
@@ -1308,7 +1281,7 @@ export class UI {
       <button class="primary story-next" type="button">Continuem ${icon('arrow',18)}</button>`,'story-clue')
     $<HTMLButtonElement>(this.modal,'.story-next').onclick=onContinue
   }
-  comicTalk(title:string,lines:readonly DialogueLine<'Bruna'|'Roc'|'Comerciant'>[],finish:()=>void){
+  comicTalk(title:string,lines:readonly DialogueLine<'Bruna'|'Roc'|'Comerciant'|'Gla'|'Conill'>[],finish:()=>void){
     this.panel('leaf',title,`<button class="valley-bubble" type="button">
       <img class="valley-speaker-portrait" alt="">
       <span class="valley-bubble-text"><strong></strong><span class="valley-line"></span><span class="valley-next">Continua →</span></span>
@@ -1318,8 +1291,15 @@ export class UI {
     const show=()=>{
       const [speaker,line]=lines[index]
       $<HTMLImageElement>(button,'img').src=speaker==='Roc'?rocArtPath():
-        speaker==='Comerciant'?bernatPortraitUrl():brunaImagePath(brunaFrame(0))
-      $(button,'strong').textContent=speaker==='Roc'?'En Roc':speaker==='Comerciant'?'En Josep':'La Bruna'
+        speaker==='Comerciant'?bernatPortraitUrl():
+        speaker==='Gla'?glaArtPath():
+        speaker==='Conill'?asset('illustrat/memory-conill.png'):
+        brunaImagePath(brunaFrame(0))
+      $(button,'strong').textContent=speaker==='Roc'?'En Roc':
+        speaker==='Comerciant'?'En Josep':
+        speaker==='Gla'?'La Gla':
+        speaker==='Conill'?'Conillet':
+        'La Bruna'
       $(button,'.valley-line').textContent=line
     }
     show()

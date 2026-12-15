@@ -5,12 +5,13 @@ import { adventureMill, hillRounds, MillHillProgress } from './mill-hill-progres
 import { MillHillScenery } from './mill-hill-scenery'
 import './mill-repair.css'
 import { adventureMarket, marketAfterFruits, marketAfterVeggies, marketArrival, marketEnding, marketMissionTitle, marketScaleMatches, marketScaleOrder, marketStages, marketSteps } from './market-mission'
+import { adventureOrchard, orchardAfterBed1, orchardAfterBed2, orchardArrival, orchardEnding, orchardMissionTitle, orchardStages, orchardSteps } from './orchard-mission'
 import { bernatStop } from './bernat-motion'
 import { MarketScenery } from './market-scenery'
+import { OrchardScenery } from './orchard-scenery'
 import { readScene25D } from './scenes-25d'
 import { GroveWorld } from './grove-world'
-import { GlaClearing } from './gla-clearing'
-import { cipherSolved, forestBookTalk, forestGate, forestGateOpen, forestRocTalk, glaBaskets, glaMeeting, glaRound, glaZone, lakeRoute } from './lake-story'
+import { cipherSolved, forestBookTalk, forestGate, forestGateOpen, forestRocTalk, lakeRoute } from './lake-story'
 import { groveCount, groveDone, groveProgress, groveZones, isGrove, joinedFlag, meetingFlag, modernRoute, type GroveId } from './grove-def'
 import './grove.css'
 import './lake-story.css'
@@ -64,7 +65,7 @@ import { SerpentWorld } from './serpent-world'
 import { serpentShopDoor } from './serpent-terrain'
 import { rescueCaptions } from './football-scene'
 import { levelEntrance, levelExit, levelHouse, levelHouseVisual, levelStation, levelStop } from './level-layout'
-import { adjacentStage, nightPassage, stageAvailable, storyStages, visibleStages, type Stage } from './interstage'
+import { adjacentStage, stageAvailable, storyStages, visibleStages, type Stage } from './interstage'
 import { regionIds, unlocked } from './regions'
 import { chapterMatches, chapterSize, chapterStation, workshop, type NewChapter } from './chapters'
 import { sparkMatches, valleyCount, valleyExercise, valleyStage, valleyStages, valleySteps } from './valley-mission'
@@ -80,10 +81,9 @@ import { ForestAudio } from './audio'
 import { activityAt, challengeCount, type Activity } from './math'
 
 const root=document.querySelector<HTMLElement>('#app')!
-const senderPreview=root.dataset.scenePreview==='sender'
 const millPreview=root.dataset.scenePreview==='mill'
 chooseBruna('current',false)
-const previewStage=senderPreview?nightPassage:millPreview?'workshop':undefined
+const previewStage=millPreview?'workshop':undefined
 const playerSave=previewStage
   ?new Save(adventurePreview(previewStage,false,testProgress('forest',false,{variant:0,muted:true,music:'silent'})))
   :new Save()
@@ -95,15 +95,14 @@ let world:GameWorld|undefined
 let regionalWorld:RegionWorld|SerpentWorld|undefined
 let region:NewChapter|null=null
 let mode:Mode='loading'
-let groveWorld:GroveWorld|GlaClearing|undefined
+let groveWorld:GroveWorld|undefined
 let lightWorld:LightwoodWorld|undefined
-let passageWorld:LightwoodWorld|RegionWorld|undefined
-let passageEntry=0
-let passageTarget:'north'|'south'|undefined
 let millApproach:number|'exit'|undefined
 let hillRun:{progress:MillHillProgress;scenery:MillHillScenery}|undefined
 let marketApproach:number|'exit'|undefined
 let marketRun:{scenery:MarketScenery}|undefined
+let orchardApproach:number|'exit'|undefined
+let orchardRun:{scenery:OrchardScenery}|undefined
 let forestOpening=false
 let mapReading:{scene:MapReader;timer?:number}|undefined
 let forestDoorBeat:((dt:number)=>void)|undefined
@@ -199,7 +198,7 @@ const ui=new UI(root,{
     else if(mode==='cottage')arcadeInput('regional-check','',true)
   },
   next,
-  joy:(x,y)=>{if(x||y){audio.start();passageTarget=undefined}(groveWorld??lightWorld??passageWorld??regionalWorld??world)?.setJoystick(x,y)},
+  joy:(x,y)=>{if(x||y)audio.start();(groveWorld??lightWorld??regionalWorld??world)?.setJoystick(x,y)},
 })
 ui.loading()
 ui.progress(save.current)
@@ -213,10 +212,9 @@ function setMode(next:Mode) {
   }
   mode=next
   const free=['play','cross','building'].includes(mode)
-  world?.setPaused(!free||!!region||!!lightWorld||!!groveWorld||!!passageWorld)
+  world?.setPaused(!free||!!region||!!lightWorld||!!groveWorld)
   groveWorld?.setPaused(!free)
   lightWorld?.setPaused(!free)
-  passageWorld?.setPaused(!free)
   regionalWorld?.setPaused(!free)
   if(next!=='marc-intro'&&next!=='marc-rescue'&&regionalWorld instanceof RegionWorld)regionalWorld.clearFootballScene()
   if(next!=='chapter')audio.setChallengeMute(false)
@@ -227,7 +225,7 @@ function setMode(next:Mode) {
       ?'menu'
       :'adventure')
   ui.mode(mode)
-  if(!passageWorld&&!groveWorld&&!lightWorld)ui.objective(mode,save.current,region,regionalWorld instanceof RegionWorld&&regionalWorld.valleyMission)
+  if(!groveWorld&&!lightWorld)ui.objective(mode,save.current,region,regionalWorld instanceof RegionWorld&&regionalWorld.valleyMission)
 }
 function toggleMute() {
   save.mute(!save.current.muted)
@@ -387,6 +385,12 @@ function menuAction(action:string,value:string) {
     const pilot=new Save(progress)
     marketPreviews.set(pilot,value)
     void switchSave(pilot)
+    return
+  }
+  if(action==='test-orchard'&&menuPage==='admin'){
+    mapVisitBase=undefined
+    const progress=adventurePreview('orchard',false,save.current)
+    void switchSave(new Save(progress))
     return
   }
   if((action==='test-start'||action==='test-completed')&&menuPage==='admin'){
@@ -556,10 +560,10 @@ function openJournal(map=false) {
   if(mode==='decor-room'||mode==='cottage')journalInterior=mode
   if(mode==='pause')journalFromMenu=true
   const open=()=>{
-    ui.journal(save.current,map,groveWorld?.id??(passageWorld?nightPassage:region),journalFromMenu)
+    ui.journal(save.current,map,groveWorld?.id??region,journalFromMenu)
     setMode('journal')
   }
-  const scene=groveWorld??lightWorld??passageWorld??regionalWorld??world
+  const scene=groveWorld??lightWorld??regionalWorld??world
   if(!map||!scene||matchMedia('(prefers-reduced-motion: reduce)').matches||!['play','cross'].includes(mode)){open();return}
   const previous=mode
   scene.setPaused(true)
@@ -694,7 +698,7 @@ function pickUpForestLantern(ready?:()=>void){
 function beginThroughGate(){
   if(!world||forestOpening||!forestGateOpen(save.current))return
   if(!hasForestLantern()){pickUpForestLantern(beginThroughGate);return}
-  if(save.current.story?.includes('sender-creuat')){travelTo(nightPassage);return}
+  if(save.current.garden>0||save.current.story?.some(event=>event==='vall-llum'||event==='vall-alba'||event==='sender-creuat')){travelTo('garden');return}
   const current=save
   forestOpening=true
   const scene=world
@@ -707,7 +711,7 @@ function beginThroughGate(){
     forestOpening=false
     scene.scriptMovement(false)
     curtain()
-    if(save===current)travelTo(nightPassage)
+    if(save===current)travelTo('garden')
   },reduced?1050:2950)
 }
 
@@ -719,7 +723,7 @@ function journey(place:Place) {
     ui.notify('Guia la Bruna pel camí i toca la marca quan hi arribis.')
     return
   }
-  if(groveWorld||passageWorld||region||place!==forestTarget(save.current))return
+  if(groveWorld||region||place!==forestTarget(save.current))return
   if(place==='garden'){
     if(!world?.bridge.ready)return
     if(lakeRoute(save.current)&&!save.current.story?.includes('roc-trobat')){world.walkToRoc();return}
@@ -746,7 +750,7 @@ function journey(place:Place) {
 
 function travelTo(stage:Stage){
   if(forestOpening||mapReading?.timer!==undefined)return
-  const from=groveWorld?.id??(passageWorld?nightPassage:region??'forest')
+  const from=groveWorld?.id??region??'forest'
   if(mode==='journal'){
     const base=mapVisitBase??save
     if(!storyStages(base.current).includes(stage))return
@@ -757,8 +761,7 @@ function travelTo(stage:Stage){
           mapVisitBase=undefined
           base.refresh()
           void switchSave(base).then(()=>{
-            if(save!==base||stage===(groveWorld?.id??(passageWorld?nightPassage:region??'forest'))&&!lightWorld)return
-            if(stage===nightPassage){void enterNightPassage();return}
+            if(save!==base||stage===(groveWorld?.id??region??'forest')&&!lightWorld)return
             if(isGrove(stage)){void enterGrove(stage);return}
             enterRegion(stage==='forest'?null:stage,stage==='forest'?'north':'south')
           })
@@ -778,20 +781,18 @@ function travelTo(stage:Stage){
   }
   const allowed=visibleStages(save.current)
   if(lightWorld&&allowed.includes(stage)){
-    if(stage===nightPassage){clearLightwood();void enterNightPassage()}
-    else if(isGrove(stage)){leaveLightwood(null);travelTo(stage)}
+    if(isGrove(stage)){leaveLightwood(null);travelTo(stage)}
     else leaveLightwood(stage==='forest'?null:stage)
     return
   }
   if(stage===from||!allowed.includes(stage)||!['journal','play','cross'].includes(mode)||
-    !(world?.bridge.ready||previewStage&&(passageWorld||regionalWorld)))return
+    !(world?.bridge.ready||previewStage&&regionalWorld))return
   journalFromMenu=false
   journalInterior=null
   world?.setVisible(true)
   const next=stage==='forest'?null:stage
   const arrival=allowed.indexOf(stage)<allowed.indexOf(from)?'north':'south'
   const arrive=()=>{
-    if(next===nightPassage){void enterNightPassage(arrival);return}
     if(isGrove(next)){void enterGrove(next);return}
     if(!next&&previewStage&&!world){save.setRegion(null);void startWorld(true);return}
     enterRegion(next,arrival)
@@ -803,8 +804,8 @@ function travelTo(stage:Stage){
 function updateCompanions(){
   const party=companionsAt(save.current)
   world?.setCompanions(party)
-  regionalWorld?.setCompanions(region==='orchard'?party.filter(id=>id!=='gla'):party)
-  if(passageWorld instanceof RegionWorld)passageWorld.setCompanions(party)
+  const orchardReunited=adventureOrchard(save.current.orchardMission,save.current.orchard,save.current.baskets).clueSeen
+  regionalWorld?.setCompanions(region==='orchard'&&!orchardReunited?party.filter(id=>id!=='gla'):party)
   if(groveWorld)groveWorld.setCompanions(activeGroveParty(groveWorld.id))
 }
 
@@ -898,7 +899,7 @@ function clearGrove(){
 }
 
 async function enterGrove(id:GroveId){
-  if(!groveProgress(save.current,id))return
+  if(lakeRoute(save.current)||!groveProgress(save.current,id))return
   const attempt=++groveEntry,current=save
   ui.loading();setMode('loading')
   try{
@@ -916,18 +917,15 @@ async function enterGrove(id:GroveId){
         ui.notify('El navegador ha tancat l’escena 3D.')
       },
     }
-    const scene=id==='branques'&&lakeRoute(current.current)?new GlaClearing(ui.regionHost,()=>groveCount(current.current,id),activeGroveParty(id),hooks,!!current.current.story?.includes('gla-trobada')):
-      await GroveWorld.create(ui.regionHost,id,()=>groveCount(current.current,id),activeGroveParty(id),hooks)
+    const scene=await GroveWorld.create(ui.regionHost,id,()=>groveCount(current.current,id),activeGroveParty(id),hooks)
     if(attempt!==groveEntry||save!==current){scene.dispose();return}
     regionalWorld?.dispose();regionalWorld=undefined
-    clearNightPassage()
     groveWorld?.dispose()
     groveWorld=scene
     region=null
     save.setGrove(id)
-    ui.groveScene(id,scene instanceof GlaClearing);world?.setVisible(false);ui.progress(save.current)
+    ui.groveScene(id);world?.setVisible(false);ui.progress(save.current)
     setMode(freeMode())
-    if(scene instanceof GlaClearing&&groveDone(save.current,id)&&!save.current.story?.includes('mapa-trobat'))showGlaMap()
   }catch(error){
     if(attempt!==groveEntry)return
     console.warn('No s’ha pogut obrir el bosc 3D',error)
@@ -959,53 +957,7 @@ function groveDialogue(kind:'intro'|'ending'){
   }
   groveStoryClose=close
   ui.groveStory(kind==='intro'?(scene.id==='roures'?'Un amic entre els roures':'Una veu entre les branques'):
-    (scene.id==='roures'?'Una pista de la Gla':'Junts una altra vegada'),kind==='intro'?(scene instanceof GlaClearing?glaMeeting:zone.intro):zone.ending,close)
-  setMode('story')
-}
-
-let glaAnswers:string[]=[]
-let compassAttempt=0
-function openGlaBaskets(round:number){
-  const task=glaRound(round)
-  basketIndex=glaBaskets[round];basketSubmitted=false
-  placements=Array(task.stock).fill(-1)
-  ui.baskets(basketIndex,placements,prizeFor(save.transformation(glaZone).misses),false,true,round+1)
-  setMode('baskets')
-}
-function solveGla(index:number,answer:string,skipped=false){
-  const scene=groveWorld
-  if(!(scene instanceof GlaClearing))return false
-  const task=glaZone.objectives[index]
-  const award=save.finishTransformation(glaZone,task.id,answer,skipped)
-  if(award===false){
-    if(save.missTransformation(glaZone,task.id)&&index===0)ui.prize(prizeFor(save.transformation(glaZone).misses))
-    return false
-  }
-  ui.trialComplete(skipped)
-  audio.play('correct');ui.progress(save.current,award)
-  if(index===0)ui.completeBasket(basketIndex,coinMessage(award),true)
-  const expected=mode
-  window.setTimeout(()=>{
-    if(scene!==groveWorld||expected!==mode)return
-    setMode(freeMode())
-    if(index===1)showGlaMap()
-    else ui.notify('La Gla recorda que hi ha un mapa amagat. Seguiu el sender cap a la soca!')
-  },850)
-  return true
-}
-
-function showGlaMap(){
-  const scene=groveWorld
-  if(!(scene instanceof GlaClearing)||!groveDone(save.current,scene.id)||save.current.story?.includes('mapa-trobat'))return
-  scene.focus('ending')
-  const close=()=>{
-    if(groveStoryClose!==close||groveWorld!==scene)return
-    groveStoryClose=undefined
-    save.seeStory('mapa-trobat');save.seeStory('gla-company');save.seeStory('reunion')
-    updateCompanions();scene.focus(null);setMode(freeMode())
-  }
-  groveStoryClose=close
-  ui.discoveredMap(close)
+    (scene.id==='roures'?'Una pista de la Gla':'Junts una altra vegada'),kind==='intro'?zone.intro:zone.ending,close)
   setMode('story')
 }
 
@@ -1013,11 +965,6 @@ function openGroveQuestion(index:number){
   const scene=groveWorld
   if(!scene||!['cross','play'].includes(mode)||!scene.near(index)||index!==groveCount(save.current,scene.id))return
   if(!save.current.story?.includes(meetingFlag[scene.id])){groveDialogue('intro');return}
-  if(scene instanceof GlaClearing){
-    if(index===0){glaAnswers=[];openGlaBaskets(0)}
-    else {ui.clearNotice();ui.lostMap(save.current.variant+compassAttempt++,answer=>solveGla(1,answer));ui.trialSkip(()=>solveGla(1,'',true));setMode('chapter')}
-    return
-  }
   const prize=prizeFor(save.transformation(groveZones[scene.id]).misses)
   if(scene.id==='roures'&&index===0){
     basketIndex=0;basketSubmitted=false
@@ -1056,7 +1003,6 @@ function solveGrove(index:number,answer:string,skipped=false){
 function groveExit(){
   const scene=groveWorld
   if(!scene||!['cross','play'].includes(mode)||!scene.near(3,2)||!groveDone(save.current,scene.id))return
-  if(scene instanceof GlaClearing&&!save.current.story?.includes('mapa-trobat')){showGlaMap();return}
   if(!save.current.story?.includes(joinedFlag[scene.id])){groveDialogue('ending');return}
   travelTo(scene.id==='roures'?'garden':'orchard')
 }
@@ -1085,7 +1031,6 @@ async function enterLightwood(preview=false){
     })
     if(token!==lightEntry||save!==progress){scene.dispose();return}
     regionalWorld?.dispose();regionalWorld=undefined
-    clearNightPassage()
     lightWorld=scene
     ui.lightwoodScene()
     world?.setVisible(false)
@@ -1116,10 +1061,6 @@ function leaveLightwood(next?:NewChapter|null){
   if(lightPreview){save=lightPreview;lightPreview=undefined}
   root.toggleAttribute('data-test-session',save.temporary)
   ui.progress(save.current)
-  if(next===undefined&&save.current.atNightPassage){
-    void enterNightPassage().then(()=>{if(preview){returnMode=freeMode();showMenu('admin')}})
-    return
-  }
   enterRegion(next===undefined?region:next,next===null?'north':'south')
   if(preview){returnMode=freeMode();showMenu('admin')}
 }
@@ -1167,98 +1108,12 @@ function lightwoodInput(action:string,answer:string,skipped=false){
 }
 
 
-function clearNightPassage(){
-  passageEntry++
-  passageTarget=undefined
-  passageWorld?.dispose()
-  passageWorld=undefined
-}
-
-async function enterNightPassage(arrival:'north'|'south'='south',fallback=false){
-  const current=save
-  if(!current.setNightPassage())return
-  clearNightPassage()
-  clearGrove()
-  regionalWorld?.dispose()
-  regionalWorld=undefined
-  region=null
-  world?.setVisible(false)
-  ui.passageScene()
-  ui.loading()
-  setMode('loading')
-  const attempt=passageEntry
-  const follow=()=>current.current.story?.some(event=>event==='sender-cuques-seguides'||event==='sender-creuat')??false
-  const frame=(moving:boolean,dt:number)=>{
-    time+=dt
-    audio.update(time,moving)
-    if(passageWorld instanceof RegionWorld){
-      const free=mode==='cross'
-      const point=passageWorld.exit()
-      const start=passageWorld.entrance()
-      const atStart=passageWorld.near(...start,1.45),atExit=passageWorld.near(...point,1.55)
-      ui.regionPosition('south',free?passageWorld.signBounds('entrance',...start):null,atStart,true)
-      ui.regionPosition('north',free?passageWorld.signBounds('exit',...point):null,atExit,true)
-      if(free&&passageTarget&&({south:atStart,north:atExit})[passageTarget]){
-        const action=passageTarget
-        passageTarget=undefined
-        regionAction(action)
-      }
-    }
-  }
-  const invite=()=>{
-    if(mode!=='cross'||follow()||!current.current.story?.includes('sender-cuques-vistes')||!passageWorld?.nearPassageFlies())return
-    const scene=passageWorld
-    ui.comicTalk('El sender de mitjanit',[['Bruna','On van? Seguim-les!']],()=>{
-      if(scene!==passageWorld||save!==current)return
-      current.seeStory('sender-cuques-seguides')
-      setMode('cross')
-    })
-    setMode('story')
-  }
-  const party=companionsAt(current.current)
-  if(!fallback){
-    try{
-      const scene=await LightwoodWorld.create(ui.regionHost,()=>0,party,{
-        challenge:()=>{},exit:finishNightPassage,frame:(moving,dt)=>{frame(moving,dt);invite()},error:()=>{
-          if(passageWorld===scene)void enterNightPassage(arrival,true)
-        },
-      },{arrival,back:()=>travelTo('forest'),follow,preview:true})
-      if(attempt!==passageEntry||save!==current){scene.dispose();return}
-      passageWorld=scene
-    }catch(error){
-      if(attempt!==passageEntry||save!==current)return
-      console.warn('El sender s’obre en mode il·lustrat.',error)
-    }
-  }
-  if(!passageWorld){
-    const scene=new RegionWorld(ui.regionHost,'words',arrival,()=>chapterSize.words,(moving,dt)=>{frame(moving,dt);invite()},()=>undefined,{nightPassage:true,followFireflies:follow,passagePreview:true})
-    scene.setCompanions(party)
-    passageWorld=scene
-  }
-  setMode(freeMode())
-  if(arrival==='south'&&!follow()&&!current.current.story?.includes('sender-cuques-vistes')){
-    const scene=passageWorld
-    ui.comicTalk('El sender de mitjanit',[['Roc','Mira, Bruna, cuques de llum!']],()=>{
-      if(scene!==passageWorld||save!==current)return
-      current.seeStory('sender-cuques-vistes')
-      setMode('cross')
-    })
-    setMode('story')
-  }
-}
-
-function finishNightPassage(){
-  if(!passageWorld||mode!=='cross')return
-  save.seeStory('sender-creuat')
-  travelTo('garden')
-}
 
 const valleyPreviews=new WeakMap<Save,'original'|'play'|'edit'>()
 const marketPreviews=new WeakMap<Save,'play'|'edit'>()
 function enterRegion(next:NewChapter|null,arrival:'north'|'south'='south',illustrated=false) {
   clearGrove()
   if(next&&!visibleStages(save.current).includes(next))return
-  clearNightPassage()
   let serpentFallback=next==='serpent'&&illustrated
   regionalWorld?.dispose()
   regionalWorld=undefined
@@ -1267,6 +1122,8 @@ function enterRegion(next:NewChapter|null,arrival:'north'|'south'='south',illust
   hillRun=undefined
   marketApproach=undefined
   marketRun=undefined
+  orchardApproach=undefined
+  orchardRun=undefined
   ui.millSpot(null)
   atRegionalTrial=false
   save.setRegion(next)
@@ -1293,6 +1150,10 @@ function enterRegion(next:NewChapter|null,arrival:'north'|'south'='south',illust
     const current=save
     marketRun={scenery:new MarketScenery(()=>adventureMarket(current.current.marketMission,current.current.market),readScene25D('market'))}
   }
+  if(next==='orchard'){
+    const current=save
+    orchardRun={scenery:new OrchardScenery(()=>adventureOrchard(current.current.orchardMission,current.current.orchard,current.current.baskets))}
+  }
   const hill=hillRun?.scenery
   const hillState=hillRun?.progress.state
   if(next&&!regionalWorld)regionalWorld=new RegionWorld(ui.regionHost,next,arrival,()=>save.current[next],regionFrame,()=>{
@@ -1302,6 +1163,7 @@ function enterRegion(next:NewChapter|null,arrival:'north'|'south'='south',illust
       ?hill.stop[Math.min(2,Math.floor(hillState.solved/3))]:undefined,
     market:marketRun?.scenery,
     marketPilot:marketPreview==='edit'?'edit':undefined,
+    orchard:orchardRun?.scenery,
     onEditorSwitch:(id)=>{
       mapVisitBase=undefined
       const pilot=new Save(adventurePreview(id==='market'?'market':'garden',false,save.current))
@@ -1332,6 +1194,18 @@ function enterRegion(next:NewChapter|null,arrival:'north'|'south'='south',illust
       })
       setMode('story')
     }else if(state.solved===marketSteps&&!state.bookUnlocked)marketFinale(scene,run)
+  }
+  if(orchardRun&&regionalWorld instanceof RegionWorld){
+    const scene=regionalWorld, run=orchardRun
+    const state=adventureOrchard(save.current.orchardMission,save.current.orchard,save.current.baskets)
+    if(!state.welcomed){
+      ui.comicTalk(orchardMissionTitle,orchardArrival,()=>{
+        if(regionalWorld!==scene||orchardRun!==run)return
+        save.setOrchardMission({...adventureOrchard(save.current.orchardMission,save.current.orchard,save.current.baskets),welcomed:true})
+        setMode(freeMode())
+      })
+      setMode('story')
+    }else if(state.solved===orchardSteps&&!state.bookUnlocked)orchardFinale(scene,run)
   }
   if(regionalWorld instanceof RegionWorld&&regionalWorld.valleyMission&&valleyArrivalPending())openValleyArrival()
   if(serpentFallback)ui.notify('No s’ha pogut obrir el parc en 3D. Es mostra el parc il·lustrat.')
@@ -1378,6 +1252,16 @@ function regionFrame(moving:boolean,dt:number) {
       return
     }
   }
+  if(show&&orchardApproach!==undefined&&orchardRun&&regionalWorld instanceof RegionWorld){
+    const target=orchardApproach==='exit'?regionalExit('orchard'):orchardStages[orchardApproach as 0|1|2].point
+    if(regionalWorld.near(target[0],target[1],.95)){
+      const exit=orchardApproach==='exit'
+      orchardApproach=undefined
+      if(exit)regionAction('north')
+      else openRegionalTrial('orchard')
+      return
+    }
+  }
   for(const [action,point] of [['south',regionalEntrance(region)],['stop',stop],['north',regionalExit(region)],['house',regionalShopDoor(region)]] as const){
     if(hillRun&&regionalWorld instanceof RegionWorld){
       if(action==='south'){ui.regionPosition(action,null);continue}
@@ -1404,6 +1288,20 @@ function regionFrame(moving:boolean,dt:number) {
         continue
       }
     }
+    if(orchardRun&&regionalWorld instanceof RegionWorld){
+      if(action==='south'){ui.regionPosition(action,null);continue}
+      if(action==='stop'||action==='north'){
+        const stage=orchardRun.scenery.activeStage()
+        const index=action==='north'?3:stage<3?stage:undefined
+        const available=index!==undefined&&!regionalWorld.orchardBusy&&(action!=='north'||stage===3)
+        const bounds=available?regionalWorld.orchardBounds(index):undefined
+        const near=available&&(action==='north'
+          ?!!point&&regionalWorld.near(point[0],point[1],.92)
+          :!!point&&regionalWorld.near(point[0],point[1],.95))
+        ui.regionPosition(action,show?bounds??null:null,near,true)
+        continue
+      }
+    }
     const kind=action==='south'?'entrance':action==='north'?'exit':action==='stop'?'stone':'flag'
     if(!point||!show||(regionalWorld instanceof RegionWorld&&regionalWorld.valleyBusy)){ui.regionPosition(action,null);continue}
     const [x,y]=point
@@ -1425,21 +1323,7 @@ function regionalExit(zone:NewChapter){return regionalWorld instanceof RegionWor
 function regionalEntrance(zone:NewChapter){return regionalWorld instanceof RegionWorld?regionalWorld.entrance():levelEntrance(zone)}
 
 function regionAction(action:'stop'|'north'|'south'|'house') {
-  if(regionalWorld instanceof RegionWorld&&(regionalWorld.valleyBusy||regionalWorld.marketBusy))return
-  if(passageWorld&&mode!=='cross')return
-  if(passageWorld){
-    if(action!=='north'&&action!=='south')return
-    if(passageWorld instanceof LightwoodWorld){
-      passageWorld.useSign(action==='north'?'exit':'back')
-      return
-    }
-    const scene=passageWorld
-    const point=action==='south'?scene.entrance():scene.exit()
-    if(!scene.near(...point,1.55)){passageTarget=action;scene.walkTo(...point);return}
-    if(action==='south')travelTo('forest')
-    else finishNightPassage()
-    return
-  }
+  if(regionalWorld instanceof RegionWorld&&(regionalWorld.valleyBusy||regionalWorld.marketBusy||regionalWorld.orchardBusy))return
   if(!region||!regionalWorld|| !['play','cross'].includes(mode))return
   if(action==='stop'&&hillRun&&regionalWorld instanceof RegionWorld){
     const station=activeHillStop()
@@ -1457,6 +1341,14 @@ function regionAction(action:'stop'|'north'|'south'|'house') {
     else {marketApproach=stage;regionalWorld.walkTo(point[0],point[1])}
     return
   }
+  if(action==='stop'&&orchardRun&&regionalWorld instanceof RegionWorld){
+    const stage=orchardRun.scenery.activeStage()
+    if(stage>=3)return
+    const point=orchardStages[stage].point
+    if(regionalWorld.near(point[0],point[1],.95))openRegionalTrial('orchard')
+    else {orchardApproach=stage;regionalWorld.walkTo(point[0],point[1])}
+    return
+  }
   const i=save.current[region]
   const point=action==='house'?regionalShopDoor(region):action==='north'?regionalExit(region):action==='south'?regionalEntrance(region):
     regionalTrialPoint(region)
@@ -1466,6 +1358,7 @@ function regionAction(action:'stop'|'north'|'south'|'house') {
   if(!near){
     if(action==='north'&&hillRun&&hillRun.progress.state.running)millApproach='exit'
     if(action==='north'&&marketRun&&marketRun.scenery.activeStage()===3)marketApproach='exit'
+    if(action==='north'&&orchardRun&&orchardRun.scenery.activeStage()===3)orchardApproach='exit'
     regionalWorld.walkTo(...point)
     return
   }
@@ -1541,6 +1434,22 @@ function marketFinale(scene:RegionWorld,run:MarketRun){
   const state=adventureMarket(save.current.marketMission,save.current.market)
   if(state.clueSeen){finish();return}
   ui.comicTalk(marketMissionTitle,marketEnding,finish)
+  setMode('story')
+}
+
+type OrchardRun=NonNullable<typeof orchardRun>
+function orchardFinale(scene:RegionWorld,run:OrchardRun){
+  const current=()=>regionalWorld===scene&&orchardRun===run
+  const finish=()=>{
+    const state=adventureOrchard(save.current.orchardMission,save.current.orchard,save.current.baskets)
+    save.setOrchardMission({...state,welcomed:true,clueSeen:true,bookUnlocked:true})
+    updateCompanions()
+    ui.progress(save.current)
+    revealAdventureBook(scene,'orchard',current,()=>setMode(freeMode()))
+  }
+  const state=adventureOrchard(save.current.orchardMission,save.current.orchard,save.current.baskets)
+  if(state.clueSeen){finish();return}
+  ui.comicTalk(orchardMissionTitle,orchardEnding,finish)
   setMode('story')
 }
 
@@ -1671,7 +1580,35 @@ function sudokuInput(action:string,index:number,skipped=false) {
       window.setTimeout(()=>{
         if(mode!=='sudoku-reward'||orchardSudokuIndex!==mission||arcadeRound!==round)return
         if(labPreviousSave){returnToGameLab();return}
-        if(mission!==null){orchardSudokuIndex=null;chapter='orchard';chapterIndex=mission;setMode('chapter');chapterInput('chapter-next','')}
+        if(mission!==null){
+          orchardSudokuIndex=null
+          if(orchardRun&&regionalWorld instanceof RegionWorld){
+            const scene=regionalWorld, run=orchardRun
+            if(mission%2===0){
+              openChapter('orchard')
+              return
+            }
+            const completedStage=Math.floor(mission/2) as 0|1|2
+            const [px,py]=orchardStages[completedStage].point
+            setMode('valley-book-prelude')
+            run.scenery.revealStage(completedStage,{x:px,y:py},()=>{
+              if(regionalWorld!==scene||orchardRun!==run)return
+              if(completedStage===0){
+                ui.comicTalk(orchardMissionTitle,orchardAfterBed1,()=>setMode(freeMode()))
+                setMode('story')
+              }else if(completedStage===1){
+                ui.comicTalk(orchardMissionTitle,orchardAfterBed2,()=>setMode(freeMode()))
+                setMode('story')
+              }else{
+                scene.celebrate()
+                audio.play('correct')
+                orchardFinale(scene,run)
+              }
+            })
+            return
+          }
+          chapter='orchard';chapterIndex=mission;setMode('chapter');chapterInput('chapter-next','')
+        }
         else if(save.current.sudoku<sudokuCount)openSudoku()
         else setMode(freeMode())
       },2000)
@@ -1703,6 +1640,11 @@ function regionalTrialPoint(place:NewChapter){
     const stage=marketRun.scenery.activeStage()
     if(stage>=3)return null
     return marketStages[stage].point
+  }
+  if(place==='orchard'&&orchardRun){
+    const stage=orchardRun.scenery.activeStage()
+    if(stage>=3)return null
+    return orchardStages[stage].point
   }
   const step=save.current[place]
   if(step<chapterSize[place])return regionalWorld instanceof RegionWorld?regionalWorld.station(chapterStation(step)):levelStop(place,step)
@@ -1755,6 +1697,10 @@ function openRegionalTrial(place:NewChapter){
     return
   }
   if(place==='orchard'&&save.current.orchard===chapterSize.orchard){
+    if(orchardRun&&regionalWorld instanceof RegionWorld){
+      orchardFinale(regionalWorld,orchardRun)
+      return
+    }
     ui.squirrel(save.current.baskets)
     setMode('squirrel')
   }else if(place==='garden'&&save.current.garden===0&&!save.current.story?.includes('roc')){
@@ -1837,10 +1783,11 @@ function coinMessage(coins:number){
   return coins?` +${coins} ${coins===1?'moneda':'monedes'}`:''
 }
 
+let basketReunionPending=false
 function basketStart() {
   if(mode!=='squirrel'&&mode!=='baskets'&&mode!=='basket-reward')return
   if(mode==='basket-reward'&&basketIndex+1===basketRounds.length){
-    if(!modernRoute(save.current)&&!save.current.story?.includes(joinedFlag.branques))ui.basketReward(save.current)
+    if(basketReunionPending){basketReunionPending=false;ui.basketReward(save.current)}
     else setMode(freeMode())
     return
   }
@@ -1864,21 +1811,6 @@ function basketMove(id:number,to:number) {
 function basketCheck(skipped=false) {
   if(mode!=='baskets'||(!skipped&&(basketSubmitted||!basketsReady(basketIndex,placements))))return
   basketSubmitted=true
-  if(groveWorld instanceof GlaClearing){
-    if(!skipped&&!basketsMatch(basketIndex,placements)){
-      save.missTransformation(glaZone,glaZone.objectives[0].id)
-      ui.prize(prizeFor(save.transformation(glaZone).misses));ui.basketHint(basketIndex)
-      return
-    }
-    const answer=skipped?'':placements.join(',')
-    if(glaAnswers.length===0){
-      const round=[answer];glaAnswers=round
-      ui.trialComplete(skipped)
-      ui.completeBasket(basketIndex,'',true)
-      window.setTimeout(()=>{if(glaAnswers===round&&mode==='baskets'&&groveWorld instanceof GlaClearing&&basketIndex===glaBaskets[0])openGlaBaskets(1)},780)
-    }else solveGla(0,[...glaAnswers,answer].join('|'),skipped||glaAnswers.includes(''))
-    return
-  }
   if(groveWorld?.id==='roures'){
     if(!solveGrove(0,placements.join(','),skipped))ui.basketHint(0)
     return
@@ -1896,7 +1828,12 @@ function basketCheck(skipped=false) {
   ui.trialComplete(skipped)
   audio.play('correct')
   regionalWorld?.celebrate()
-  if(save.current.baskets===basketRounds.length&&!modernRoute(save.current)){save.seeStory('reunion');updateCompanions()}
+  if(!labPreviousSave&&save.current.baskets===basketRounds.length){
+    basketReunionPending=!save.current.story?.includes('reunion')&&!save.current.story?.includes(joinedFlag.branques)
+    save.seeStory('reunion')
+    save.seeStory(joinedFlag.branques)
+    updateCompanions()
+  }
   ui.completeBasket(basketIndex,coinMessage(awarded))
   setMode('basket-reward')
   ui.focusBasketResult()
@@ -2537,7 +2474,7 @@ const events:WorldEvents={
   },
   plank:()=>audio.play('plank'),
   frame:(dt,moving)=>{
-    if(!world||region||groveWorld||passageWorld||lightWorld)return
+    if(!world||region||groveWorld||lightWorld)return
     time+=dt
     audio.update(time,moving)
     forestDoorBeat?.(dt)
@@ -2559,7 +2496,6 @@ const events:WorldEvents={
 }
 
 async function startWorld(try3D:boolean) {
-  clearNightPassage()
   clearLightwood();lightPreview=undefined
   clearGrove()
   world?.dispose()
@@ -2572,12 +2508,6 @@ async function startWorld(try3D:boolean) {
   root.dataset.graphics='loading'
   ui.loading()
   setMode('loading')
-  if(senderPreview&&save.current.atNightPassage){
-    root.dataset.graphics=try3D?'webgl':'illustrat'
-    await enterNightPassage('south',!try3D)
-    if(passageWorld instanceof RegionWorld)root.dataset.graphics='illustrat'
-    return
-  }
   if(millPreview&&save.current.region==='workshop'){
     root.dataset.graphics='illustrat'
     enterRegion('workshop')
@@ -2610,7 +2540,6 @@ async function startWorld(try3D:boolean) {
   }
   updateCompanions()
   if(save.current.grove)await enterGrove(save.current.grove)
-  else if(save.current.atNightPassage)await enterNightPassage()
   else if(save.current.region)enterRegion(save.current.region)
   else{
     if(forestGateOpen(save.current)){world.returnToGate();updateCompanions()}

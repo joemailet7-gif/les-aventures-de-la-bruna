@@ -11,8 +11,6 @@ const actors=names.filter(name=>/^(?:bruna-nova-[0-7](?:-ulls|-pas-[0-7])?|roc-n
 const mime={'.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.glb':'model/gltf-binary'}
 const shared=[...actors,'roc.webp','pedra-magica.webp'].map(name=>'illustrat/'+name)
 const scenes=[
-  {entry:'sender-sample',file:'Bruna-Prova-1-Sender-Cuques-i-Horitzo.html',title:'El Sender de Mitjanit',
-    assets:['models/bruna-exploradora-nova.glb','models/roc-nou.glb','illustrat/pantalla-words.webp']},
   {entry:'mill-sample',file:'Bruna-Prova-Turo-dels-Molins-Cartell-Petit.html',title:'El turó dels molins',
     media:{'illustrat/botigueta-diorama.png':'illustrat/turo-interior-botiga.webp','illustrat/botigues-aparadors.png':'illustrat/turo-aparador-botiga.webp'},
     assets:['pantalla-workshop-recuperada.webp','turo-dels-molins-mitja-lluna.jpg','turo-molins-banc.png','turo-molins-aspa.png','turo-cartell-espiga.png','menu-bosc.webp','arcade-paisatge.webp','jocs-ornaments.png','reptes-ornaments.png','llibre-capitol-molins.jpg','vall-llibre-obert.webp','vall-llibre-llums.webp',

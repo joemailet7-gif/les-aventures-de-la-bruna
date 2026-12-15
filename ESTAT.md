@@ -1,5 +1,14 @@
 # Estat del projecte
 
+## Les pistes de la Gla i el retrobament a l’Hort dels Conills
+
+S’han substituït les tres pedres màgiques de l’Hort dels Conills per una missió narrativa dinàmica en tres parades (*Les pistes de la Gla*, `src/orchard-mission.ts`, `src/orchard-scenery.ts`, `src/orchard-trail-emblem.ts`) amb Sudokus de verdures a totes tres parades (`2 × 3×3` al primer bancal, `3×3` + `4×4` al segon bancal i `2 × 4×4` al berenador del nord):
+
+- **Arribada i tres parades vives**: En entrar, en Roc, un conillet i la Bruna inicien la cerca de les tres pistes de la Gla. Els bancals comencen amb terra remenada i aglans escampats; en completar la parada 1, el bancal inferior brota amb espurnes, surt el primer conillet animat i apareix un rastre d’aglans brillants camí amunt. En completar la parada 2, brota el bancal superior, surt un segon conillet i el tros de mapa del llac surt volant des del banc central fins a la Bruna. A la parada 3, la Gla espera al berenador i salta animada cap a la Bruna i en Roc en un retrobament amb espurnes i un tercer conillet.
+- **Llibre d’aventures, acompanyant i sortida**: En acabar el retrobament, la Gla s’uneix a l’equip, es pinta la pàgina dreta d’*El meu llibre d’aventures* (`public/illustrat/llibre-capitol-hort.jpg` + emblema de pilota a `src/adventure-book.ts`) i apareix el nou cartell de sortida (`public/illustrat/hort-cartell-pilota.png`, «Clariana →») cap a *La Clariana del Futbol*. També s’ha afegit el botó **Prova la missió de l’hort** a **Administració** (`src/game-menu.ts`, `src/main.ts`).
+
+Verificat amb `tsc --noEmit && vite build` sense errors i **183 de 184** proves automatitzades passades (`npm.cmd test`, inclosa la nova prova de l’Hort, amb la fallada prèvia del voral `orchard 0.13,0.58`). Pendent de verificació visual en navegador i en Android físic.
+
 ## Eliminació del Sender de Mitjanit i de la Clariana dels Retrobaments
 
 S’han eliminat del flux principal, del mapa, d’Administració, de l’assignació de jocs i de l’empaquetat les pantalles **El sender de mitjanit** i **La clariana dels retrobaments** (`src/interstage.ts`, `src/progress.ts`, `src/main.ts`, `src/ui.ts`, `src/test-screens.ts`, `src/game-assignment-menu.ts`, `src/companions.ts`, `src/story.ts`, `art/empaqueta.mjs`, `art/empaqueta-proves-escenes.mjs`). S’han retirat `prova-sender.html`, `src/sender-sample.ts` i `src/gla-clearing.ts`, i la càrrega de partides antigues amb `atNightPassage` o `grove: 'branques'` migra automàticament a la Vall o a l’Hort conservant les recompenses històriques.

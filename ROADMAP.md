@@ -1,5 +1,9 @@
 # Full de ruta
 
+## Ruta directa sense Sender de Mitjanit ni Clariana dels Retrobaments
+
+Eliminades **El sender de mitjanit** i **La clariana dels retrobaments** del recorregut principal (16 pantalles). La sortida del Bosc dels Nombres enllaça directament amb la Vall dels Fanalets i la Plaça de les Parades enllaça directament amb l’Hort dels Conills, on es recupera el retrobament amb la Gla als cistells. Pendent de verificació visual en navegador i en Android físic.
+
 ## Redisseny 3D de la Nerine
 
 Completat el redisseny 3D de la Nerine (`public/models/nerine-patinatge.glb`) i la regeneració dels seus WebP amb proporcions equilibrades respecte la Bruna i articulacions contínues. Pendent de verificació en Android físic.

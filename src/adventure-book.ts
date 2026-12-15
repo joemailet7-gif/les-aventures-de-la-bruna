@@ -1,12 +1,14 @@
 import { asset } from './assets'
+import { basketRounds } from './baskets'
 import { chapterSize } from './chapters'
 import { forestGateOpen } from './lake-story'
 import type { Progress } from './progress'
 import { paintBookPage } from './adventure-book-paint'
 import { drawMillTrailEmblem,millBookClue } from './mill-trail-emblem'
 import { drawMarketTrailEmblem,marketBookClue } from './market-trail-emblem'
+import { drawOrchardTrailEmblem,orchardBookClue } from './orchard-trail-emblem'
 
-export type BookChapter='forest'|'valley'|'mill'|'market'
+export type BookChapter='forest'|'valley'|'mill'|'market'|'orchard'
 export type BookPageId=BookChapter|'beginning'
 export type BookSpread={readonly left:BookPageId;readonly right:BookPageId|null}
 export interface BookChapterPlacement{
@@ -25,9 +27,10 @@ const pages:Record<BookPageId,Page>={
   valley:{title:'Les llums de la vall',art:'vall-llibre-llums.webp',description:'Els fanalets encesos guien la Bruna i en Roc fins al cartell de la mitja lluna.'},
   mill:{title:'El molí torna a girar',art:'llibre-capitol-molins.jpg',description:'La Bruna i en Roc van tornar a posar en marxa el molí. Al costat del sac i la closca, el cartell de l’espiga indica el camí cap a la plaça.'},
   market:{title:'El carregament del mercat',art:'llibre-capitol-mercat.jpg',description:'La Bruna i en Roc van ajudar en Josep a pesar fruites, verdures i sacs fins a omplir el carro. A la vora del camí, el cartell de l’aglà indica el nord cap a l’hort dels conills.'},
+  orchard:{title:'Les pistes de la Gla',art:'llibre-capitol-hort.jpg',description:'La Bruna i en Roc segueixen les pistes pels bancals dels conills i es retroben amb la Gla. Al cartell del camí, la pilota assenyala la sortida cap a la clariana.'},
 }
-const bookOrder:readonly BookPageId[]=['beginning','forest','valley','mill','market']
-const arrivals:Record<BookChapter,readonly [number,number]>={forest:[.475,.301],valley:[.827,.356],mill:millBookClue,market:marketBookClue}
+const bookOrder:readonly BookPageId[]=['beginning','forest','valley','mill','market','orchard']
+const arrivals:Record<BookChapter,readonly [number,number]>={forest:[.475,.301],valley:[.827,.356],mill:millBookClue,market:marketBookClue,orchard:orchardBookClue}
 
 export function bookChapterPlacement(chapter:BookChapter):BookChapterPlacement{
   const index=bookOrder.indexOf(chapter)
@@ -70,6 +73,12 @@ function paintMarketDetail(c:CanvasRenderingContext2D,w:number,h:number,alpha:nu
   drawMarketTrailEmblem(c,w*marketBookClue[0],h*marketBookClue[1],w*.095)
   c.restore()
 }
+function paintOrchardDetail(c:CanvasRenderingContext2D,w:number,h:number,alpha:number){
+  if(alpha<=0)return
+  c.save();c.globalAlpha=alpha
+  drawOrchardTrailEmblem(c,w*orchardBookClue[0],h*orchardBookClue[1],w*.095)
+  c.restore()
+}
 
 export function unlockedBookChapters(progress:Progress):BookChapter[]{
   const chapters:BookChapter[]=[]
@@ -77,6 +86,7 @@ export function unlockedBookChapters(progress:Progress):BookChapter[]{
   if(progress.garden===chapterSize.garden)chapters.push('valley')
   if(progress.mill?.bookUnlocked||!progress.mill&&progress.workshop===chapterSize.workshop)chapters.push('mill')
   if(progress.marketMission?.bookUnlocked||!progress.marketMission&&progress.market===chapterSize.market)chapters.push('market')
+  if(progress.orchardMission?.bookUnlocked||!progress.orchardMission&&progress.orchard===chapterSize.orchard&&progress.baskets===basketRounds.length)chapters.push('orchard')
   return chapters
 }
 
@@ -103,11 +113,11 @@ function writeLeaf(node:HTMLElement,id:BookPageId|null,isRight:boolean,blank=fal
     image.src=asset('illustrat/'+page.art)
     image.alt=page.description??''
     figure.append(image)
-    if(id==='mill'||id==='market'){
+    if(id==='mill'||id==='market'||id==='orchard'){
       const detail=document.createElement('canvas')
       detail.className='book-mill-detail';detail.width=360;detail.height=540
       detail.setAttribute('aria-hidden','true')
-      ;(id==='mill'?paintMillDetail:paintMarketDetail)(detail.getContext('2d')!,360,540,1)
+      ;(id==='mill'?paintMillDetail:id==='market'?paintMarketDetail:paintOrchardDetail)(detail.getContext('2d')!,360,540,1)
       figure.append(detail)
     }
     node.append(figure)
@@ -131,7 +141,7 @@ export function mountAdventureBook(host:HTMLElement,chapter:BookChapter,premiere
   const sheet=host.querySelector<HTMLElement>('.book-turn')!,front=sheet.querySelector<HTMLElement>('.book-front')!,back=sheet.querySelector<HTMLElement>('.book-back')!
   const fairy=host.querySelector<HTMLElement>('.book-fairy')!,lights=fairy.querySelector('canvas')!
   const placement=bookChapterPlacement(chapter)
-  if(chapter==='mill'||chapter==='market')host.dataset.chapter=chapter
+  if(chapter==='mill'||chapter==='market'||chapter==='orchard')host.dataset.chapter=chapter
   else delete host.dataset.chapter
   let active=true,settled=false,turn:Animation|undefined
   const art=new Image()
@@ -193,7 +203,7 @@ export function mountAdventureBook(host:HTMLElement,chapter:BookChapter,premiere
     const canvas=targetLeaf.querySelector('canvas')!
     const title=targetLeaf.querySelector('h3')!
     fairy.hidden=false
-    const drawDetail=chapter==='mill'?paintMillDetail:chapter==='market'?paintMarketDetail:undefined
+    const drawDetail=chapter==='mill'?paintMillDetail:chapter==='market'?paintMarketDetail:chapter==='orchard'?paintOrchardDetail:undefined
     await paintBookPage(canvas,lights,art,arrivals[chapter],()=>active,()=>{title.hidden=false},drawDetail,placement.side)
     if(!active)return
     canvas.setAttribute('role','img')

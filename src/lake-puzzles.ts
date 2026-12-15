@@ -1,11 +1,9 @@
 import { glaArtPath, rocArtPath } from './companion-images'
-import { asset } from './assets'
-import { brunaFrame,brunaImagePath } from './bruna-appearance'
+import { brunaFrame, brunaImagePath } from './bruna-appearance'
 import { answerSeal } from './answer-seal'
 import { icon } from './icons'
 import { storybookTitle } from './storybook-game'
 import { compassDirections,compassLayout,compassMove,compassVariants,finalLockClues,gateGlyphs,gatePhrase,lockCombination,lockSymbols,startingLockSymbols } from './lake-story'
-import { stageName,stagePath,stagePoint,storyStages } from './interstage'
 
 function footer(enabled:boolean){
   return `<footer class="lab-actions storybook-actions">
@@ -245,21 +243,4 @@ export function compassPuzzle(host:HTMLElement,initial:number,validate:(answer:s
     if(direction){event.preventDefault();use(direction)}
   }
   draw()
-}
-
-export function foundMap(){
-  const nodes=['forest','night-passage','garden','market','branques','mountain','serpent'] as const
-  const route=stagePath('forest','serpent',storyStages({story:['fil-del-llac']})).map(p=>p.join(',')).join(' ')+' 32,-12'
-  const landmarks={forest:'🌉','night-passage':'🌙',garden:'🏮',market:'🍎',branques:'🐿️',mountain:'⛰️',serpent:'🐍'}
-  return `<div class="found-map" aria-label="Mapa del bosc fins a la caseta del llac">
-    <div class="map-party"><img src="${brunaImagePath(brunaFrame(0))}" alt="La Bruna"><img src="${rocArtPath()}" alt="En Roc"><img src="${glaArtPath()}" alt="La Gla"></div>
-    <svg viewBox="0 -23 100 163" role="img" aria-label="El recorregut real de les aventures des del pont fins al llac">
-      <rect x="1" y="-22" width="98" height="161" rx="9" fill="#f7dda2" stroke="#b17c44"/>
-      <path d="M5 65Q20 52 38 64T92 52M10 108Q29 94 62 106T92 100M8 23Q26 12 57 22T91 14" fill="none" stroke="#b1bc88" stroke-width="8" opacity=".52"/>
-      <ellipse cx="32" cy="-12" rx="16" ry="7" fill="#87afb0" stroke="#648e98"/>
-      <polyline class="discovered-route-back" points="${route}"/><polyline class="discovered-route" points="${route}" pathLength="1"/>
-      ${nodes.map((stage,i)=>{const [x,y]=stagePoint(stage);return `<g><circle cx="${x}" cy="${y}" r="3.3" fill="#fce8a4" stroke="#86683c"/><text x="${x+(i%2?4:-4)}" y="${y+i%2*3-2}" font-size="5" text-anchor="${i%2?'start':'end'}">${landmarks[stage]}</text><title>${stageName(stage)}</title></g>`}).join('')}
-      <text x="32" y="-12" font-size="5" text-anchor="middle">🏡</text><text x="50" y="-13" font-size="4.4" fill="#563d26" font-weight="800">El llac</text>
-    </svg>
-  </div>`
 }

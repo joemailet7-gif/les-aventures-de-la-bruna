@@ -1,5 +1,9 @@
 # Les aventures de la Bruna
 
+## Eliminació del Sender de Mitjanit i de la Clariana dels Retrobaments
+
+S’han retirat de l’aventura les pantalles **El sender de mitjanit** (`night-passage`) i **La clariana dels retrobaments** (`clariana-gla` / `branques` al recorregut principal), de manera que el viatge passa directament de **El bosc dels nombres** a **La vall dels fanalets**, i de **La plaça de les parades** a **L’hort dels conills** (16 pantalles en total). El retrobament amb la Gla torna a produir-se en completar els cistells de l’Hort dels Conills, i les partides antigues desenllaçades en qualsevol de les dues pantalles migren de forma segura conservant monedes, XP i compres.
+
 ## Millora 3D i proporcions de la Nerine (patins de rodes)
 
 La Nerine de la pista de patins de rodes s’ha redissenyat en 3D (`art/genera-nerine.mjs`, `public/models/nerine-patinatge.glb`) amb proporcions més naturals i una mida ajustada a la de la Bruna (lleugerament més alta), sense separacions a les cames ni als braços i amb un estil de conte més acurat conservant el cabell rosset amb monyo alt, el maillot vermell-a-negre amb faldilleta i els patins de quatre rodes.

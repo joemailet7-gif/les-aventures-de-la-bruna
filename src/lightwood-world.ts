@@ -10,7 +10,6 @@ import { AutonomousPassageGuide, PassageGuide } from './passage-guide'
 import { SenderPreviewHorizon } from './sender-preview-horizon'
 import { trailFace } from './trail-signs'
 import { HandLantern } from './hand-lantern'
-import { nightPassageName } from './interstage'
 import { Movement } from './movement'
 import { makeNightScenery, nightSky } from './lightwood-scenery'
 import { footHeight, ground, lightwoodLampPositions, lightwoodPath, lightwoodWalkable, passageExit, pathSamples, start } from './lightwood-terrain'
@@ -255,7 +254,7 @@ export class LightwoodWorld{
     this.scene.add(this.sparks)
     const canvas=this.renderer.domElement
     canvas.className='lightwood-canvas';canvas.setAttribute('role','img')
-    canvas.setAttribute('aria-label',(passage?nightPassageName:'Bosc de la Llum')+' en 3D. Toca el camí o fes servir les fletxes.')
+    canvas.setAttribute('aria-label','Bosc de la Llum en 3D. Toca el camí o fes servir les fletxes.')
     canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();this.hooks.error()},{signal:this.input.signal})
     canvas.addEventListener('pointerdown',event=>{
       if(this.movement.paused||!event.isPrimary||event.button!==0)return

@@ -24,7 +24,7 @@
 .book-art img,.book-art canvas{display:block;width:100%;height:100%;object-fit:cover}
 .book-art.bridge img{object-position:49% 47%}
 .book-art.meeting img{object-position:58% center}
-.book-art:is(.mill,.market) :is(img,canvas){object-fit:fill}
+.book-art:is(.mill,.market,.orchard) :is(img,canvas){object-fit:fill}
 .book-art .book-mill-detail{position:absolute;inset:0;pointer-events:none}
 .book-right .book-new-art,.book-front .book-new-art{inset:19% 2% 0 4%}
 .book-left .book-new-art,.book-back .book-new-art{inset:19% 4% 0 2%}

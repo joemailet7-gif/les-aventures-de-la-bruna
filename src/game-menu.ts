@@ -17,7 +17,7 @@ import { ambientGroups, comparisonFlags, type AmbientGroup } from './ambient-25d
 export type MenuPage='main'|'adventure'|'games'|'options'|'controls'|'restart'|'questions'|'admin'|'admin-music'|'admin-games'|'book'
 
 export function isFreshAdventure(progress:Progress){
-  return progress.solved===0&&!progress.region&&!progress.atNightPassage&&!progress.grove&&!progress.story?.includes('intro')
+  return progress.solved===0&&!progress.region&&!progress.grove&&!progress.story?.includes('intro')
 }
 
 export function gameMenu(page:MenuPage,progress:Progress,location:string,message:string,testing=false,inAdventure=false){
@@ -96,6 +96,7 @@ export function gameMenu(page:MenuPage,progress:Progress,location:string,message
     <div class="menu-grid">
       <button class="menu-button" data-action="test-market" data-value="play">Prova la missió del mercat</button>
       <button class="menu-button" data-action="test-market" data-value="edit">Mercat · Editor 2.5D</button>
+      <button class="menu-button" data-action="test-orchard" data-value="play">Prova la missió de l’hort</button>
     </div>
     <fieldset class="valley-ambient-comparison">
       <legend>Animacions ambientals · Comparació 2.5D</legend>

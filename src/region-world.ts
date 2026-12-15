@@ -8,7 +8,6 @@ import { AutonomousPassageGuide, PassageGuide } from './passage-guide'
 import { depthScale,illustratedFollowBlend,illustratedFollowTarget,illustratedScale } from './illustrated-camera'
 import { paintPathLantern } from './path-lantern'
 import { NightShade, valleyDaylight, valleyDawnSeconds } from './valley-night'
-import { nightPassageName } from './interstage'
 import { magicStoneImage, paintMagicStone } from './magic-stone'
 import { serpentParkDoor, serpentParkEntrance, serpentParkExit, serpentParkSpawn, serpentParkStations, serpentParkFriends, serpentParkEndSigns } from './serpent-park-path'
 import { serpentChildren, serpentChildArt, serpentPass, serpentPlay } from './serpent-children'
@@ -42,6 +41,8 @@ import { comparisonFlags } from './ambient-25d-config'
 import { marketAmbient } from './market-ambient'
 import { marketExitPos } from './market-mission'
 import type { MarketScenery } from './market-scenery'
+import { orchardExitPos } from './orchard-mission'
+import type { OrchardScenery } from './orchard-scenery'
 import { valleyAmbient } from './valley-ambient'
 import { ValleyLanterns } from './valley-lanterns'
 import { valleyStages, valleyWorld } from './valley-mission'
@@ -51,7 +52,7 @@ import { millHillAmbient, millHillForeground, type MillHillScenery } from './mil
 import './scene-editor.css'
 
 type Point={x:number;y:number}
-type RegionOptions={nightPassage?:boolean;passagePreview?:boolean;followFireflies?:()=>boolean;dawn?:()=>void;valleyPilot?:'play'|'edit';valleyMission?:()=>number;mill?:MillRepair;hill?:MillHillScenery;hillResume?:Point;market?:MarketScenery;marketPilot?:'edit';onEditorSwitch?:(id:Scene25DId)=>void}
+type RegionOptions={nightPassage?:boolean;passagePreview?:boolean;followFireflies?:()=>boolean;dawn?:()=>void;valleyPilot?:'play'|'edit';valleyMission?:()=>number;mill?:MillRepair;hill?:MillHillScenery;hillResume?:Point;market?:MarketScenery;marketPilot?:'edit';orchard?:OrchardScenery;onEditorSwitch?:(id:Scene25DId)=>void}
 const marcScale=1.79
 const artWidth=17.5
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -193,6 +194,8 @@ export class RegionWorld {
       this.scene25D=readScene25D('market')
       this.ambient25D=new Ambient25D(marketAmbient,comparisonFlags())
       if(options.market)this.mapGesture.prepareBook()
+    }else if(options.orchard){
+      this.mapGesture.prepareBook()
     }
     if(this.scene25D){
       this.contact=document.createElement('canvas')
@@ -247,7 +250,7 @@ export class RegionWorld {
       this.aina=assetImage('festival-aina')
       this.towerStages=Array.from({length:chapterSize.tower},(_,i)=>assetImage(`torre-${i+1}`))
     }
-    this.canvas.setAttribute('aria-label',`${options.nightPassage?nightPassageName:regions[region].name}. Toca el camí, fes servir el joystick o les fletxes.`)
+    this.canvas.setAttribute('aria-label',`${regions[region].name}. Toca el camí, fes servir el joystick o les fletxes.`)
     this.canvas.setAttribute('role','img')
     host.append(this.canvas)
     const signal=this.input.signal
@@ -329,6 +332,9 @@ export class RegionWorld {
   get marketMission(){return !!this.options.market}
   get marketBusy(){return this.options.market?.busy??false}
   marketBounds(index:0|1|2|3){return this.options.market?.bounds(index,this.point.bind(this),this.scale)}
+  get orchardMission(){return !!this.options.orchard}
+  get orchardBusy(){return this.options.orchard?.busy??false}
+  orchardBounds(index:0|1|2|3){return this.options.orchard?.bounds(index,this.point.bind(this),this.scale)}
   lightValleyLantern(index:number,finish:()=>void){this.clear();this.valleyLanterns?.transfer(index,finish)}
   focusFootball(){
     this.footballScene={kind:'intro',start:this.elapsed,phase:0}
@@ -375,7 +381,7 @@ export class RegionWorld {
   near(x:number,y:number,radius=.94){return Math.hypot(this.player.x-x,this.player.y-y)<radius}
   station(index:number):readonly [number,number]{return this.valleyLanterns?valleyWorld(valleyStages[index].approach):this.renovatedSerpent?serpentParkStations[index]:this.renovatedOrchard&&index===0?[-1.65,3.3]:this.renovatedOrchard&&index===2?[1.05,-3.05]:levelStation(this.region,index)}
   entrance():readonly [number,number]{return this.renovatedSerpent?serpentParkEntrance:levelEntrance(this.region)}
-  exit():readonly [number,number]{if(this.options.market)return marketExitPos;const point=this.options.hill?.exit;return point?[point.x,point.y]:this.renovatedSerpent?serpentParkExit:levelExit(this.region)}
+  exit():readonly [number,number]{if(this.options.market)return marketExitPos;if(this.options.orchard)return orchardExitPos;const point=this.options.hill?.exit;return point?[point.x,point.y]:this.renovatedSerpent?serpentParkExit:levelExit(this.region)}
   shopDoor():readonly [number,number]{return this.renovatedSerpent?serpentParkDoor:this.renovatedGarden?[2.15,-3.75]:this.renovatedMarket?[2.5,-5.15]:this.renovatedWorkshop?[-3.2,-5.1]:this.renovatedOrchard?[3.35,-4.05]:this.renovatedFootball?[2.55,-4.5]:this.renovatedTower?[3.05,-3.8]:levelHouse(this.region)}
   shopVisual():readonly [number,number]{return this.renovatedSerpent?serpentParkDoor:this.renovatedGarden?[2.7,-4.2]:this.renovatedMarket?[3.1,-5.8]:this.renovatedWorkshop?[-3.4,-5.8]:this.renovatedOrchard?[3.5,-4.7]:this.renovatedFootball?[3,-5]:this.renovatedTower?[3.2,-4.5]:levelHouseVisual(this.region)}
   walkTo(x:number,y:number){this.route=this.scene25D?sceneRoute(this.scene25D,this.player,{x,y},this.marketBlocked):
@@ -415,7 +421,7 @@ export class RegionWorld {
   }
 
   private move(dt:number){
-    if(this.paused||this.valleyBusy||this.marketBusy)return false
+    if(this.paused||this.valleyBusy||this.marketBusy||this.orchardBusy)return false
     const held=(a:string,b:string)=>Number(this.pressed.has(a)||this.pressed.has(b))
     let x=this.joystick.x+held('ArrowRight','d')-held('ArrowLeft','a')
     let y=this.joystick.y+held('ArrowDown','s')-held('ArrowUp','w')
@@ -460,6 +466,7 @@ export class RegionWorld {
       if(this.canvas.getAttribute('aria-description')!==description)this.canvas.setAttribute('aria-description',description)
     }
     this.options.market?.update(dt,this.player,this.motionReduced)
+    this.options.orchard?.update(dt,this.motionReduced)
     if(!this.marketBusy&&this.scene25D&&this.options.market?.blocks(this.player.x,this.player.y)){
       this.player=this.options.market.resolvePlayer(this.player,(x,y)=>sceneWalkable(this.scene25D!,x,y))
     }
@@ -491,7 +498,7 @@ export class RegionWorld {
       cameraTarget.x=0
       cameraTarget.y=.11+(this.editor?this.height*.09/this.scale:0)
     }
-    const missionFocus=this.options.hill?.camera(this.motionReduced)??this.options.market?.camera(this.motionReduced)
+    const missionFocus=this.options.hill?.camera(this.motionReduced)??this.options.market?.camera(this.motionReduced)??this.options.orchard?.camera(this.motionReduced)
     if(missionFocus){
       cameraTarget.x+=(missionFocus.x-cameraTarget.x)*missionFocus.amount
       cameraTarget.y+=(missionFocus.y-cameraTarget.y)*missionFocus.amount
@@ -510,9 +517,9 @@ export class RegionWorld {
       this.benet?.update(dt)
       this.nerine?.update(dt)
     }
-    if(!this.paused&&!this.valleyBusy&&!this.marketBusy){
+    if(!this.paused&&!this.valleyBusy&&!this.marketBusy&&!this.orchardBusy){
       if(this.passageGuide)this.passageGuide.update(this.player,dt,moving,this.options.followFireflies?.()??false)
-      else if(!this.millScenery&&!this.options.hill&&!this.options.market)this.fireflies.update(regionLights(this.progress()),dt,this.motionReduced)
+      else if(!this.millScenery&&!this.options.hill&&!this.options.market&&!this.options.orchard)this.fireflies.update(regionLights(this.progress()),dt,this.motionReduced)
     }
     this.draw(moving)
     if(!this.paused)this.valleyLanterns?.update(dt,this.motionReduced)
@@ -632,7 +639,7 @@ export class RegionWorld {
       return {y,at:this.point(x,y),scale:this.scale*stationScale(i),
         index:i,lit:i<sector}
     })
-    const trailObjects=this.options.hill||this.options.market?[]:[
+    const trailObjects=this.options.hill||this.options.market||this.options.orchard?[]:[
       {at:this.endSign('entrance'),kind:'entrance',state:'active'},
       {at:this.endSign('exit'),kind:'exit',state:step>=chapterSize[this.region]?'active':'waiting'},
     ] as const
@@ -821,7 +828,8 @@ export class RegionWorld {
       ...(this.millScenery?.layers(c,this.point.bind(this),this.scale,this.elapsed,this.motionReduced)??[]),
       ...(this.options.hill?.layers(c,this.point.bind(this),this.scale,this.motionReduced)??[]),
       ...(this.options.market?.layers(c,this.point.bind(this),this.scale,this.motionReduced,this.scene25D)??[]),
-      ...(!this.valleyLanterns&&!this.options.nightPassage&&!this.millScenery&&!this.options.hill&&!this.options.market?waystones:[]).map(({y,at,scale,index,lit})=>({y,draw:()=>{
+      ...(this.options.orchard?.layers(c,this.point.bind(this),this.scale,this.motionReduced)??[]),
+      ...(!this.valleyLanterns&&!this.options.nightPassage&&!this.millScenery&&!this.options.hill&&!this.options.market&&!this.options.orchard?waystones:[]).map(({y,at,scale,index,lit})=>({y,draw:()=>{
         if(lit&&this.runeLight)c.drawImage(this.runeLight,at.x-scale*1.12,at.y-scale*.46,scale*2.24,scale*.84)
         paintMagicStone(c,this.stoneArt,at,scale,index,lit,this.fireflies.burst(index))
       }})),
@@ -893,7 +901,8 @@ export class RegionWorld {
     const size=this.scale*.33
     this.options.hill?.swarm(c,this.point.bind(this),this.scale,this.motionReduced?0:this.elapsed)
     this.options.market?.swarm(c,this.point.bind(this),this.scale,this.motionReduced?0:this.elapsed)
-    const swarm=this.millScenery||this.options.hill||this.options.market?[]:this.passageGuide?.swarm(this.motionReduced)??this.fireflies.swarm(this.motionReduced?0:this.elapsed,this.valleyLanterns?.discovery)
+    this.options.orchard?.swarm(c,this.point.bind(this),this.scale,this.motionReduced?0:this.elapsed)
+    const swarm=this.millScenery||this.options.hill||this.options.market||this.options.orchard?[]:this.passageGuide?.swarm(this.motionReduced)??this.fireflies.swarm(this.motionReduced?0:this.elapsed,this.valleyLanterns?.discovery)
     for(const bug of swarm){
       const p=this.point(bug.x,bug.y)
       const y=p.y-bug.height*this.scale

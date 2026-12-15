@@ -1,5 +1,9 @@
 # Guia tècnica
 
+## Ruta principal sense Sender de Mitjanit ni Clariana dels Retrobaments
+
+`src/interstage.ts` defineix les 16 etapes del recorregut `lakeRoute` (`['forest', ...regionIds]`). `src/progress.ts` migra automàticament els desaments antics amb `atNightPassage` cap a `'garden'` i els que tenien `grove: 'branques'` dins `lakeRoute` cap a `'orchard'` (o `'market'`), i bloqueja `canTransform` per a `night-passage` i `clariana-gla`, conservant les entrades a `src/transformation-registry.ts` únicament per al càlcul històric de `stats()`. A `src/main.ts`, `beginThroughGate()` obre `'garden'` directament i `basketCheck()` / `basketStart()` mostren el retrobament amb la Gla en completar els cistells de l’Hort.
+
 ## Generació i renderització de la Nerine
 
 `art/models/nerine-patinatge-original.glb` conserva les cinc animacions originals (`lliscament`, `pirueta`, `angel`, `salt`, `salutacio`). `node art/genera-nerine.mjs` reconstrueix `public/models/nerine-patinatge.glb` amb la nova geometria articulada sense escletxes i reescala les translacions animades. `src/nerine-model.ts` i `src/skating-motion.ts` comparteixen la càmera (`lookY = 0.78`, `characterScale = 1.16`) per al renderitzador en viu i `art/render-nerine.ts`.

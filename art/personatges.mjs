@@ -2,7 +2,7 @@
 export const personatges=[
   {name:'La Bruna',zone:'L’aventura',model:'bruna-exploradora',art:['bruna-exploradora-0.webp','bruna-exploradora-2.webp','bruna-exploradora-4.webp']},
   {name:'En Roc',zone:'El bosc',model:'roc',art:['roc.webp','roc-atent.webp']},
-  {name:'La Gla',zone:'La clariana dels retrobaments',model:'gla',art:['gla.webp']},
+  {name:'La Gla',zone:'L’hort dels conills',model:'gla',art:['gla.webp']},
   {name:'En Marc',zone:'La clariana del futbol',model:'marc',art:['marc.webp','marc-assenyala.webp','marc-atrapa.webp']},
   {name:'L’Abril',zone:'La placeta de l’Abril',model:'abril',art:['abril.webp','abril-gest.webp','abril-festa.webp']},
   {name:'En Martí',zone:'La muntanya dels amics',art:['marti-excursio.webp']},

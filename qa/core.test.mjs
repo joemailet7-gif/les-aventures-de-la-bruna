@@ -82,6 +82,8 @@ import { market, marketPrice, marketTarget, paymentTotal, marketHint, marketPaym
 import { adventureMarket, marketCartPos, marketEntrancePos, marketExitPos, marketScaleAnswer, marketScaleMatches, marketScaleOrder, marketStages, marketSteps, scaleEmptyLabel } from '../src/market-mission'
 import { bernatLegPoints, bernatPoseBlocks, bernatRevealDuration, bernatStop, loadLandAt, marketStallSources, resolveBernatOverlap, sampleBernatIdle, sampleBernatReveal } from '../src/bernat-motion'
 import { marketBookClue } from '../src/market-trail-emblem'
+import { adventureOrchard, orchardStages, orchardSteps } from '../src/orchard-mission'
+import { orchardBookClue } from '../src/orchard-trail-emblem'
 import { marketAmbient } from '../src/market-ambient'
 import { bookChapterPlacement, bookSpreads, unlockedBookChapters } from '../src/adventure-book'
 import { footballRound, measureLimit, measureStep } from "../src/football"
@@ -96,7 +98,8 @@ import { decorItems, decorItem, fitsDecorSlot, shopItems } from '../src/decor'
 import { newDecorItems } from '../src/decor-shop-items'
 import { levelHouse, levelHouseVisual, shopVisualSize, routeClick, slideAlongPath, levelArrival, levelEntrance, levelExit, levelRoute, levelStop, levelStation, onLevelPath } from '../src/level-layout'
 import { market25D, parseScene25D, sceneRoute, sceneScale, sceneStep, sceneWalkable, valley25D } from '../src/scenes-25d'
-import { sparkMatches, valleyCount, valleyExercise, valleyStages, valleyWorld } from '../src/valley-mission'
+import { sparkMatches, valleyCount, valleyExercise, valleyStages, valleySteps, valleyWorld } from '../src/valley-mission'
+import { valleyDaylightFor, valleyShadeAlpha } from '../src/valley-lanterns'
 import { ambientFlags, resolveAmbient } from '../src/ambient-25d-config'
 import { valleyAmbient } from '../src/valley-ambient'
 
@@ -190,7 +193,7 @@ test('la Vall 2.5D connecta la clariana, el pont i tots els accessos com a zona 
   assert.throws(()=>parseScene25D(JSON.stringify({...scene,walk:[]})))
 })
 import { mapLayout, mapScrollTop, mapTravelPoint, mapTravelStops } from '../src/map-layout'
-import { adjacentStage, nightPassage, sampleJourney, stageAvailable, stagePath, stagePoint, storyStages, visibleStages } from '../src/interstage'
+import { adjacentStage, sampleJourney, stageAvailable, stagePath, stagePoint, storyStages, visibleStages } from '../src/interstage'
 import { Movement } from '../src/movement'
 import { BridgeRepair, repairPlankCount, cartPlank, repairX } from '../src/bridge-repair'
 import { mainStoryComplete } from '../src/story'
@@ -441,7 +444,7 @@ test('el mapa desplega les parades de sud a nord amb espai constant',()=>{
     const route=storyStages({story})
     const {stops,height}=mapLayout(route)
     assert.deepEqual(stops.map(stop=>stop.id),route)
-    assert.ok(height>1250)
+    assert.ok(height>1200)
     assert.ok(stops[0].y>stops.at(-1).y)
     for(let i=1;i<stops.length;i++){
       assert.equal(stops[i-1].y-stops[i].y,76)
@@ -761,19 +764,14 @@ test('el grup s’atura a esquerra i dreta de la càmera encara que vingui de co
 test('Administració obre totes les pantalles publicades pendents o completades',()=>{
   const base=testProgress('forest',false,{variant:1,muted:true})
   const before=JSON.stringify(base)
-  assert.deepEqual(adventurePreviewStages.slice(0,7),['forest','night-passage','garden','workshop','market','branques','orchard'])
+  assert.equal(adventurePreviewStages.length,16)
+  assert.deepEqual(adventurePreviewStages.slice(0,7),['forest','garden','workshop','market','orchard','football','tower'])
   for(const stage of adventurePreviewStages){
     const pending=adventurePreview(stage,false,base),done=adventurePreview(stage,true,base)
     assert.ok(stageAvailable(stage,pending)&&stageAvailable(stage,done),stage)
     if(stage==='forest'){
       assert.equal(pending.solved,0)
       assert.equal(done.transformations[forestGate.id].completed.length,2)
-    }else if(stage==='night-passage'){
-      assert.ok(pending.atNightPassage&&!pending.transformations[passageZone.id])
-      assert.equal(done.transformations[passageZone.id].completed.length,passageTrialCount)
-    }else if(stage==='branques'){
-      assert.ok(pending.grove===stage&&!pending.transformations[glaZone.id])
-      assert.equal(done.transformations[glaZone.id].completed.length,2)
     }else{
       assert.equal(pending[stage],0)
       assert.equal(done[stage],chapterSize[stage])
@@ -2327,29 +2325,24 @@ test('el fanalet de mà es pot recollir al costat del cartell',()=>{
  assert.equal(walkable(gateLantern.x,gateLantern.y,true),true)
 })
 
-test('el progrés històric de les pedres del sender continua sent vàlid',()=>{
+test('el progrés històric de les pedres del sender es conserva i migra a la Vall',()=>{
  assert.equal(passageGame,'trivial')
  assert.deepEqual(Array.from({length:7},(_,i)=>passageStation(i)),[0,0,1,1,2,2,3])
  assert.ok(passageStoneSites.every(([x,z])=>lightwoodWalkable(x,z,true)))
 
- memory.set(key,JSON.stringify({version:2,solved:challengeCount,variant:0,
+ const completed=passageZone.objectives.map(({id})=>id)
+ memory.set(key,JSON.stringify({version:2,solved:challengeCount,variant:0,challengeCoins:27,
+   atNightPassage:true,
    story:['camins-nous','fil-del-llac','roc-trobat','roc-company','fanalet-trobat'],
-   transformations:{porta:{completed:['cartell','candau'],misses:0}}}))
- const save=new Save()
- assert.equal(save.finishTransformation(passageZone,'repte-1','',true),false)
- assert.equal(save.setNightPassage(),true)
- assert.equal(save.finishTransformation(passageZone,'repte-2','',true),false)
- const questions=trivialRound(0)
- for(const [i,{id}] of passageZone.objectives.entries()){
-   assert.equal(save.finishTransformation(passageZone,id,'resposta incorrecta'),false)
-   assert.equal(save.finishTransformation(passageZone,id,questions[i].answer),3)
- }
+   transformations:{porta:{completed:['cartell','candau'],misses:0},'night-passage':{completed,misses:0}}}))
  const restored=new Save()
  assert.equal(restored.transformation(passageZone).completed.length,passageTrialCount)
- assert.equal(restored.current.atNightPassage,true)
- assert.equal(stageAvailable('garden',restored.current),false)
- restored.seeStory('sender-creuat')
- assert.equal(stageAvailable('garden',new Save().current),true)
+ assert.equal(restored.current.atNightPassage,undefined)
+ assert.equal(restored.current.region,'garden')
+ assert.equal(stageAvailable('garden',restored.current),true)
+ assert.equal(stats(restored.current).coins,27)
+ assert.ok(stats(restored.current).xp>=passageTrialCount*10+30)
+ assert.equal(restored.finishTransformation(passageZone,'repte-1','',true),false)
 })
 
 test('el sender nocturn és transitable i la vall passa gradualment de nit a dia',()=>{
@@ -2851,26 +2844,30 @@ test('la porta i el mapa del llac es desbloquegen en ordre i es desaran',()=>{
   assert.equal(save.finishTransformation(forestGate,'candau',lockCombination.join(',')),3)
   assert.deepEqual(visibleStages(new Save().current),['forest'])
   save.seeStory('fanalet-trobat')
-  assert.deepEqual(visibleStages(save.current),['forest',nightPassage])
-  assert.equal(adjacentStage(save.current,'forest',1),nightPassage)
-  assert.equal(adjacentStage(save.current,nightPassage,1),'garden')
-  assert.equal(save.setNightPassage(),true)
-  assert.equal(new Save().current.atNightPassage,true)
-  assert.equal(stageAvailable('garden',new Save().current),false)
-  save.seeStory('sender-creuat');save.setRegion('garden')
-  assert.deepEqual(visibleStages(new Save().current),['forest',nightPassage,'garden'])
-  assert.equal(new Save().current.atNightPassage,undefined)
+  assert.deepEqual(visibleStages(save.current),['forest','garden'])
+  assert.equal(adjacentStage(save.current,'forest',1),'garden')
+  assert.equal(adjacentStage(save.current,'garden',-1),'forest')
+  save.setRegion('garden')
+  assert.equal(new Save().current.region,'garden')
   memory.set(key,JSON.stringify({...save.current,garden:6,workshop:6,market:6}))
-  const clearing=new Save()
-  clearing.setGrove('branques');clearing.seeStory('gla-trobada')
-  assert.deepEqual(companionsAt(clearing.current),['roc'])
-  assert.equal(clearing.finishTransformation(glaZone,'aglans-gla','0,0,0,0,0,0,-1,-1|0,0,0,0,0,0,0,0,0,-1,-1'),3)
-  const {route,links}=compassLayout(0)
-  const moves=route.slice(1).map((to,i)=>compassDirections.find(d=>lakeCompassMove(route[i],d.id,links)===to).id)
-  assert.equal(clearing.finishTransformation(glaZone,'mapa-gla',[0,...moves].join(',')),3)
-  clearing.seeStory('mapa-trobat');clearing.seeStory('gla-company')
-  assert.deepEqual(companionsAt(new Save().current),['roc','gla'])
-  assert.equal(new Save().current.grove,'branques')
+  const marketSave=new Save()
+  assert.deepEqual(visibleStages(marketSave.current),['forest','garden','workshop','market','orchard'])
+  assert.equal(adjacentStage(marketSave.current,'market',1),'orchard')
+  assert.equal(adjacentStage(marketSave.current,'orchard',-1),'market')
+  assert.deepEqual(companionsAt(marketSave.current),['roc'])
+  for(let i=0;i<6;i++)assert.notEqual(marketSave.finishOrchardSudoku(i,[],true),false)
+  for(let i=0;i<basketRounds.length;i++)assert.notEqual(marketSave.finishBasket(i,[],true),false)
+  assert.deepEqual(companionsAt(marketSave.current),['roc','gla'])
+  assert.ok(visibleStages(marketSave.current).includes('football'))
+
+  memory.set(key,JSON.stringify({...marketSave.current,grove:'branques',region:null,
+    challengeCoins:12,transformations:{...marketSave.current.transformations,'clariana-gla':{completed:['aglans-gla','mapa-gla'],misses:0}}}))
+  const migrated=new Save()
+  assert.equal(migrated.current.grove,undefined)
+  assert.equal(migrated.current.region,'orchard')
+  assert.equal(migrated.current.challengeCoins,12)
+  assert.ok(stats(migrated.current).xp>=2*10+30)
+  assert.equal(migrated.finishTransformation(glaZone,'aglans-gla','',true),false)
 })
 
 test('recupera les proves del pont quan encara no s’ha començat l’inici de la 0.94.0',()=>{
@@ -2901,8 +2898,8 @@ test('la primera pantalla i la porta avancen quan saltes proves sense premi per 
   assert.equal(save.finishTransformation(forestGate,'cartell','',true),false)
   assert.equal(save.finishTransformation(forestGate,'candau','',true),0)
   const resumed=new Save()
-  resumed.seeStory('fanalet-trobat');resumed.seeStory('sender-creuat')
-  assert.deepEqual(visibleStages(resumed.current),['forest',nightPassage,'garden'])
+  resumed.seeStory('fanalet-trobat')
+  assert.deepEqual(visibleStages(resumed.current),['forest','garden'])
   assert.equal(resumed.finishSpecialChapter('garden',0,'',true),0)
   assert.equal(new Save().current.garden,1)
   assert.equal(resumed.current.challengeCoins,before)
@@ -3104,6 +3101,8 @@ test('el filtre de catàleg manté la selecció dins de la botiga i «Tots» rec
 
 test('el mapa pot previsualitzar tots els destins publicats sense obrir-los a la partida real',()=>{
   const original=new Save(testProgress('forest',false,{variant:2,muted:true})).current
+  const modernRouteStages=storyStages({story:['camins-nous','fil-del-llac']})
+  assert.ok(!modernRouteStages.includes('night-passage')&&!modernRouteStages.includes('branques'))
   for(const story of [['camins-nous','fil-del-llac'],['intro']]){
     original.story=story
     for(const stage of storyStages(original).filter(stage=>stage!=='forest')){
@@ -3113,11 +3112,6 @@ test('el mapa pot previsualitzar tots els destins publicats sense obrir-los a la
       assert.equal(preview.variant,original.variant)
       const temporary=new Save(preview)
       assert.equal(temporary.temporary,true)
-      if(stage===nightPassage){
-        assert.ok(temporary.current.atNightPassage)
-        assert.ok(temporary.current.story.includes('fanalet-trobat'))
-        assert.equal(temporary.current.transformations['night-passage'],undefined)
-      }
     }
   }
   assert.equal(original.solved,0)
@@ -3449,4 +3443,92 @@ test('el llibre d’aventures es comporta com un llibre real sense repetir pàgi
   ])
   const shown=spreads.flatMap(s=>s.right?[s.left,s.right]:[s.left])
   assert.equal(new Set(shown).size,shown.length,'cap pàgina no es repeteix en passar els fulls del llibre')
+})
+
+test('la Vall dels Fanalets comença més fosca i deixa creuar el pont sense encallar-se',()=>{
+  assert.ok(valleyShadeAlpha(0)>.78)
+  assert.ok(Math.abs(valleyShadeAlpha(0)-.81)<1e-6)
+  assert.ok(valleyShadeAlpha(valleySteps)<.1)
+  assert.ok(Math.abs(valleyShadeAlpha(valleySteps)-.09)<1e-6)
+  assert.ok(valleyDaylightFor(0)<.3)
+  assert.ok(Math.abs(valleyDaylightFor(valleySteps)-.97)<1e-6)
+
+  const scene=valley25D
+  const toWorld=(px,py)=>({x:(px/850-.5)*17.5,y:(py/850-.5)*17.5})
+  const toPx=p=>[(p.x/17.5+.5)*850,(p.y/17.5+.5)*850]
+
+  // Les baranes i l'estany continuen bloquejats, i el punt de parada del pont és transitable
+  for(const [bx,by] of [[460,445],[440,370],[460,510]]){
+    const w=toWorld(bx,by)
+    assert.equal(sceneWalkable(scene,w.x,w.y),false,`obstacle ${bx},${by}`)
+  }
+  const [sx,sy]=valleyWorld(valleyStages[1].approach)
+  assert.ok(sceneWalkable(scene,sx,sy),'la parada del pont és transitable')
+
+  const stride=3.55*.016
+  for(const deg of [-40,-30,-20,-10,0,10]){
+    let p=toWorld(380,445)
+    const rad=deg*Math.PI/180
+    const dx=Math.cos(rad)*stride,dy=Math.sin(rad)*stride
+    for(let i=0;i<200;i++)p=sceneStep(scene,p,dx,dy)
+    const [fx]=toPx(p)
+    assert.ok(fx>540,`creua d’esquerra a dreta a ${deg}° (acaba a x=${fx.toFixed(1)})`)
+  }
+  for(const deg of [140,155,170,180,-170]){
+    let p=toWorld(535,380)
+    const rad=deg*Math.PI/180
+    const dx=Math.cos(rad)*stride,dy=Math.sin(rad)*stride
+    for(let i=0;i<200;i++)p=sceneStep(scene,p,dx,dy)
+    const [fx]=toPx(p)
+    assert.ok(fx<360,`creua de dreta a esquerra a ${deg}° (acaba a x=${fx.toFixed(1)})`)
+  }
+})
+
+test('la missió de l’hort completa les tres parades, desbloqueja la Gla i el capítol del llibre',()=>{
+  for(const stage of orchardStages){
+    assert.ok(onLevelPath('orchard',stage.point[0],stage.point[1],true),`parada ${stage.id} transitable`)
+  }
+  assert.ok(orchardBookClue[0]>0&&orchardBookClue[0]<1&&orchardBookClue[1]>0&&orchardBookClue[1]<1)
+
+  const prev=memory.get(key)
+  try{
+    const base=adventurePreview('orchard',false,{variant:0,muted:true,music:'silent'})
+    memory.set(key,JSON.stringify(base))
+    const run=new Save()
+    assert.equal(run.current.orchardMission?.stage,0)
+    assert.deepEqual(companionsAt(run.current),['roc'])
+
+    for(let i=0;i<orchardSteps;i++){
+      const puzzle=arcadePuzzle(i<3?0:1,i+run.current.variant*6)
+      const awarded=run.finishOrchardSudoku(i,puzzle.solution,false)
+      assert.equal(awarded,3)
+    }
+    assert.equal(run.current.orchard,orchardSteps)
+    assert.equal(run.current.orchardMission?.solved,orchardSteps)
+    assert.equal(run.current.orchardMission?.stage,3)
+
+    run.setOrchardMission({...run.current.orchardMission,welcomed:true,clueSeen:true,bookUnlocked:true})
+    assert.deepEqual(companionsAt(run.current),['roc','gla'])
+    assert.equal(unlocked('football',run.current),true)
+
+    const reloaded=new Save()
+    assert.equal(reloaded.current.challengeCoins,18)
+    assert.ok(unlockedBookChapters(reloaded.current).includes('orchard'))
+    const placement=bookChapterPlacement('orchard')
+    assert.equal(placement.spreadIndex,2)
+    assert.equal(placement.side,'right')
+    assert.equal(placement.turnsPage,false)
+
+    const legacyDone=adventureOrchard(undefined,6,6)
+    assert.equal(legacyDone.bookUnlocked,true)
+    assert.equal(legacyDone.clueSeen,true)
+    const legacyPending=adventureOrchard(undefined,6,0)
+    assert.equal(legacyPending.solved,6)
+    assert.equal(legacyPending.stage,3)
+    assert.equal(legacyPending.clueSeen,false)
+    assert.equal(legacyPending.bookUnlocked,false)
+  }finally{
+    if(prev===undefined)memory.delete(key)
+    else memory.set(key,prev)
+  }
 })

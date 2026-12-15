@@ -1,4 +1,5 @@
 import { joinedFlag, modernRoute } from './grove-def'
+import { lakeRoute } from './lake-story'
 import { chapterSize } from './chapters'
 import { basketRounds } from './baskets'
 import { challengeCount } from './math'
@@ -26,6 +27,6 @@ export const roadsideClues={
 
 export function mainStoryComplete(progress:Progress){
   return progress.solved===challengeCount&&progress.baskets===basketRounds.length&&
-    (!modernRoute(progress)||progress.story?.includes(joinedFlag.branques))&&
+    (!modernRoute(progress)||lakeRoute(progress)||progress.story?.includes(joinedFlag.branques))&&
     regionIds.every(region=>progress[region]===chapterSize[region])
 }

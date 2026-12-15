@@ -8,7 +8,7 @@ export function gameAssignmentMenu(){
     const game=gameCard(id)
     if(!game)return ''
     const movable=canMoveGame(id)
-    const options=movable?editableScreens.filter(screen=>screen!==current).map(screen=>`<option value="${screen}">${regionIds.indexOf(screen)+3}. ${regions[screen].name}</option>`).join(''):''
+    const options=movable?editableScreens.filter(screen=>screen!==current).map(screen=>`<option value="${screen}">${regionIds.indexOf(screen)+2}. ${regions[screen].name}</option>`).join(''):''
     return `<article class="game-assignment-card"${movable?` draggable="true" data-move-game="${id}"`:''}>
       <div class="lab-card"><span aria-hidden="true">${game.icon}</span><span><strong>${game.name}</strong><small>${game.description}</small></span></div>
       ${movable?`<select data-move-select="${id}" aria-label="Mou ${game.name} a una altra pantalla"><option value="">Mou a una pantalla…</option>${options}</select>`:''}
@@ -16,9 +16,8 @@ export function gameAssignmentMenu(){
   }
   return `<ol class="game-assignment-list">
     <li class="game-assignment-stage"><h3><b>1</b> El bosc dels nombres</h3><p>Reptes de càlcul del pont</p></li>
-    <li class="game-assignment-stage"><h3><b>2</b> El sender de mitjanit</h3><p>Exploració amb cuques de llum</p></li>
     ${regionIds.map((screen,i)=>`<li class="game-assignment-stage"${screen!=='orchard'?` data-game-screen="${screen}"`:''}>
-      <h3><b>${i+3}</b> ${regions[screen].name}</h3>
+      <h3><b>${i+2}</b> ${regions[screen].name}</h3>
       ${screen==='orchard'?card('sudoku')+card('baskets'):card(assignments[screen],screen)}
     </li>`).join('')}
     </ol><h3 class="lab-section-title">Sense pantalla assignada</h3>

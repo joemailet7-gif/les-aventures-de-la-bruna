@@ -32,7 +32,7 @@ async function* standalone(){
     for(const name of await readdir(join(publicDir,folder))){
       const file=folder+'/'+name
       if(archived.has(file)||retiredBruna.test(file)||[
-        'models/gla-nova-1.glb','illustrat/gla-new.webp','illustrat/turo-molins-bosc-nitid.jpg','illustrat/pantalla-workshop-renovada.png',
+        'models/gla-nova-1.glb','illustrat/gla-new.webp','illustrat/turo-molins-bosc-nitid.jpg','illustrat/pantalla-workshop-renovada.png','illustrat/clariana-gla.jpg',
       ].includes(file))continue
       yield separator+JSON.stringify(file)+':'+JSON.stringify(dataUri(await readFile(join(publicDir,file)),mime[name.slice(name.lastIndexOf('.'))]??type))
       separator=','

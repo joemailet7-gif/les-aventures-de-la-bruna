@@ -24,10 +24,11 @@ type StopPlace={distance:number;point:GroundPoint;via?:GroundPoint}
 
 export function companionsAt(progress:Pick<Progress,'garden'|'orchard'|'baskets'|'story'>):Companion[]{
   if(progress.story?.includes('ending'))return []
-  if(modernRoute(progress))return progress.story?.includes(joinedFlag.branques)?['roc','gla']:
+  const hasGla=progress.story?.includes(joinedFlag.branques)||(progress.orchard===chapterSize.orchard&&progress.baskets===basketRounds.length)
+  if(modernRoute(progress))return hasGla?['roc','gla']:
     progress.story?.includes(joinedFlag.roures)?['roc']:[]
   if(progress.garden!==chapterSize.garden&&!progress.story?.includes('roc')&&!progress.story?.includes(joinedFlag.roures))return []
-  return progress.story?.includes(joinedFlag.branques)||progress.orchard===chapterSize.orchard&&progress.baskets===basketRounds.length?['roc','gla']:['roc']
+  return hasGla?['roc','gla']:['roc']
 }
 
 export function companionFrame(heading:number) {
