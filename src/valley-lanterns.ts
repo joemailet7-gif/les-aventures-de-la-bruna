@@ -6,6 +6,9 @@ const clamp=(n:number)=>Math.max(0,Math.min(1,n))
 const ease=(t:number)=>t*t*(3-2*t)
 const between=(a:number,b:number,t:number)=>a+(b-a)*t
 
+export const valleyDaylightFor=(progress:number)=>.26+.71*clamp(progress/valleySteps)
+export const valleyShadeAlpha=(progress:number)=>.81-.72*ease(clamp((progress-6)/3))
+
 export class ValleyLanterns {
   private patches:HTMLCanvasElement[]=[]
   private shade=document.createElement('canvas')
@@ -21,7 +24,7 @@ export class ValleyLanterns {
   private get litProgress(){
     return this.active?this.active.index+ease(clamp((this.active.time-.42)/.94)):this.progress()
   }
-  get daylight(){return .45+.52*this.litProgress/valleySteps}
+  get daylight(){return valleyDaylightFor(this.litProgress)}
   transfer(index:number,finish:()=>void){this.active={index,time:0,finish}}
   update(dt:number,reduced:boolean){
     if(!this.active)return
@@ -84,7 +87,7 @@ export class ValleyLanterns {
   }
   lightLandscape(c:CanvasRenderingContext2D,hand:Point,left:number,top:number,edge:number,width:number,height:number,terrain?:CanvasImageSource){
     const progress=this.litProgress
-    const alpha=.69-.60*ease(clamp((progress-6)/3))
+    const alpha=valleyShadeAlpha(progress)
     const detail=.5,w=Math.max(1,Math.ceil(width*detail)),h=Math.max(1,Math.ceil(height*detail))
     if(this.shade.width!==w||this.shade.height!==h){this.shade.width=w;this.shade.height=h}
     if(this.lightMask.width!==w||this.lightMask.height!==h){this.lightMask.width=w;this.lightMask.height=h}
@@ -125,7 +128,7 @@ export class ValleyLanterns {
     shade.setTransform(1,0,0,1,0,0)
     shade.globalCompositeOperation='source-over'
     shade.clearRect(0,0,w,h)
-    shade.fillStyle=`rgba(15,26,62,${alpha})`
+    shade.fillStyle=`rgba(9,17,44,${alpha})`
     shade.fillRect(0,0,w,h)
     shade.globalCompositeOperation='destination-out'
     shade.drawImage(this.lightMask,0,0)

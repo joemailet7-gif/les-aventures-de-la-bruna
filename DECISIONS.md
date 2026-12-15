@@ -1,5 +1,15 @@
 # Decisions del projecte
 
+## Retirada del Sender de Mitjanit i la Clariana dels Retrobaments
+
+A `src/interstage.ts`, `storyStages` a `lakeRoute` exclou `isGrove(stage)` i s’elimina `nightPassage`, deixant un recorregut continu de 16 pantalles (`forest` → `garden` → `workshop` → `market` → `orchard` → … → `serpent`). A `src/main.ts`, `beginThroughGate()` viatja directament a `'garden'`, i en completar els sis cistells de l’Hort dels Conills s’activa `ui.basketReward(...)` juntament amb `reunion` i `gla-company`. A `src/progress.ts`, `decode()` migra desaments antics amb `atNightPassage` cap a `'garden'` i amb `grove === 'branques'` sota `lakeRoute` cap a `'orchard'` (o `'market'`), mentre `src/transformation-registry.ts` conserva `passageZone` i `glaZone` per preservar el recompte històric de `challengeCoins` i `xp`. `src/companions.ts` i `src/story.ts` accepten tant la compleció de l’Hort i els cistells com l’etiqueta històrica. `art/empaqueta.mjs` omet `illustrat/clariana-gla.jpg` per no incloure recursos orfes a l’HTML autocontingut.
+
+## Penombra de la Vall dels Fanalets i lliscament sobre parets diagonals en 2.5D
+
+A `src/valley-lanterns.ts`, `valleyShadeAlpha` passa a iniciar-se a `0.81` amb to nocturn `rgba(9,17,44,${alpha})` i `valleyDaylightFor` a `0.26` (mantenint `0.09` i `0.97` al final dels 9 passos), destacant més la llum dels fanalets sense perdre visibilitat.
+
+A `src/scenes-25d.ts`, `valley25D.obstacles` simplifica les baranes del pont en dos polígons llisos sense sortints de pilars ni butxaques en V amb la parada `valleyStages[1].approach`, i `sceneStep` prova angles de lliscament (`±15°, ±30°, ±45°, ±60°, ±72°` escalats per `cos`) i passos fraccionats abans de bloquejar el moviment.
+
 ## Illa diorama 3D catalana, camí lliure, oclusió i retrat il·lustrat a la pista de patinatge
 
 `public/illustrat/pantalla-skating-rodes.webp` adopta l'estil diorama 3D realista dels escenaris renovats en format d'illa més àmplia i amb fons transparent (`1254 × 1254`), sense neu ni traç de còmic, i `src/landscape-backdrop.ts` deixa d’aplicar la paleta `winter` i `openTrails.skating`. S’habilita moviment lliure en 2D amb `onSkatingParkPath` (`src/skating-park-path.ts`) i `'skating'` dins `freePathLevels` (`src/level-layout.ts`), oclusió ordenada per profunditat davant/darrere de `skatingForeground` i `skatingExtraForeground` (`src/skating-foreground.ts`, `src/region-world.ts`), fites al voral actualitzades a `illustratedLanterns.skating` (`src/region-signs.ts`), animacions ambientals dedicades a `src/regional-ambient.ts`, i el retrat il·lustrat `public/illustrat/nerine-retrat.png` als diàlegs (`src/ui.ts`).

@@ -1,5 +1,17 @@
 # Estat del projecte
 
+## Eliminació del Sender de Mitjanit i de la Clariana dels Retrobaments
+
+S’han eliminat del flux principal, del mapa, d’Administració, de l’assignació de jocs i de l’empaquetat les pantalles **El sender de mitjanit** i **La clariana dels retrobaments** (`src/interstage.ts`, `src/progress.ts`, `src/main.ts`, `src/ui.ts`, `src/test-screens.ts`, `src/game-assignment-menu.ts`, `src/companions.ts`, `src/story.ts`, `art/empaqueta.mjs`, `art/empaqueta-proves-escenes.mjs`). S’han retirat `prova-sender.html`, `src/sender-sample.ts` i `src/gla-clearing.ts`, i la càrrega de partides antigues amb `atNightPassage` o `grove: 'branques'` migra automàticament a la Vall o a l’Hort conservant les recompenses històriques.
+
+Passen **182 de 183** proves automatitzades (`npm.cmd test`, només es manté la fallada prèvia del voral de l’Hort `orchard 0.13,0.58`), `tsc --noEmit` + `vite build` passen sense errors i s’ha generat l’HTML autocontingut. Pendent de comprovació visual en navegador i en Android físic.
+
+## Foscor més intensa i pas fluid pel pont de la Vall dels Fanalets
+
+S’ha ajustat la penombra inicial de la Vall dels Fanalets (`src/valley-lanterns.ts`) per fer la foscor una mica més marcada (`rgba(9,17,44, 0.81)` i `daylight` inicial `0.26`) mantenint la revelació càlida dels fanalets i el mateix nivell de claror final en completar la missió.
+
+També s’ha resolt l’encallament al pont de la Vall (`src/scenes-25d.ts`): s’han eliminat els sortints dels pilars que formaven butxaques contra les baranes diagonals a `valley25D.obstacles` i s’ha incorporat lliscament angular suau a `sceneStep(...)` perquè el personatge llisqui naturalment al llarg de les parets diagonals en moure’s amb el joystick.
+
 ## Nova pista de patinatge catalana 3D, camí lliure, oclusió i retrat il·lustrat
 
 Substituït el decorat anterior per una illa diorama 3D més gran i realista amb l'estil dels escenaris renovats (`public/illustrat/pantalla-skating-rodes.webp`, `1254 × 1254` amb fons transparent, sense neu, amb flors abundants, arbres mediterranis, faroles il·luminades, pavelló empedrat i pista de terracota), juntament amb el nou retrat il·lustrat d'estil conte de la Nerine per als panells de diàleg i premi (`public/illustrat/nerine-retrat.png`, `254 × 512`, enllaçat a `src/ui.ts` i `art/personatges.mjs`).

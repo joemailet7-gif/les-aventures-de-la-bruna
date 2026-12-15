@@ -21,16 +21,11 @@ export const valley25D:Scene25D={
     trace([[476,131],[501,142],[516,176],[503,201],[517,215],[557,226],[533,254],[489,242],[460,206],[453,165]]),
   ],
   obstacles:[
-    trace([[370,403],[382,397],[387,423],[375,430]]),
-    trace([[404,448],[417,442],[421,472],[410,481]]),
-    trace([[494,349],[507,343],[512,371],[501,380]]),
-    trace([[514,407],[525,399],[532,426],[520,433]]),
     trace([[318,637],[336,637],[337,653],[318,653]]),
     trace([[484,154],[506,154],[506,174],[486,174]]),
     trace([[529,197],[570,198],[571,224],[550,235],[525,226]]),
-    trace([[512,402],[540,399],[557,419],[541,442],[521,441]]),
-    trace([[366,393],[493,342],[500,350],[374,407]]),
-    trace([[408,463],[523,411],[530,426],[415,481]]),
+    trace([[366,393],[506,338],[510,352],[374,408]]),
+    trace([[408,466],[524,414],[545,410],[557,420],[541,442],[416,483]]),
   ],
   layers:[
     {id:'Arbre del revolt',depth:668/850,enabled:true,shapes:[trace([[151,613],[159,600],[173,591],[180,578],[197,575],[205,563],[222,561],[229,552],[249,552],[267,560],[281,570],[293,584],[294,599],[285,610],[278,621],[266,624],[255,634],[243,629],[241,650],[250,666],[226,669],[208,662],[220,642],[220,627],[206,633],[197,628],[183,630],[167,625]])]},
@@ -104,12 +99,37 @@ export function sceneWalkable(scene:Scene25D,x:number,y:number,blocked?:(x:numbe
 }
 
 export function sceneStep(scene:Scene25D,from:Point,dx:number,dy:number,blocked?:(x:number,y:number)=>boolean){
-  const candidates=[{x:from.x+dx,y:from.y+dy},{x:from.x+dx,y:from.y},{x:from.x,y:from.y+dy}]
-  for(const next of candidates){
-    if(sceneWalkable(scene,next.x,next.y,blocked)&&sceneWalkable(scene,(from.x+next.x)/2,(from.y+next.y)/2,blocked))return next
+  const ok=(next:Point)=>sceneWalkable(scene,next.x,next.y,blocked)&&sceneWalkable(scene,(from.x+next.x)/2,(from.y+next.y)/2,blocked)
+  const direct={x:from.x+dx,y:from.y+dy}
+  if(ok(direct))return direct
+  const distance=Math.hypot(dx,dy)
+  if(distance>0){
+    const base=Math.atan2(dy,dx)
+    for(const deg of [15,30,45,60,72]){
+      const rad=deg*Math.PI/180
+      const slide=distance*Math.cos(rad)
+      for(const sign of [1,-1]){
+        const angle=base+sign*rad
+        const next={x:from.x+Math.cos(angle)*slide,y:from.y+Math.sin(angle)*slide}
+        if(ok(next))return next
+      }
+    }
+  }
+  const axes=[{x:from.x+dx,y:from.y},{x:from.x,y:from.y+dy}]
+  for(const next of axes)if(ok(next))return next
+  if(distance>0){
+    for(const scale of [.5,.25]){
+      const next={x:from.x+dx*scale,y:from.y+dy*scale}
+      if(ok(next))return next
+    }
+  }
+  if(!sceneWalkable(scene,from.x,from.y,blocked)){
+    for(const next of [direct,...axes]){
+      if(sceneWalkable(scene,next.x,next.y,blocked))return next
+    }
   }
   if(blocked?.(from.x,from.y)){
-    for(const next of candidates){
+    for(const next of [direct,...axes]){
       if(sceneWalkable(scene,next.x,next.y)&&(!blocked(next.x,next.y)||Math.hypot(next.x-from.x,next.y-from.y)>0)){
         return next
       }
