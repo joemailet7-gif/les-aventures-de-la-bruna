@@ -191,12 +191,13 @@
 }
 
 /* Bancals del Sudoku. */
+.storybook-sudoku.storybook-game{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
 .storybook-sudoku .sudoku-game{display:grid;grid-template-rows:minmax(0,1fr) auto auto auto auto;gap:var(--story-gap);min-height:0}
 .storybook-sudoku .sudoku-game:has(.sudoku-sizes){grid-template-rows:auto minmax(0,1fr) auto auto auto auto}
 .sudoku-sizes{display:flex;justify-content:center;gap:6px}
 .sudoku-sizes button{min-width:71px;min-height:33px;padding:2px 9px;border:1px solid #bca275;border-radius:999px;background:linear-gradient(#fffce7,#efdfb7);box-shadow:0 2px #a48d62;color:#564227;font-weight:950}
 .sudoku-sizes button[aria-pressed=true]{background:linear-gradient(#498759,#2f6441);border-color:#245736;box-shadow:inset 0 0 0 2px #bad4a4,0 2px #1d513a;color:#fff9e1}
-.sudoku-stage{position:relative;display:grid;place-items:center;min-height:0;container-type:size;isolation:isolate}
+.sudoku-stage{position:relative;display:grid;place-items:center;min-height:180px;container-type:size;isolation:isolate}
 .sudoku-stage::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--storybook-landscape) center bottom/cover;mask-image:radial-gradient(ellipse at 50% 100%,black 0,transparent 74%);opacity:.66}
 .sudoku-sign{
   position:absolute;left:0;bottom:13%;transform:rotate(-9deg);z-index:-1;
@@ -287,7 +288,7 @@
   .storybook-shapes .invention-workshop>:not(.shape-workbench):not(.storybook-actions):not(.chapter-feedback){grid-column:2;align-self:start}
   .storybook-shapes .storybook-actions,.storybook-shapes .chapter-feedback{grid-column:1/-1}
   .storybook-sudoku .sudoku-game,.storybook-sudoku .sudoku-game:has(.sudoku-sizes){grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(31px,1fr)}
-  .storybook-sudoku .sudoku-stage{grid-column:1;grid-row:1/-1}
+  .storybook-sudoku .sudoku-stage{grid-column:1;grid-row:1/-1;min-height:140px}
   .storybook-sudoku .sudoku-game>:not(.sudoku-stage){grid-column:2;align-self:start}
   .storybook-sudoku .workshop-mission strong{font-size:15px}
   .storybook-sudoku .workshop-mission .chapter-sprite{width:42px}

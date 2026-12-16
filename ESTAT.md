@@ -1,5 +1,13 @@
 # Estat del projecte
 
+## Visibilitat del Sudoku, conills 3D amb LatheGeometry i cuques sobre els bancals
+
+- **Taula del Sudoku visible a pantalla completa (`src/storybook-chapters.css`)**: Corregit el col·lapse del contenidor `.sudoku-stage` en treure la capçalera (`grid-template-rows: minmax(0, 1fr)` a `.storybook-sudoku.storybook-game` i `min-height: 180px` / `140px` a `.sudoku-stage`).
+- **Conill 3D millorat (`src/rabbit-model.ts`)**: Modelat més suau i expressiu amb `LatheGeometry` per al cos i les orelles corbades, espai de color `SRGBColorSpace` + `ACESFilmicToneMapping`, ulls amb doble reflex, celles, somriure, bigotis, mocador amb botó daurat i escala ampliada (`1.28`).
+- **Cuques i marca activa damunt dels bancals (`src/orchard-scenery.ts`)**: Les cuques de llum orbiten directament damunt de cada bancal pendent (`BED_CENTERS`) i el cercle actiu i la zona tàctil se situen sobre el bancal corresponent, mantenint la parada caminable de la Bruna al voral del camí.
+
+Verificat amb `tsc --noEmit && vite build` sense errors i **183 de 184** proves automatitzades passades (`npm.cmd test`, només la fallada prèvia `orchard 0.13,0.58`). Pendent de comprovació visual en navegador i en Android físic.
+
 ## Conills 3D, nou diorama de l’Hort i Sudoku a pantalla completa
 
 - **Conills 3D articulats (`src/rabbit-model.ts`)**: Substituït el conill 2D per un model 3D Three.js amb tres variants de mocador, orelles articulades, cua esponjosa, potetes que saluden quan la Bruna s’acosta, gir del cap cap a la protagonista i saltirons de celebració.

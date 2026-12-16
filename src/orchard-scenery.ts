@@ -20,6 +20,11 @@ type Project = (x: number, y: number) => Point
 const TWO_PI = Math.PI * 2
 const EXIT_SIGN_WIDTH = 1.62
 const REVEAL_DURATION = [1.85, 2.05, 2.15] as const
+const BED_CENTERS: readonly (readonly [number, number])[] = [
+  orchardWorld(0.675, 0.69),
+  orchardWorld(0.305, 0.375),
+  orchardWorld(0.385, 0.24),
+]
 
 const clamp = (n: number) => Math.max(0, Math.min(1, n))
 const ease = (n: number) => {
@@ -60,29 +65,25 @@ export class OrchardScenery {
   private elapsed = 0
 
   constructor(private state: () => OrchardMissionState) {
-    const stops: Point[] = [
-      { x: orchardStages[0].point[0], y: orchardStages[0].point[1] },
-      { x: orchardStages[1].point[0], y: orchardStages[1].point[1] },
-      { x: orchardStages[2].point[0], y: orchardStages[2].point[1] },
-      { x: orchardExitPos[0], y: orchardExitPos[1] },
-    ]
     const paths: Point[][] = [
       [
-        { x: -1.6, y: 3.9 },
-        { x: -2.6, y: 2.9 },
-        { x: -2.7, y: 1.6 },
+        { x: 1.5, y: 2.0 },
+        { x: -0.6, y: 0.4 },
+        { x: -2.2, y: -1.1 },
       ],
       [
-        { x: 0.4, y: 0.15 },
-        { x: 2.5, y: -1.0 },
-        { x: 2.4, y: -2.6 },
+        { x: -3.2, y: -2.6 },
+        { x: -2.7, y: -3.5 },
       ],
-      [{ x: 0.85, y: -4.45 }],
+      [
+        { x: -1.0, y: -4.7 },
+        { x: -0.4, y: -5.0 },
+      ],
     ]
     const orbit = [
-      { x: stops[0].x + 0.25, y: stops[0].y - 0.15, height: 0.9 },
-      { x: stops[1].x - 0.2, y: stops[1].y - 0.2, height: 0.95 },
-      { x: stops[2].x - 0.25, y: stops[2].y - 0.1, height: 1.0 },
+      { x: BED_CENTERS[0][0], y: BED_CENTERS[0][1], height: 0.72 },
+      { x: BED_CENTERS[1][0], y: BED_CENTERS[1][1], height: 0.76 },
+      { x: BED_CENTERS[2][0], y: BED_CENTERS[2][1], height: 0.8 },
       { x: orchardExitPos[0], y: orchardExitPos[1], height: 1.05 },
     ]
     this.flies = new StoneFireflies(orbit, paths, this.activeStage(), false)
@@ -553,10 +554,10 @@ export class OrchardScenery {
       const b = trailBounds('exit', p, scale)
       return { ...b, y: b.y - scale * 0.46, height: b.height + scale * 0.46 }
     }
-    const [sx, sy] = orchardStages[index].point
+    const [sx, sy] = BED_CENTERS[index]
     const p = project(sx, sy)
-    const size = Math.max(72, scale * 1.65)
-    return { x: p.x - size / 2, y: p.y - size * 0.75, width: size, height: size }
+    const size = Math.max(76, scale * 1.85)
+    return { x: p.x - size / 2, y: p.y - size * 0.72, width: size, height: size }
   }
 
   layers(
@@ -748,10 +749,10 @@ export class OrchardScenery {
       }
     }
 
-    // Cercle actiu de la parada pendent
+    // Cercle actiu sobre el bancal de la parada pendent
     const active = this.activeStage()
     if (active < 3 && this.revealingStage === -1) {
-      const [ax, ay] = orchardStages[active].point
+      const [ax, ay] = BED_CENTERS[active]
       entries.push({
         y: ay + 0.02,
         draw: () => {
@@ -761,7 +762,7 @@ export class OrchardScenery {
           c.strokeStyle = 'rgba(255, 224, 128, 0.85)'
           c.lineWidth = Math.max(2, scale * 0.045)
           c.beginPath()
-          c.ellipse(p.x, p.y, scale * 0.36 * pulse, scale * 0.15 * pulse, 0, 0, TWO_PI)
+          c.ellipse(p.x, p.y, scale * 0.56 * pulse, scale * 0.26 * pulse, 0, 0, TWO_PI)
           c.stroke()
           c.restore()
         },
