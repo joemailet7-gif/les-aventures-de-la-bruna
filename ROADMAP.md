@@ -1,5 +1,9 @@
 # Full de ruta
 
+## Clariana del futbol · 16/12/2026
+
+Rescat i llibre implementats. Pendent revisar en Android físic la precisió del metre, les oclusions i la fluïdesa del gol.
+
 ## Ruta directa sense Sender de Mitjanit ni Clariana dels Retrobaments
 
 Eliminades **El sender de mitjanit** i **La clariana dels retrobaments** del recorregut principal (16 pantalles). La sortida del Bosc dels Nombres enllaça directament amb la Vall dels Fanalets i la Plaça de les Parades enllaça directament amb l’Hort dels Conills, on es recupera el retrobament amb la Gla als cistells. Pendent de verificació visual en navegador i en Android físic.

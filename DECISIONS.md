@@ -1,5 +1,11 @@
 # Decisions del projecte
 
+## Un gol en equip · 16/12/2026
+
+Conservem el camp il·lustrat i els sis càlculs de longitud en passos de 10 cm. La barra manipulable, el dial i els botons comparteixen valor i validació. La tercera parada torna al roure per poder moure la branca des de terra. La pilota segueix una trajectòria contínua fins a la xarxa. Prioritzem la cinematogràfica sobre un segon joc de xuts.
+
+El comptador football reconstrueix el material i dona accés a la pàgina en arribar a sis. L’esdeveniment marc-arriba evita repetir l’entrada. La relectura recupera la pàgina directament. Si es tanca el joc durant el gol es conserva el capítol.
+
 ## Retirada del Sender de Mitjanit i la Clariana dels Retrobaments
 
 A `src/interstage.ts`, `storyStages` a `lakeRoute` exclou `isGrove(stage)` i s’elimina `nightPassage`, deixant un recorregut continu de 16 pantalles (`forest` → `garden` → `workshop` → `market` → `orchard` → … → `serpent`). A `src/main.ts`, `beginThroughGate()` viatja directament a `'garden'`, i en completar els sis cistells de l’Hort dels Conills s’activa `ui.basketReward(...)` juntament amb `reunion` i `gla-company`. A `src/progress.ts`, `decode()` migra desaments antics amb `atNightPassage` cap a `'garden'` i amb `grove === 'branques'` sota `lakeRoute` cap a `'orchard'` (o `'market'`), mentre `src/transformation-registry.ts` conserva `passageZone` i `glaZone` per preservar el recompte històric de `challengeCoins` i `xp`. `src/companions.ts` i `src/story.ts` accepten tant la compleció de l’Hort i els cistells com l’etiqueta històrica. `art/empaqueta.mjs` omet `illustrat/clariana-gla.jpg` per no incloure recursos orfes a l’HTML autocontingut.

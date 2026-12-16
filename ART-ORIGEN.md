@@ -1,5 +1,9 @@
 # Origen dels recursos de la botiga i de l’habitació
 
+## Clariana del futbol · 16/12/2026
+
+public/illustrat/llibre-marc.jpg és una il·lustració original generada amb ImageGen per a «Un gol en equip». El vestit esportiu blau segueix el quadern de mesures. A la clariana es reutilitzen els fotogrames d’en Marc amb samarreta vermella, el camp i la pilota. Les canyes, el cordill, les papallones i l’herba es dibuixen al llenç.
+
 ## Pista de patinatge catalana 3D i retrat il·lustrat de la Nerine
 
 `public/illustrat/pantalla-skating-rodes.webp` (`1254 × 1254`, amb transparència neta) s’ha generat amb l'estil diorama 3D realista dels escenaris renovats (`pantalla-market-renovada.png`, `pantalla-garden-botiga.png`), sense neu i amb flors, arbres mediterranis, faroles i pista exterior de terracota catalana. `public/illustrat/nerine-retrat.png` (`254 × 512`, amb fons transparent) s’ha generat amb l'estil il·lustrat de conte de `menu-bosc.webp` i `benet-retrat.png` per als diàlegs i premis de la Nerine.

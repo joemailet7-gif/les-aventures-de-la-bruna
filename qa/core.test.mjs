@@ -3446,11 +3446,12 @@ test('el llibre d’aventures es comporta com un llibre real sense repetir pàgi
 })
 
 test('la Vall dels Fanalets comença més fosca i deixa creuar el pont sense encallar-se',()=>{
-  assert.ok(valleyShadeAlpha(0)>.78)
-  assert.ok(Math.abs(valleyShadeAlpha(0)-.81)<1e-6)
+  assert.ok(valleyShadeAlpha(0)>.9)
+  assert.ok(Math.abs(valleyShadeAlpha(0)-.92)<1e-6)
   assert.ok(valleyShadeAlpha(valleySteps)<.1)
   assert.ok(Math.abs(valleyShadeAlpha(valleySteps)-.09)<1e-6)
-  assert.ok(valleyDaylightFor(0)<.3)
+  assert.ok(valleyDaylightFor(0)<.15)
+  assert.ok(Math.abs(valleyDaylightFor(0)-.10)<1e-6)
   assert.ok(Math.abs(valleyDaylightFor(valleySteps)-.97)<1e-6)
 
   const scene=valley25D
@@ -3531,4 +3532,23 @@ test('la missió de l’hort completa les tres parades, desbloqueja la Gla i el 
     if(prev===undefined)memory.delete(key)
     else memory.set(key,prev)
   }
+})
+
+test('la pilota arriba a la xarxa sense salts i el llibre només té un gol',()=>{
+  let previous=footballRescueFrame(0)
+  for(let i=1;i<=rescueDuration*60;i++){
+    const frame=footballRescueFrame(i/60)
+    assert.ok(Math.hypot(frame.ball.x-previous.ball.x,frame.ball.y-previous.ball.y)<.16)
+    if(frame.goal)assert.equal(frame.touch,3)
+    previous=frame
+  }
+  assert.equal(previous.goal,true)
+  assert.ok(Math.abs(previous.ball.x-2.99)<.02)
+  assert.ok(Math.abs(previous.ball.y+3.34)<.02)
+  const progress=adventurePreview('football',false,{variant:0,muted:true,music:'silent'})
+  for(let i=0;i<=6;i++){
+    progress.football=i
+    assert.equal(unlockedBookChapters(progress).filter(id=>id==='football').length,i===6?1:0)
+  }
+  assert.deepEqual(bookChapterPlacement('football').previousSpread,{left:'market',right:'orchard'})
 })

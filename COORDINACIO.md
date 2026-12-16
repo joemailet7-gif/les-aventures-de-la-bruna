@@ -22,10 +22,13 @@ Aquest document coordina el desenvolupament simultani entre diverses IAs (`Antig
 
 ## Pròximes tasques / Cua compartida
 
+- Revisar la Clariana en Android físic i integrar la branca completa amb llibre. Fer servir carpetes de treball independents per a tasques simultànies.
+
 - **Verificació visual i en dispositiu real**: comprovar en navegador i en Android físic els últims canvis de l'Hort dels Conills (conills 3D, bancals i Sudoku a pantalla completa).
 
 ## Últimes entregues
 
 | Data | IA | Branca | Resum | Referència |
 | --- | --- | --- | --- | --- |
+| 16/12/2026 | ChatGPT | chatgpt/clariana-marc | Rescat, sis mesures, gol i llibre | ESTAT.md |
 | 16/12/2026 | Antigravity | `main` | Visibilitat del Sudoku a pantalla completa, conill 3D amb `LatheGeometry` i cuques sobre els bancals de l'Hort | `ESTAT.md` |

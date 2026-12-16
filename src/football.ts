@@ -25,8 +25,8 @@ export function footballRound(index:number,variant:number):Round{
     {known:[120,50],goal:260+shift,story:'el punt del rescat'},
   ]
   const round=cases[index],base=round.known.reduce((a,b)=>a+b,0),answer=round.goal-base
-  return {question:`Per arribar a ${round.story}, tenim ${base} cm i necessitem ${round.goal} cm. Quin tram falta?`,
-    answer,options:[],unit:'cm',hint:`Compta de 10 en 10 des de ${base} fins a ${round.goal} cm.`,measure:{known:round.known,goal:round.goal}}
+  return {question:`Per arribar a ${round.story} calen ${round.goal} cm. Tenim ${round.known.join(' + ')} cm. Quant falta?`,
+    answer,options:[],unit:'cm',hint:`Comença a ${base} cm. Cada toc de + afegeix 10 cm. Arriba a ${round.goal} cm.`,measure:{known:round.known,goal:round.goal}}
 }
 
 export function footballOption(round:Round,n:number) {
@@ -59,7 +59,7 @@ function notebookMeasure(measure:Lengths){
       <div class="marc-measure-ground">Terra</div>
     </div>
   </div>
-  <p class="marc-guide">Gira el metre o toca − i +.</p>
+  <p class="marc-guide">Estira la barra, gira el metre o toca − i +.</p>
   <div class="marc-instrument">
     <button type="button" class="marc-adjust" data-measure-adjust="-1" aria-label="Resta 10 centímetres">−</button>
     <div class="marc-dial" data-measure-dial>
@@ -94,6 +94,20 @@ export function bindFootballMeasure(section:HTMLElement,change:(value:number)=>v
   range.addEventListener('input',()=>read(range.valueAsNumber))
   for(const button of section.querySelectorAll<HTMLButtonElement>('[data-measure-adjust]'))
     button.addEventListener('click',()=>adjust(range.valueAsNumber+measureStep*Number(button.dataset.measureAdjust)))
+  // El tram ratllat també es pot estirar directament amb el dit.
+  const stretch=(event:PointerEvent)=>{
+    const bounds=plot.getBoundingClientRect()
+    adjust((bounds.bottom-event.clientY)*scale/bounds.height-base)
+  }
+  plot.style.touchAction='none'
+  plot.addEventListener('pointerdown',event=>{
+    if(!event.isPrimary)return
+    plot.setPointerCapture(event.pointerId)
+    stretch(event)
+  })
+  plot.addEventListener('pointermove',event=>{
+    if(plot.hasPointerCapture(event.pointerId))stretch(event)
+  })
   const aim=(event:PointerEvent)=>{
     const rect=dial.getBoundingClientRect()
     const x=event.clientX-rect.left-rect.width/2,y=event.clientY-rect.top-rect.height/2

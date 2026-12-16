@@ -1,5 +1,13 @@
 # Estat del projecte
 
+## 16/12/2026 · La pilota d’en Marc
+
+A la sisena pantalla, dos bancs i una canya activen les sis mesures de la Clariana. Les cuques tornen al roure després del segon banc. El rescat acaba amb tres tocs, gol i la pàgina «Un gol en equip». La sortida porta a la placeta de l’Abril.
+
+Compilació correcta. Passen 184 de 185 proves, inclosa la nova comprovació de la trajectòria i del llibre. Persisteix la fallada anterior orchard 0.13,0.58. Chrome amb perfil temporal, Administració i vista tàctil simulada de 390 × 800 i 360 × 740. Completats els sis reptes amb la barra a l’HTML autònom. També s’han provat la represa amb quatre encerts, el retorn, la relectura i la sortida en vista d’escriptori. Pendent Android físic i mesura de rendiment al dispositiu.
+
+El commit ed9dd6d de main recull una versió parcial de la Clariana. La branca chatgpt/clariana-marc completa la integració amb la imatge del llibre.
+
 ## Visibilitat del Sudoku, conills 3D amb LatheGeometry i cuques sobre els bancals
 
 - **Taula del Sudoku visible a pantalla completa (`src/storybook-chapters.css`)**: Corregit el col·lapse del contenidor `.sudoku-stage` en treure la capçalera (`grid-template-rows: minmax(0, 1fr)` a `.storybook-sudoku.storybook-game` i `min-height: 180px` / `140px` a `.sudoku-stage`).
