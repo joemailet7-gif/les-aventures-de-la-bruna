@@ -63,13 +63,15 @@ export function adventureOrchard(
 
 export const orchardArrival: readonly OrchardLine[] = [
   ['Roc', 'Bruna! Sento l’olor d’aglans frescos per tot l’hort! La Gla ha passat per aquí fa ben poc!'],
-  ['Conill', 'Hola, amics! Una esquirola molt trempada va deixar tres senyals per a vosaltres, però vam remenar els bancals sense voler.'],
-  ['Bruna', 'Cap problema! Endrecem els bancals de verdures i així anirem descobrint totes les seves pistes!'],
+  ['Conill', 'Hola, amics! La vostra amiga esquirola va deixar tres pistes pels bancals, però vam remenar la terra sense voler.'],
+  ['Conill', 'Per tornar a plantar cada bancal, recordeu: a cada fila i a cada columna hi ha d’haver una verdura de cada tipus, sense repetir-ne cap!'],
+  ['Bruna', 'Entesos! Anem a omplir els bancals i a seguir les pistes de la Gla!'],
 ]
 
 export const orchardAfterBed1: readonly OrchardLine[] = [
-  ['Conill', 'Quin bancal més ben plantat! Mireu, sota les fulles hi havia aquest rastre d’aglans daurats!'],
-  ['Roc', 'Assenyalen camí amunt! Segur que la Gla ens ha deixat una altra pista al segon bancal!'],
+  ['Conill', 'Quin bancal més ben plantat! Mireu, sota la terra hi havia aquest rastre d’aglans daurats!'],
+  ['Roc', 'Assenyalen camí amunt cap al segon bancal!'],
+  ['Conill', 'Si el segon bancal és més gran (4 × 4), vigileu que tampoc es repeteixi cap verdura dins de cada quadrat de 2 × 2!'],
 ]
 
 export const orchardAfterBed2: readonly OrchardLine[] = [

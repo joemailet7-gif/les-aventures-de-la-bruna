@@ -1,5 +1,13 @@
 # Estat del projecte
 
+## Conills 3D, nou diorama de l’Hort i Sudoku a pantalla completa
+
+- **Conills 3D articulats (`src/rabbit-model.ts`)**: Substituït el conill 2D per un model 3D Three.js amb tres variants de mocador, orelles articulades, cua esponjosa, potetes que saluden quan la Bruna s’acosta, gir del cap cap a la protagonista i saltirons de celebració.
+- **Nou fons adaptat a la història (`public/illustrat/pantalla-orchard-historia.png`)**: Nou diorama 3D isomètric amb tres bancals de terra remenada buits alineats amb les tres parades i el berenador, sense animals estàtics ni escletxes. Les verdures (pastanagues, tomàquets, enciams i albergínies) broten animades dins de cada bancal en completar la parada (`src/orchard-scenery.ts`, `src/region-world.ts`).
+- **Sudoku a pantalla completa i explicació per conversa (`src/sudoku.ts`, `src/ui.ts`, `src/storybook-chapters.css`, `src/orchard-mission.ts`)**: S’ha tret el text explicatiu superior del tauler i el títol redundant perquè el bancal ocupi tota la pantalla amb caselles i icones més grans. Les regles del Sudoku `3×3` i `4×4` s’expliquen ara dins de les converses amb el conillet.
+
+Verificat amb `tsc --noEmit && vite build` sense errors i **183 de 184** proves automatitzades passades (`npm.cmd test`, es manté només la fallada prèvia del voral `orchard 0.13,0.58`). Pendent de comprovació visual en navegador i en Android físic.
+
 ## Les pistes de la Gla i el retrobament a l’Hort dels Conills
 
 S’han substituït les tres pedres màgiques de l’Hort dels Conills per una missió narrativa dinàmica en tres parades (*Les pistes de la Gla*, `src/orchard-mission.ts`, `src/orchard-scenery.ts`, `src/orchard-trail-emblem.ts`) amb Sudokus de verdures a totes tres parades (`2 × 3×3` al primer bancal, `3×3` + `4×4` al segon bancal i `2 × 4×4` al berenador del nord):

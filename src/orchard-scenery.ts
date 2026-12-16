@@ -9,6 +9,7 @@ import {
   type OrchardMissionState,
 } from './orchard-mission'
 import { drawOrchardTrailEmblem } from './orchard-trail-emblem'
+import { RabbitSprite, type RabbitAction, type RabbitVariant } from './rabbit-model'
 import { trailBounds } from './region-signs'
 import { spriteReady } from './roc-idle-sprite'
 import { fireflyArt, paintFirefly, StoneFireflies } from './stone-fireflies'
@@ -25,6 +26,12 @@ const ease = (n: number) => {
   const t = clamp(n)
   return t * t * (3 - 2 * t)
 }
+const popEase = (n: number) => {
+  const t = clamp(n)
+  if (t <= 0) return 0
+  if (t >= 1) return 1
+  return 1 + Math.sin(t * Math.PI * 1.4) * 0.16 * (1 - t)
+}
 
 function sprite(file: string): HTMLImageElement {
   const img = new Image()
@@ -40,6 +47,7 @@ export class OrchardScenery {
     return img
   })()
   private glaSprite = new GlaSprite()
+  private rabbitSprite = new RabbitSprite()
   private glyph = fireflyArt()
   private flies: StoneFireflies
 
@@ -48,6 +56,7 @@ export class OrchardScenery {
   private onRevealDone?: () => void
   private flyFrom: Point = { x: 0, y: 0 }
   private flyTo: Point = { x: 0, y: 0 }
+  private player: Point = { x: 0, y: 5.2 }
   private elapsed = 0
 
   constructor(private state: () => OrchardMissionState) {
@@ -95,11 +104,11 @@ export class OrchardScenery {
     this.revealElapsed = 0
     this.onRevealDone = onDone
     if (stageIndex === 1) {
-      const [bx, by] = orchardWorld(0.615, 0.485)
+      const [bx, by] = orchardWorld(0.61, 0.465)
       this.flyFrom = { x: bx, y: by }
       this.flyTo = { x: player.x, y: player.y }
     } else if (stageIndex === 2) {
-      this.flyFrom = { x: 0.35, y: -3.75 }
+      this.flyFrom = { x: 0.45, y: -4.05 }
       this.flyTo = { x: player.x + 0.52, y: player.y + 0.15 }
     }
   }
@@ -125,8 +134,9 @@ export class OrchardScenery {
     }
   }
 
-  update(dt: number, reduced: boolean) {
+  update(dt: number, player: Point, reduced: boolean) {
     this.elapsed += dt
+    this.player = player
     if (this.revealingStage !== -1) {
       this.revealElapsed += dt
       const total = reduced ? 0.35 : REVEAL_DURATION[this.revealingStage]
@@ -158,7 +168,122 @@ export class OrchardScenery {
     c.fill()
   }
 
-  private drawSoilMounds(
+  private drawBedClues(
+    c: CanvasRenderingContext2D,
+    point: Project,
+    scale: number,
+    u: number,
+    v: number,
+    reduced: boolean,
+  ) {
+    const [wx, wy] = orchardWorld(u, v)
+    const p = point(wx, wy)
+    const pulse = reduced ? 0.6 : 0.45 + 0.35 * Math.sin(this.elapsed * 3.0)
+    c.save()
+    const glow = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, scale * 0.25)
+    glow.addColorStop(0, `rgba(255, 226, 130, ${pulse * 0.7})`)
+    glow.addColorStop(1, 'rgba(255, 226, 130, 0)')
+    c.fillStyle = glow
+    c.beginPath()
+    c.arc(p.x, p.y, scale * 0.25, 0, TWO_PI)
+    c.fill()
+
+    // Dos aglans mig enterrats a la terra remenada
+    for (const [dx, dy, rot] of [
+      [-0.08, 0.02, -0.3],
+      [0.09, -0.03, 0.4],
+    ] as const) {
+      c.fillStyle = '#d99a3c'
+      c.beginPath()
+      c.ellipse(p.x + dx * scale, p.y + dy * scale, scale * 0.048, scale * 0.034, rot, 0, TWO_PI)
+      c.fill()
+      c.fillStyle = '#75461b'
+      c.beginPath()
+      c.ellipse(
+        p.x + (dx - 0.01) * scale,
+        p.y + (dy - 0.02) * scale,
+        scale * 0.052,
+        scale * 0.024,
+        rot,
+        Math.PI,
+        TWO_PI,
+      )
+      c.fill()
+    }
+    c.restore()
+  }
+
+  private drawCrop(
+    c: CanvasRenderingContext2D,
+    p: Point,
+    scale: number,
+    kind: number,
+    growth: number,
+  ) {
+    if (growth <= 0.02) return
+    const s = scale * 0.2 * growth
+    c.save()
+    c.translate(p.x, p.y)
+    // Ombra a terra
+    c.fillStyle = 'rgba(28, 16, 8, 0.34)'
+    c.beginPath()
+    c.ellipse(0, s * 0.06, s * 0.42, s * 0.18, 0, 0, TWO_PI)
+    c.fill()
+
+    if (kind === 0) {
+      // Pastanaga
+      c.fillStyle = '#ef7e22'
+      c.beginPath()
+      c.ellipse(0, -s * 0.14, s * 0.22, s * 0.24, 0, 0, TWO_PI)
+      c.fill()
+      c.fillStyle = '#4f9e39'
+      for (const a of [-0.45, 0, 0.45]) {
+        c.beginPath()
+        c.ellipse(Math.sin(a) * s * 0.16, -s * 0.48, s * 0.1, s * 0.25, a, 0, TWO_PI)
+        c.fill()
+      }
+    } else if (kind === 1) {
+      // Tomàquet
+      c.fillStyle = '#62a840'
+      c.beginPath()
+      c.ellipse(0, -s * 0.12, s * 0.34, s * 0.18, 0, 0, TWO_PI)
+      c.fill()
+      c.fillStyle = '#e03e32'
+      c.beginPath()
+      c.arc(0, -s * 0.22, s * 0.24, 0, TWO_PI)
+      c.fill()
+      c.fillStyle = '#ff9c8a'
+      c.beginPath()
+      c.arc(-s * 0.08, -s * 0.29, s * 0.07, 0, TWO_PI)
+      c.fill()
+    } else if (kind === 2) {
+      // Enciam
+      c.fillStyle = '#4d9637'
+      c.beginPath()
+      c.arc(0, -s * 0.16, s * 0.31, 0, TWO_PI)
+      c.fill()
+      c.fillStyle = '#7ed158'
+      c.beginPath()
+      c.arc(-s * 0.07, -s * 0.22, s * 0.22, 0, TWO_PI)
+      c.fill()
+      c.beginPath()
+      c.arc(s * 0.09, -s * 0.2, s * 0.2, 0, TWO_PI)
+      c.fill()
+    } else {
+      // Albergínia
+      c.fillStyle = '#6f3294'
+      c.beginPath()
+      c.ellipse(0, -s * 0.22, s * 0.21, s * 0.29, 0.18, 0, TWO_PI)
+      c.fill()
+      c.fillStyle = '#5ca13c'
+      c.beginPath()
+      c.ellipse(0, -s * 0.46, s * 0.14, s * 0.09, 0, 0, TWO_PI)
+      c.fill()
+    }
+    c.restore()
+  }
+
+  private drawBedCropsRect(
     c: CanvasRenderingContext2D,
     point: Project,
     scale: number,
@@ -166,12 +291,9 @@ export class OrchardScenery {
     v0: number,
     u1: number,
     v1: number,
-    alpha: number,
-    withAcorns: boolean,
+    growth: number,
+    offset: number,
   ) {
-    if (alpha <= 0.01) return
-    c.save()
-    c.globalAlpha = alpha
     const cols = 4
     const rows = 3
     for (let r = 0; r < rows; r++) {
@@ -179,32 +301,38 @@ export class OrchardScenery {
         const u = u0 + ((col + 0.5) / cols) * (u1 - u0)
         const v = v0 + ((r + 0.5) / rows) * (v1 - v0)
         const [wx, wy] = orchardWorld(u, v)
-        const p = point(wx, wy)
-        c.fillStyle = (r + col) % 2 === 0 ? '#5c3c20' : '#4a2f18'
-        c.beginPath()
-        c.ellipse(p.x, p.y, scale * 0.16, scale * 0.09, 0, 0, TWO_PI)
-        c.fill()
-        if (withAcorns && (r + col) % 3 === 0) {
-          c.fillStyle = '#d99a3c'
-          c.beginPath()
-          c.ellipse(p.x + scale * 0.03, p.y - scale * 0.02, scale * 0.045, scale * 0.032, 0.3, 0, TWO_PI)
-          c.fill()
-          c.fillStyle = '#75461b'
-          c.beginPath()
-          c.ellipse(p.x + scale * 0.015, p.y - scale * 0.038, scale * 0.048, scale * 0.022, 0.3, Math.PI, TWO_PI)
-          c.fill()
-        }
+        const stagger = clamp((growth - (r * 0.08 + col * 0.05)) * 1.45)
+        this.drawCrop(c, point(wx, wy), scale, (r + col + offset) % 4, popEase(stagger))
       }
     }
-    c.restore()
   }
 
-  private drawSparkleBurst(
+  private drawBedCropsIso(
     c: CanvasRenderingContext2D,
-    p: Point,
+    point: Project,
     scale: number,
-    t: number,
+    top: readonly [number, number],
+    right: readonly [number, number],
+    left: readonly [number, number],
+    growth: number,
+    offset: number,
   ) {
+    const cols = 3
+    const rows = 3
+    for (let r = 0; r < rows; r++) {
+      for (let col = 0; col < cols; col++) {
+        const tc = (col + 0.5) / cols
+        const tr = (r + 0.5) / rows
+        const u = top[0] + (right[0] - top[0]) * tc + (left[0] - top[0]) * tr
+        const v = top[1] + (right[1] - top[1]) * tc + (left[1] - top[1]) * tr
+        const [wx, wy] = orchardWorld(u, v)
+        const stagger = clamp((growth - (r * 0.09 + col * 0.06)) * 1.45)
+        this.drawCrop(c, point(wx, wy), scale, (r + col + offset) % 4, popEase(stagger))
+      }
+    }
+  }
+
+  private drawSparkleBurst(c: CanvasRenderingContext2D, p: Point, scale: number, t: number) {
     c.save()
     const glow = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, scale * 1.1)
     glow.addColorStop(0, `rgba(255, 240, 170, ${(1 - t) * 0.65})`)
@@ -226,7 +354,12 @@ export class OrchardScenery {
     c.restore()
   }
 
-  private drawAcornTrail(c: CanvasRenderingContext2D, point: Project, scale: number, reduced: boolean) {
+  private drawAcornTrail(
+    c: CanvasRenderingContext2D,
+    point: Project,
+    scale: number,
+    reduced: boolean,
+  ) {
     const spots: readonly [number, number][] = [
       [1.05, 3.65],
       [0.25, 3.85],
@@ -252,14 +385,27 @@ export class OrchardScenery {
       c.fill()
       c.fillStyle = '#75461b'
       c.beginPath()
-      c.ellipse(p.x - scale * 0.015, p.y - scale * 0.022, scale * 0.06, scale * 0.028, 0.25, Math.PI, TWO_PI)
+      c.ellipse(
+        p.x - scale * 0.015,
+        p.y - scale * 0.022,
+        scale * 0.06,
+        scale * 0.028,
+        0.25,
+        Math.PI,
+        TWO_PI,
+      )
       c.fill()
     })
     c.restore()
   }
 
-  private drawBenchMapBasket(c: CanvasRenderingContext2D, point: Project, scale: number, reduced: boolean) {
-    const [bx, by] = orchardWorld(0.615, 0.485)
+  private drawBenchMapBasket(
+    c: CanvasRenderingContext2D,
+    point: Project,
+    scale: number,
+    reduced: boolean,
+  ) {
+    const [bx, by] = orchardWorld(0.61, 0.465)
     const p = point(bx, by)
     const glint = reduced ? 0.5 : 0.45 + 0.4 * Math.sin(this.elapsed * 3.4)
     c.save()
@@ -272,7 +418,6 @@ export class OrchardScenery {
     c.arc(0, 0, scale * 0.36, 0, TWO_PI)
     c.fill()
 
-    // Cistellet petit
     c.fillStyle = '#c4833d'
     c.strokeStyle = '#5e3c1b'
     c.lineWidth = Math.max(1.2, scale * 0.022)
@@ -281,7 +426,6 @@ export class OrchardScenery {
     c.fill()
     c.stroke()
 
-    // Pergamí del mapa enrotllat
     c.fillStyle = '#f6e0ae'
     c.strokeStyle = '#9a6b33'
     c.beginPath()
@@ -293,7 +437,12 @@ export class OrchardScenery {
     c.restore()
   }
 
-  private drawFlyingMap(c: CanvasRenderingContext2D, point: Project, scale: number, reduced: boolean) {
+  private drawFlyingMap(
+    c: CanvasRenderingContext2D,
+    point: Project,
+    scale: number,
+    reduced: boolean,
+  ) {
     if (reduced || this.revealingStage !== 1) return
     const progress = clamp(this.revealElapsed / 1.55)
     if (progress >= 1) return
@@ -324,80 +473,44 @@ export class OrchardScenery {
     c.restore()
   }
 
-  private drawRabbit(
+  private rabbitEntry(
     c: CanvasRenderingContext2D,
-    p: Point,
+    point: Project,
     scale: number,
-    phase: number,
+    variant: RabbitVariant,
+    wx: number,
+    wy: number,
     pop: number,
+    celebrating: boolean,
     reduced: boolean,
-  ) {
-    const hop = reduced ? 0 : Math.abs(Math.sin(this.elapsed * 3.1 + phase)) * scale * 0.085
-    const earWiggle = reduced ? 0 : Math.sin(this.elapsed * 4.2 + phase) * 0.12
-    const s = scale * 0.42 * pop
-    if (s <= 1) return
-
-    c.save()
-    c.translate(p.x, p.y)
-    c.fillStyle = 'rgba(20, 38, 22, 0.28)'
-    c.beginPath()
-    c.ellipse(0, 0, s * 0.45, s * 0.16, 0, 0, TWO_PI)
-    c.fill()
-
-    c.translate(0, -hop)
-    // Cua rodoneta
-    c.fillStyle = '#ffffff'
-    c.beginPath()
-    c.arc(-s * 0.34, -s * 0.24, s * 0.14, 0, TWO_PI)
-    c.fill()
-
-    // Cos
-    c.fillStyle = '#fdfaf4'
-    c.strokeStyle = '#b9a794'
-    c.lineWidth = Math.max(1, s * 0.04)
-    c.beginPath()
-    c.ellipse(0, -s * 0.32, s * 0.33, s * 0.36, 0, 0, TWO_PI)
-    c.fill()
-    c.stroke()
-
-    // Orelles
-    for (const [ox, rot] of [
-      [-s * 0.14, -0.22 + earWiggle],
-      [s * 0.12, 0.2 - earWiggle],
-    ] as const) {
-      c.save()
-      c.translate(ox, -s * 0.88)
-      c.rotate(rot)
-      c.fillStyle = '#fdfaf4'
-      c.beginPath()
-      c.ellipse(0, -s * 0.22, s * 0.11, s * 0.32, 0, 0, TWO_PI)
-      c.fill()
-      c.stroke()
-      c.fillStyle = '#f7b2c0'
-      c.beginPath()
-      c.ellipse(0, -s * 0.22, s * 0.055, s * 0.22, 0, 0, TWO_PI)
-      c.fill()
-      c.restore()
+  ): { y: number; draw: () => void } {
+    const dx = this.player.x - wx
+    const dy = this.player.y - wy
+    const dist = Math.hypot(dx, dy)
+    const yaw = Math.atan2(dx, dy)
+    let action: RabbitAction = 'idle'
+    let hopHeight = 0
+    if (celebrating) {
+      action = 'celebrate'
+      hopHeight = Math.abs(Math.sin(this.elapsed * 5.2 + variant)) * 0.18
+    } else if (dist < 2.35) {
+      action = 'wave'
+      hopHeight = Math.abs(Math.sin(this.elapsed * 3.8 + variant)) * 0.06
+    } else if (Math.sin(this.elapsed * 1.4 + variant * 2.1) > 0.35) {
+      action = 'hop'
+      hopHeight = Math.abs(Math.sin(this.elapsed * 4.8 + variant)) * 0.12
     }
-
-    // Cap
-    c.fillStyle = '#fdfaf4'
-    c.beginPath()
-    c.arc(0, -s * 0.72, s * 0.28, 0, TWO_PI)
-    c.fill()
-    c.stroke()
-
-    // Ulls i nas
-    c.fillStyle = '#2d201a'
-    c.beginPath()
-    c.arc(-s * 0.1, -s * 0.75, s * 0.04, 0, TWO_PI)
-    c.arc(s * 0.1, -s * 0.75, s * 0.04, 0, TWO_PI)
-    c.fill()
-    c.fillStyle = '#f28c9f'
-    c.beginPath()
-    c.arc(0, -s * 0.67, s * 0.042, 0, TWO_PI)
-    c.fill()
-    c.restore()
+    return {
+      y: wy,
+      draw: () =>
+        this.rabbitSprite.draw(
+          c,
+          { variant, yaw, action, phase: this.elapsed + variant * 1.7, pop, hopHeight },
+          point(wx, wy),
+          scale,
+          reduced,
+        ),
+    }
   }
 
   private drawExit(c: CanvasRenderingContext2D, p: Point, scale: number) {
@@ -455,14 +568,20 @@ export class OrchardScenery {
     const s = this.state()
     const entries: { y: number; draw: () => void }[] = []
 
-    // Bancal 1 (inferior dret): terra remenada fins a completar la parada 1
-    const [, bed1Y] = orchardWorld(0.675, 0.74)
-    if (s.solved < 2 || this.revealingStage === 0) {
-      const alpha =
-        this.revealingStage === 0 ? 1 - ease(clamp(this.revealElapsed / 0.85)) : 1
+    // Bancal 1 (inferior dret): pistes abans, verdures brotades en completar
+    const [, bed1Y] = orchardWorld(0.675, 0.735)
+    if (s.solved < 2) {
       entries.push({
         y: bed1Y,
-        draw: () => this.drawSoilMounds(c, point, scale, 0.585, 0.635, 0.765, 0.735, alpha, true),
+        draw: () => this.drawBedClues(c, point, scale, 0.675, 0.69, reduced),
+      })
+    } else {
+      const growth =
+        this.revealingStage === 0 ? clamp((this.revealElapsed - 0.15) / 1.1) : 1
+      entries.push({
+        y: bed1Y,
+        draw: () =>
+          this.drawBedCropsRect(c, point, scale, 0.59, 0.642, 0.765, 0.732, growth, 0),
       })
     }
     if (this.revealingStage === 0) {
@@ -482,23 +601,38 @@ export class OrchardScenery {
       })
     }
 
-    // Bancal 2 (superior esquerre) + cistellet/mapa al banc central
-    const [, bed2Y] = orchardWorld(0.3, 0.37)
-    if (s.solved < 4 || this.revealingStage === 1) {
-      const alpha =
-        this.revealingStage === 1 ? 1 - ease(clamp(this.revealElapsed / 0.85)) : 1
+    // Bancal 2 (mitjà esquerre) + cistellet/mapa al banc central
+    const [, bed2Y] = orchardWorld(0.305, 0.425)
+    if (s.solved < 4) {
       entries.push({
         y: bed2Y,
-        draw: () => this.drawSoilMounds(c, point, scale, 0.225, 0.275, 0.375, 0.365, alpha, false),
+        draw: () => this.drawBedClues(c, point, scale, 0.305, 0.375, reduced),
       })
-      const [, benchY] = orchardWorld(0.615, 0.485)
+      const [, benchY] = orchardWorld(0.61, 0.465)
       entries.push({
         y: benchY + 0.04,
         draw: () => this.drawBenchMapBasket(c, point, scale, reduced),
       })
+    } else {
+      const growth =
+        this.revealingStage === 1 ? clamp((this.revealElapsed - 0.15) / 1.1) : 1
+      entries.push({
+        y: bed2Y,
+        draw: () =>
+          this.drawBedCropsIso(
+            c,
+            point,
+            scale,
+            [0.32, 0.33],
+            [0.382, 0.38],
+            [0.238, 0.372],
+            growth,
+            1,
+          ),
+      })
     }
     if (this.revealingStage === 1) {
-      const [bx, by] = orchardWorld(0.3, 0.325)
+      const [bx, by] = orchardWorld(0.305, 0.375)
       const t = clamp(this.revealElapsed / 1.2)
       entries.push({
         y: by + 0.5,
@@ -510,39 +644,70 @@ export class OrchardScenery {
       })
     }
 
-    // Conillets animats progressius
-    if (s.solved >= 2) {
-      const [rx, ry] = orchardWorld(0.66, 0.61)
-      const pop =
-        this.revealingStage === 0 ? ease(clamp((this.revealElapsed - 0.65) / 0.6)) : 1
+    // Bancal 3 (superior esquerre)
+    const [, bed3Y] = orchardWorld(0.385, 0.285)
+    if (s.solved < 6) {
       entries.push({
-        y: ry,
-        draw: () => this.drawRabbit(c, point(rx, ry), scale, 0, pop, reduced),
+        y: bed3Y,
+        draw: () => this.drawBedClues(c, point, scale, 0.385, 0.24, reduced),
+      })
+    } else {
+      const growth =
+        this.revealingStage === 2 ? clamp((this.revealElapsed - 0.15) / 1.1) : 1
+      entries.push({
+        y: bed3Y,
+        draw: () =>
+          this.drawBedCropsIso(
+            c,
+            point,
+            scale,
+            [0.402, 0.2],
+            [0.465, 0.242],
+            [0.308, 0.236],
+            growth,
+            2,
+          ),
       })
     }
+
+    // Conillets 3D animats i interactius
+    const [r0x, r0y] = orchardWorld(0.555, 0.675)
+    entries.push(
+      this.rabbitEntry(
+        c,
+        point,
+        scale,
+        0,
+        r0x,
+        r0y,
+        1,
+        this.revealingStage === 0 || (s.solved >= 6 && s.clueSeen),
+        reduced,
+      ),
+    )
+
     if (s.solved >= 4) {
-      const [rx, ry] = orchardWorld(0.28, 0.245)
+      const [r1x, r1y] = orchardWorld(0.415, 0.37)
       const pop =
-        this.revealingStage === 1 ? ease(clamp((this.revealElapsed - 0.65) / 0.6)) : 1
-      entries.push({
-        y: ry,
-        draw: () => this.drawRabbit(c, point(rx, ry), scale, 1.8, pop, reduced),
-      })
+        this.revealingStage === 1 ? popEase(clamp((this.revealElapsed - 0.45) / 0.6)) : 1
+      entries.push(
+        this.rabbitEntry(c, point, scale, 1, r1x, r1y, pop, this.revealingStage === 1, reduced),
+      )
     }
+
     if (s.solved >= 6 && (s.clueSeen || this.revealingStage === 2)) {
-      const [rx, ry] = orchardWorld(0.7, 0.34)
+      const [r2x, r2y] = orchardWorld(0.495, 0.265)
       const pop =
-        this.revealingStage === 2 ? ease(clamp((this.revealElapsed - 0.55) / 0.6)) : 1
-      entries.push({
-        y: ry,
-        draw: () => this.drawRabbit(c, point(rx, ry), scale, 3.4, pop, reduced),
-      })
+        this.revealingStage === 2 ? popEase(clamp((this.revealElapsed - 0.45) / 0.6)) : 1
+      entries.push(
+        this.rabbitEntry(c, point, scale, 2, r2x, r2y, pop, true, reduced),
+      )
     }
 
     // La Gla esperant al berenador abans del retrobament (i saltant cap a la Bruna durant revealStage(2))
     if (!s.clueSeen || this.revealingStage === 2) {
-      let gx = 0.35
-      let gy = -3.75
+      let gx = 0.45
+      let gy = -4.05
       let jump = reduced ? 0 : Math.abs(Math.sin(this.elapsed * 3.4)) * 0.08
       let moving = false
       let heading = 0.25
@@ -625,5 +790,9 @@ export class OrchardScenery {
         fly.angle,
       )
     }
+  }
+
+  dispose() {
+    this.rabbitSprite.dispose()
   }
 }

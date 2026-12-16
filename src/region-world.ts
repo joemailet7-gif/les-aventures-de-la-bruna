@@ -58,12 +58,12 @@ const artWidth=17.5
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
 const landscapeArt:Partial<Record<NewChapter,string>>={
   mountain:'pantalla-mountain-excursio',garden:'pantalla-garden-botiga',market:'pantalla-market-renovada',workshop:'pantalla-workshop-renovada',
-  orchard:'pantalla-orchard-sense-animals',football:'pantalla-football-renovada',tower:'pantalla-tower-renovada',
+  orchard:'pantalla-orchard-historia',football:'pantalla-football-renovada',tower:'pantalla-tower-renovada',
   serpent:'pantalla-serpent-redisseny',trial:'pantalla-trial-nou',skating:'pantalla-skating-rodes',hockey:'pantalla-hockey-pista',
 }
 const assetImage=(name:string)=>{
   const img=new Image()
-  const file=name==='pantalla-skating'||name==='pantalla-trial'||name==='pantalla-serpent'?`${name}.jpg`:name==='pantalla-tower-renovada'||name==='pantalla-football-renovada'||name==='pantalla-orchard-renovada'||name==='pantalla-workshop-renovada'||name==='pantalla-market-renovada'||name==='pantalla-garden-botiga'||name==='pantalla-garden-renovada'||name==='pantalla-serpent-redisseny'||name==='pantalla-serpent-ampli'||name==='pantalla-serpent-nou'||name==='pantalla-trial-nou'||name==='pantalla-skating-nou'||name==='pantalla-hockey-pista'||name==='nerine'||name==='magi'||name==='magi-ride'||name==='magi-wheelie'?`${name}.png`:`${name}.webp`
+  const file=name==='pantalla-skating'||name==='pantalla-trial'||name==='pantalla-serpent'?`${name}.jpg`:name==='pantalla-tower-renovada'||name==='pantalla-football-renovada'||name==='pantalla-orchard-renovada'||name==='pantalla-orchard-historia'||name==='pantalla-workshop-renovada'||name==='pantalla-market-renovada'||name==='pantalla-garden-botiga'||name==='pantalla-garden-renovada'||name==='pantalla-serpent-redisseny'||name==='pantalla-serpent-ampli'||name==='pantalla-serpent-nou'||name==='pantalla-trial-nou'||name==='pantalla-skating-nou'||name==='pantalla-hockey-pista'||name==='nerine'||name==='magi'||name==='magi-ride'||name==='magi-wheelie'?`${name}.png`:`${name}.webp`
   img.src=asset(`illustrat/${file}`)
   return img
 }
@@ -344,7 +344,7 @@ export class RegionWorld {
   }
   clearFootballScene(){this.footballScene=undefined}
   setJoystick(x:number,y:number){this.joystick={x,y}}
-  dispose(){this.disposed=true;cancelAnimationFrame(this.frame);this.input.abort();this.observer.disconnect();this.benet?.dispose();this.nerine?.dispose();this.options.market?.dispose();this.canvas.remove();this.valleyOverview?.remove()}
+  dispose(){this.disposed=true;cancelAnimationFrame(this.frame);this.input.abort();this.observer.disconnect();this.benet?.dispose();this.nerine?.dispose();this.options.market?.dispose();this.options.orchard?.dispose();this.canvas.remove();this.valleyOverview?.remove()}
   private mapGesture=new MapGesture()
   readMap(){this.mapGesture.play()}
   readAdventureBook(){this.mapGesture.play('book')}
@@ -466,7 +466,7 @@ export class RegionWorld {
       if(this.canvas.getAttribute('aria-description')!==description)this.canvas.setAttribute('aria-description',description)
     }
     this.options.market?.update(dt,this.player,this.motionReduced)
-    this.options.orchard?.update(dt,this.motionReduced)
+    this.options.orchard?.update(dt,this.player,this.motionReduced)
     if(!this.marketBusy&&this.scene25D&&this.options.market?.blocks(this.player.x,this.player.y)){
       this.player=this.options.market.resolvePlayer(this.player,(x,y)=>sceneWalkable(this.scene25D!,x,y))
     }

@@ -56,17 +56,16 @@ export function sudokuPage({size,givens}:SudokuPuzzle,draft:readonly number[],se
   const complete=state==='complete'
   const ready=sudokuReady(draft)
   const sealState=complete?'stamped':state==='retry'?'retry':ready?'ready':'waiting'
-  const guidance=feedback||(ready?'Toca «Valida» quan ho tinguis.':'Planta totes les caselles del bancal.')
+  const guidance=feedback||(ready?'Toca «Valida» quan ho tinguis.':'')
   return `${practice?`<div class="sudoku-sizes" role="group" aria-label="Mida del bancal">${[3,4].map(n=>`<button type="button" data-action="sudoku-mode" data-index="${n-3}" aria-pressed="${n===size}">${n} × ${n}</button>`).join('')}</div>`:''}
-  <div class="storybook-inset workshop-mission"><div><strong>Què cal fer?</strong><p>Planta una verdura de cada tipus a cada fila ${size===4?'(→), columna (↓) i quadrat de 2 × 2.':'(→) i columna (↓).'}</p></div><span class="chapter-sprite sprite-veggies" aria-hidden="true"></span></div>
-  <div class="sudoku-stage"><span class="sudoku-sign" aria-hidden="true">${size} × ${size}</span><div class="sudoku-bed" data-size="${size}" role="group" aria-label="Bancal de ${size} per ${size}"${complete?' data-grown':''}>
+  <div class="sudoku-stage"><div class="sudoku-bed" data-size="${size}" role="group" aria-label="Bancal de ${size} per ${size}"${complete?' data-grown':''}>
     ${draft.map((n,i)=>{
       const name=vegetables[n]?.name??'Buit'
       const fixed=givens[i]>=0
       const row=Math.floor(i/size),col=i%size
       return `<button type="button" data-action="sudoku-cell" data-index="${i}" class="${fixed?'planted ':''}${size===4&&(Math.floor(row/2)+Math.floor(col/2))%2?'dark-bed ':''}${hint===i?'hint-bed':''}" aria-label="Fila ${row+1}, columna ${col+1}: ${name}${fixed?', ja plantat':''}" ${complete?'disabled':fixed?'aria-disabled="true" tabindex="-1"':''}>${vegetables[n]?.symbol??'·'}</button>`
     }).join('')}
-  </div><span class="storybook-sprite sprite-stone sudoku-stone" aria-hidden="true"></span></div>
+  </div></div>
   <div class="sudoku-tools" data-size="${size}" role="group" aria-label="Verdures per plantar">
     ${vegetables.slice(0,size).map((v,i)=>`<button type="button" data-action="sudoku-seed" data-index="${i}"${complete?' disabled':''} aria-pressed="${selected===i}"><span aria-hidden="true">${v.symbol}</span>${v.name}</button>`).join('')}
     <button type="button" data-action="sudoku-seed" data-index="-1"${complete?' disabled':''} aria-pressed="${selected===-1}"><span aria-hidden="true">↶</span>Treu</button>

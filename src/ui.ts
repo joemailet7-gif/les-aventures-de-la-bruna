@@ -846,8 +846,7 @@ export class UI {
   }
   sudoku(puzzle:SudokuPuzzle,draft:readonly number[],selected:number,arcade=false,coins?:number,practice=false,round=0){
     const heading='Sudoku de verdures'
-    const context=practice?'Espai de proves · '+(round+1):arcade?'Recreativa · Ronda '+(round+1):'Bancal de '+puzzle.size+' × '+puzzle.size
-    this.panel('carrot',heading,`${coins===undefined?'':this.prizeRow(coins)}<div class="sudoku-storybook">${storybookTitle('🥕',heading,context)}
+    this.panel('carrot',heading,`${coins===undefined?'':this.prizeRow(coins)}<div class="sudoku-storybook">
       <div class="sudoku-game">${sudokuPage(puzzle,draft,selected,'',-1,'playing',arcade,practice)}</div></div>`,'chapter-panel sudoku-panel',false)
     prepareStorybook($(this.modal,'.sudoku-storybook'),'sudoku')
     this.trialSkip()
