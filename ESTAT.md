@@ -33,7 +33,7 @@ Passen **182 de 183** proves automatitzades (`npm.cmd test`, només es manté la
 
 ## Foscor més intensa i pas fluid pel pont de la Vall dels Fanalets
 
-S’ha ajustat la penombra inicial de la Vall dels Fanalets (`src/valley-lanterns.ts`) per fer la foscor una mica més marcada (`rgba(9,17,44, 0.81)` i `daylight` inicial `0.26`) mantenint la revelació càlida dels fanalets i el mateix nivell de claror final en completar la missió.
+S’ha ajustat la penombra inicial de la Vall dels Fanalets (`src/valley-lanterns.ts`) per fer la foscor més marcada (`rgba(4,9,26, 0.92)` i `daylight` inicial `0.10`) mantenint la revelació càlida dels fanalets (`0.93` al fanalet de mà) i el mateix nivell de claror final en completar la missió.
 
 També s’ha resolt l’encallament al pont de la Vall (`src/scenes-25d.ts`): s’han eliminat els sortints dels pilars que formaven butxaques contra les baranes diagonals a `valley25D.obstacles` i s’ha incorporat lliscament angular suau a `sceneStep(...)` perquè el personatge llisqui naturalment al llarg de les parets diagonals en moure’s amb el joystick.
 

@@ -6,8 +6,8 @@ const clamp=(n:number)=>Math.max(0,Math.min(1,n))
 const ease=(t:number)=>t*t*(3-2*t)
 const between=(a:number,b:number,t:number)=>a+(b-a)*t
 
-export const valleyDaylightFor=(progress:number)=>.26+.71*clamp(progress/valleySteps)
-export const valleyShadeAlpha=(progress:number)=>.81-.72*ease(clamp((progress-6)/3))
+export const valleyDaylightFor=(progress:number)=>.10+.87*clamp(progress/valleySteps)
+export const valleyShadeAlpha=(progress:number)=>.92-.83*ease(clamp((progress-6)/3))
 
 export class ValleyLanterns {
   private patches:HTMLCanvasElement[]=[]
@@ -118,7 +118,7 @@ export class ValleyLanterns {
         if(local>0)reveal({x:left+u*edge/850,y:top+v*edge/850},edge*(.065+.14*local),local*.83)
       }
     })
-    reveal(hand,edge*.112,.87)
+    reveal(hand,edge*.112,.93)
     b.globalAlpha=1
     if(terrain){
       b.globalCompositeOperation='destination-in'
@@ -128,7 +128,7 @@ export class ValleyLanterns {
     shade.setTransform(1,0,0,1,0,0)
     shade.globalCompositeOperation='source-over'
     shade.clearRect(0,0,w,h)
-    shade.fillStyle=`rgba(9,17,44,${alpha})`
+    shade.fillStyle=`rgba(4,9,26,${alpha})`
     shade.fillRect(0,0,w,h)
     shade.globalCompositeOperation='destination-out'
     shade.drawImage(this.lightMask,0,0)

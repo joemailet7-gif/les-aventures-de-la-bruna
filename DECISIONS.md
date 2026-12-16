@@ -6,7 +6,7 @@ A `src/interstage.ts`, `storyStages` a `lakeRoute` exclou `isGrove(stage)` i s�
 
 ## Penombra de la Vall dels Fanalets i lliscament sobre parets diagonals en 2.5D
 
-A `src/valley-lanterns.ts`, `valleyShadeAlpha` passa a iniciar-se a `0.81` amb to nocturn `rgba(9,17,44,${alpha})` i `valleyDaylightFor` a `0.26` (mantenint `0.09` i `0.97` al final dels 9 passos), destacant més la llum dels fanalets sense perdre visibilitat.
+A `src/valley-lanterns.ts`, `valleyShadeAlpha` passa a iniciar-se a `0.92` amb to nocturn `rgba(4,9,26,${alpha})`, `valleyDaylightFor` a `0.10` i la revelació del fanalet de mà a `0.93` (mantenint `0.09` i `0.97` al final dels 9 passos), destacant més la llum dels fanalets sense perdre visibilitat.
 
 A `src/scenes-25d.ts`, `valley25D.obstacles` simplifica les baranes del pont en dos polígons llisos sense sortints de pilars ni butxaques en V amb la parada `valleyStages[1].approach`, i `sceneStep` prova angles de lliscament (`±15°, ±30°, ±45°, ±60°, ±72°` escalats per `cos`) i passos fraccionats abans de bloquejar el moviment.
 
