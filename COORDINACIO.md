@@ -18,7 +18,7 @@ Aquest document coordina el desenvolupament simultani entre diverses IAs (`Antig
 
 | IA | Branca | Zona / Tasca | Fitxers principals | Estat | Actualitzat |
 | --- | --- | --- | --- | --- | --- |
-| ChatGPT | chatgpt/clariana-marc | La pilota | football*, main, ui, region-world, adventure-book | En curs | 16/12/2026 |
+| — | — | Cap tasca activa | — | Lliure | 16/12/2026 |
 
 ## Pròximes tasques / Cua compartida
 
