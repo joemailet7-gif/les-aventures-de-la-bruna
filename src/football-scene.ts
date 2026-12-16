@@ -1,13 +1,15 @@
 export const ballInTree={x:-.52,y:1.04}
-export const marcAtTree={x:.14,y:2.91}
-export const brunaAtTree={x:-1.49,y:2.75}
-export const catchPoint={x:.35,y:2.17}
-export const rescueDuration=5.2
+export const marcAtTree={x:-.98,y:2.91}
+export const brunaAtTree={x:-2.07,y:2.75}
+export const catchPoint={x:-1.21,y:2.17}
+export const rescueDuration=8.5
 export const rescueCaptions=[
   'La Bruna allarga la canya des de terra.',
   'La canya mou la branca.',
   'La pilota cau!',
-  'En Marc l’atrapa i ho celebra amb tres tocs!',
+  'Un bot… i tres tocs amb el peu!',
+  'En Marc xuta…',
+  'Gol! Ho hem fet entre tots!',
 ] as const
 
 type Point={x:number;y:number}
@@ -20,23 +22,42 @@ const mix=(from:number,to:number,t:number)=>from+(to-from)*t
 
 export function footballRescueFrame(seconds:number,reduced=false){
   const t=reduced?rescueDuration:Math.min(rescueDuration,seconds)
-  const phase=t<1.06?0:t<1.92?1:t<2.82?2:3
+  const phase=t<1.06?0:t<1.92?1:t<2.82?2:t<5.25?3:t<6.53?4:5
   const sway=phase===1?Math.sin((t-1.06)*20)*Math.sin(Math.PI*(t-1.06)/.86)*.085:0
   const drop=clamp((t-1.92)/.90)
   const pole=smooth(t/.93)*(1-smooth((t-2.18)/.46))
   const touch=t>=3.35&&!reduced?Math.min(3,(t-3.35)/.61):0
-  const lower=reduced?0:.62*smooth((t-2.95)/.40)
   const bounce=Math.sin((touch%1)*Math.PI)*.43
   const ball=phase<2?{x:ballInTree.x+sway,y:ballInTree.y-sway*.5}:{
     x:mix(ballInTree.x,catchPoint.x,drop),
-    y:mix(ballInTree.y,catchPoint.y,drop*drop)+lower-bounce,
+    y:mix(ballInTree.y,catchPoint.y,drop*drop),
   }
-  return {phase,sway,pole,ball,touch,complete:seconds>=(reduced?.65:rescueDuration)}
+
+  // Després del bot, en Marc condueix la pilota per la gespa i xuta a porteria.
+  const run=smooth((t-3.1)/2.15)
+  const shot=clamp((t-5.25)/1.28)
+  // Voreja la capçada per l’esquerra abans de trepitjar el camp.
+  const marc={
+    x:mix(marcAtTree.x,2.38,smooth((t-3.96)/1.29))-.22*Math.sin(Math.PI*run),
+    y:mix(marcAtTree.y,-.48,smooth((t-3.16)/1.22)),
+  }
+  if(t>2.85&&!reduced){
+    const grass=marc.y-.13
+    const fall=clamp((t-2.85)/.32)
+    const rebound=clamp((t-3.17)/.18)
+    ball.x=marc.x+mix(-.23,.23,run)+.38*shot
+    ball.y=mix(catchPoint.y,grass,fall*fall)-.13*4*rebound*(1-rebound)-bounce
+    if(shot>0)ball.y=mix(-.61,-3.34,shot)-.52*4*shot*(1-shot)
+  }
+  return {phase,sway,pole,ball,touch,marc,shot,goal:shot===1,complete:seconds>=(reduced?.65:rescueDuration)}
 }
 
 export function footballCamera(seconds:number,sequence:'intro'|'rescue',reduced=false){
   const close=smooth(seconds/.75)
-  if(sequence==='rescue')return {x:-.64,y:1.99,zoom:reduced?1.30:mix(1,1.44,close),blend:reduced?1:close}
+  if(sequence==='rescue'){
+    const pan=smooth((seconds-3.88)/1.41)
+    return {x:mix(-1.07,2.62,pan),y:mix(1.7,-1.92,smooth((seconds-3.1)/2.3)),zoom:mix(1,1.24,close),blend:reduced?1:close}
+  }
   const returnToMarc=smooth((seconds-1.30)/1.20)
   return {
     x:mix(ballInTree.x,-.68,returnToMarc),
@@ -76,4 +97,64 @@ export function paintRescuePole(c:CanvasRenderingContext2D,hand:Point,branch:Poi
     c.beginPath();c.arc(mix(hand.x,tip.x,t),mix(hand.y,tip.y,t),scale*.034,0,Math.PI*2);c.fill()
   }
   c.restore()
+}
+
+export const equipmentSites=[[-4.34,3.46],[-2,-1.13],[-2.15,1.66]] as const
+
+export function paintEquipment(c:CanvasRenderingContext2D,scale:number,point:(x:number,y:number)=>Point,step:number,time:number,site:number){
+  for(const [index,[x,y]] of equipmentSites.entries()){
+    if(index!==site||index===2&&(step<4||step>=6))continue
+    const base=point(x,y)
+    c.save()
+    c.translate(base.x,base.y)
+    c.scale(scale,scale)
+    c.fillStyle='#42251252'
+    c.beginPath()
+    c.ellipse(0,.04,.62,.085,0,0,Math.PI*2)
+    c.fill()
+    if(index===1){
+      for(let j=0;j<4;j++){
+        c.strokeStyle=['#713c1e','#fac36b'][j%2]
+        c.lineWidth=.043
+        c.beginPath()
+        c.ellipse(-.23,-.09-j*.04,.28,.09,0,0,Math.PI*2)
+        c.stroke()
+      }
+    }
+    const parts=index===2?1:index===0?(step>=2?2:3):(step>=4?1:2)
+    for(let i=0;i<parts;i++){
+      const left=index===2?{x:-.24,y:.03}:{x:-.58+i*.09,y:-i*.12}
+      const right=index===2?{x:.43,y:-1.22}:{x:.6-i*.07,y:-i*.12-.12}
+      paintRescuePole(c,left,right,1,1)
+    }
+    if(step>index*2){
+      const offset=index===2?-.54:-.11
+      c.translate(0,offset+.54)
+      c.strokeStyle='#126c57'
+      c.lineWidth=.084
+      c.beginPath()
+      c.moveTo(.01,-.54)
+      c.lineTo(.18,-.44)
+      c.stroke()
+    }
+    c.restore()
+  }
+  if(site!==0)return
+  for(const [i,[x,y]] of [[-3.1,4.2],[-2.2,-2.36],[1.5,-4.6]].entries()){
+    const p=point(x+.32*Math.sin(time+i),y+.15*Math.sin(2*time+i))
+    c.save()
+    c.translate(p.x,p.y)
+    c.rotate(.45*Math.cos(time+i))
+    c.fillStyle=i===1?'#6ccef4':'#ffb631'
+    c.strokeStyle='#693f25'
+    c.lineWidth=scale*.012
+    for(const side of [-1,1]){
+      const wing=.07+.034*Math.sin(time*15+i)
+      c.beginPath()
+      c.ellipse(side*wing,0,wing,.12,side*.4,0,Math.PI*2)
+      c.fill()
+      c.stroke()
+    }
+    c.restore()
+  }
 }

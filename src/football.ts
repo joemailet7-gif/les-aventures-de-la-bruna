@@ -25,8 +25,8 @@ export function footballRound(index:number,variant:number):Round{
     {known:[120,50],goal:260+shift,story:'el punt del rescat'},
   ]
   const round=cases[index],base=round.known.reduce((a,b)=>a+b,0),answer=round.goal-base
-  return {question:`Per arribar a ${round.story}, tenim ${base} cm i necessitem ${round.goal} cm. Quin tram falta?`,
-    answer,options:[],unit:'cm',hint:`Compta de 10 en 10 des de ${base} fins a ${round.goal} cm.`,measure:{known:round.known,goal:round.goal}}
+  return {question:`Per arribar a ${round.story} calen ${round.goal} cm. Tenim ${round.known.join(' + ')} cm. Quant falta?`,
+    answer,options:[],unit:'cm',hint:`Comença a ${base} cm. Cada toc de + afegeix 10 cm. Arriba a ${round.goal} cm.`,measure:{known:round.known,goal:round.goal}}
 }
 
 export function footballOption(round:Round,n:number) {

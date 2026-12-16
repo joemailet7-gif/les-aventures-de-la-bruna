@@ -1175,6 +1175,21 @@ function enterRegion(next:NewChapter|null,arrival:'north'|'south'='south',illust
     dawn:next==='garden'&&save.current.garden===0&&!save.current.story?.includes('vall-alba')?()=>save.seeStory('vall-alba'):undefined})
   updateCompanions()
   setMode(freeMode())
+  footballApproach=undefined
+  if(next==='football'&&regionalWorld instanceof RegionWorld&&!save.current.football&&!save.current.story?.includes('marc-arriba')){
+    const scene=regionalWorld
+    setMode('marc-intro')
+    ui.comicTalk('La pilota d’en Marc',[
+      ['Marc','Bruna! Em dones un cop de mà?'],
+      ['Bruna','Què ha passat?'],
+      ['Marc','He xutat tan fort que la pilota ha quedat dalt del roure!'],
+      ['Bruna','Quin xut! I si fem servir una canya?'],
+      ['Marc','Al banc n’hi ha unes quantes. Després juguem junts!'],
+    ],()=>{save.seeStory('marc-arriba');setMode(freeMode())},index=>{
+      if(index===2)scene.focusFootball()
+      if(index===4)scene.clearFootballScene()
+    })
+  }
   if(hillRun&&regionalWorld instanceof RegionWorld){
     const scene=regionalWorld, run=hillRun
     if(!run.progress.state.welcomed){
@@ -1224,12 +1239,18 @@ function nearMarketStage(scene:RegionWorld,stage:0|1|2){
   return scene.near(pt[0],pt[1],.95)||scene.near(wait.x,wait.y,1.28)
 }
 
+let footballApproach:RegionWorld|undefined
 function regionFrame(moving:boolean,dt:number) {
   if(!region||!regionalWorld)return
   time+=dt
   audio.update(time,moving)
   const stop=regionalTrialPoint(region)
   const show=mode==='cross'||mode==='play'
+  if(show&&footballApproach===regionalWorld&&stop&&regionalWorld.near(...stop,.86)){
+    footballApproach=undefined
+    openRegionalTrial('football')
+    return
+  }
   if(show&&millApproach!==undefined&&hillRun&&regionalWorld instanceof RegionWorld){
     const target=millApproach==='exit'?hillRun.scenery.exit:hillRun.scenery.stop[millApproach]
     if(regionalWorld.near(target.x,target.y,.90)){
@@ -1313,7 +1334,7 @@ function regionFrame(moving:boolean,dt:number) {
     }
     const near=action==='stop'&&save.current[region]<chapterSize[region]&&regionalWorld instanceof RegionWorld
       ?regionalWorld.nearTrial(x,y,.90):regionalWorld.near(x,y,.90)
-    ui.regionPosition(action,bounds,near)
+    ui.regionPosition(action,bounds,near,region==='football'&&action==='stop')
   }
 
 }
@@ -1356,6 +1377,7 @@ function regionAction(action:'stop'|'north'|'south'|'house') {
   const near=action==='stop'&&i<chapterSize[region]&&regionalWorld instanceof RegionWorld
     ?regionalWorld.nearTrial(...point,.94):regionalWorld.near(...point)
   if(!near){
+    if(action==='stop'&&region==='football'&&regionalWorld instanceof RegionWorld)footballApproach=regionalWorld
     if(action==='north'&&hillRun&&hillRun.progress.state.running)millApproach='exit'
     if(action==='north'&&marketRun&&marketRun.scenery.activeStage()===3)marketApproach='exit'
     if(action==='north'&&orchardRun&&orchardRun.scenery.activeStage()===3)orchardApproach='exit'
@@ -1706,10 +1728,16 @@ function openRegionalTrial(place:NewChapter){
   }else if(place==='garden'&&save.current.garden===0&&!save.current.story?.includes('roc')){
     ui.rocIntro()
     setMode('roc-intro')
-  }else if(place==='football'&&save.current.football===0){
-    ui.marcIntro()
-    setMode('marc-intro')
-    if(regionalWorld instanceof RegionWorld)regionalWorld.focusFootball()
+  }else if(place==='football'&&save.current.football%2===0){
+    footballApproach=undefined
+    const stage=save.current.football/2
+    const clues=[
+      'Provem les canyes. Quina llargada ens falta per arribar a la branca baixa?',
+      'Lliguem els trams amb cordill. Mesurem-los junts!',
+      'Ja tenim la canya a punt. Arribarà a la pilota des de terra?',
+    ]
+    ui.comicTalk('La pilota d’en Marc',[['Marc',clues[stage]]],()=>openChapter(place))
+    setMode('story')
   }else if(place==='tower'&&save.current.tower===0){
     ui.abrilIntro()
     setMode('abril-intro')
@@ -1923,10 +1951,20 @@ function chapterInput(action:string,value:string,skipped=false) {
           setMode('chapter-reward')
         }
       }
-      if(regionalWorld&&region===completed){
+      if(completed==='football'&&region===completed)showReward()
+      else if(regionalWorld&&region===completed){
         setMode(freeMode())
         regionalWorld.afterLighting(showReward)
       }else showReward()
+    }else if(chapter==='football'&&region==='football'&&regionalWorld instanceof RegionWorld&&index%2===1){
+      const scene=regionalWorld
+      setMode('story')
+      if(index===1)scene.carryMaterial()
+      else scene.tieMaterial()
+      ui.comicTalk('La pilota d’en Marc',index===1?
+        [['Bruna','Arriba a la branca baixa, però ens falta un tros!'],['Marc','Busquem cordill al banc de les eines.']]:
+        [['Marc','Ben lligada! Ja podem tornar al roure.'],['Bruna','Jo mouré la branca. Tu prepara’t per rebre la pilota!']],
+        ()=>setMode(freeMode()))
     }else if(chapterStation(index)===chapterStation(save.current[chapter])){
       openChapter(chapter)
     }else setMode(freeMode())
@@ -2001,8 +2039,14 @@ function chapterInput(action:string,value:string,skipped=false) {
 function footballReward(){
   if(mode!=='marc-rescue')return
   audio.play('correct')
-  ui.chapterReward('football',save.current)
-  setMode('chapter-reward')
+  const scene=regionalWorld
+  if(!(scene instanceof RegionWorld))return
+  scene.celebrate()
+  setMode('story')
+  ui.comicTalk('Quin gol!',[
+    ['Marc','Gol! Gràcies, Bruna! Fem unes passades?'],
+    ['Bruna','Mira les cuques! Van cap a la placeta de l’Abril.'],
+  ],()=>revealAdventureBook(scene,'football',()=>regionalWorld===scene,()=>setMode(freeMode())))
 }
 
 function showBridgeIntro(start=false) {

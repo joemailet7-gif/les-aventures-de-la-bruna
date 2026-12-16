@@ -8,7 +8,7 @@ import { drawMillTrailEmblem,millBookClue } from './mill-trail-emblem'
 import { drawMarketTrailEmblem,marketBookClue } from './market-trail-emblem'
 import { drawOrchardTrailEmblem,orchardBookClue } from './orchard-trail-emblem'
 
-export type BookChapter='forest'|'valley'|'mill'|'market'|'orchard'
+export type BookChapter='forest'|'valley'|'mill'|'market'|'orchard'|'football'
 export type BookPageId=BookChapter|'beginning'
 export type BookSpread={readonly left:BookPageId;readonly right:BookPageId|null}
 export interface BookChapterPlacement{
@@ -27,10 +27,11 @@ const pages:Record<BookPageId,Page>={
   valley:{title:'Les llums de la vall',art:'vall-llibre-llums.webp',description:'Els fanalets encesos guien la Bruna i en Roc fins al cartell de la mitja lluna.'},
   mill:{title:'El molí torna a girar',art:'llibre-capitol-molins.jpg',description:'La Bruna i en Roc van tornar a posar en marxa el molí. Al costat del sac i la closca, el cartell de l’espiga indica el camí cap a la plaça.'},
   market:{title:'El carregament del mercat',art:'llibre-capitol-mercat.jpg',description:'La Bruna i en Roc van ajudar en Josep a pesar fruites, verdures i sacs fins a omplir el carro. A la vora del camí, el cartell de l’aglà indica el nord cap a l’hort dels conills.'},
+  football:{title:'Un gol en equip',art:'llibre-marc.jpg',line:'Entre tots vam fer baixar la pilota. I quin gol!',description:'En Marc fa tocs amb la pilota recuperada. La Bruna, en Roc i la Gla ho celebren.'},
   orchard:{title:'Les pistes de la Gla',art:'llibre-capitol-hort.jpg',description:'La Bruna i en Roc segueixen les pistes pels bancals dels conills i es retroben amb la Gla. Al cartell del camí, la pilota assenyala la sortida cap a la clariana.'},
 }
-const bookOrder:readonly BookPageId[]=['beginning','forest','valley','mill','market','orchard']
-const arrivals:Record<BookChapter,readonly [number,number]>={forest:[.475,.301],valley:[.827,.356],mill:millBookClue,market:marketBookClue,orchard:orchardBookClue}
+const bookOrder:readonly BookPageId[]=['beginning','forest','valley','mill','market','orchard','football']
+const arrivals:Record<BookChapter,readonly [number,number]>={forest:[.475,.301],valley:[.827,.356],mill:millBookClue,market:marketBookClue,orchard:orchardBookClue,football:[.49,.62]}
 
 export function bookChapterPlacement(chapter:BookChapter):BookChapterPlacement{
   const index=bookOrder.indexOf(chapter)
@@ -87,6 +88,7 @@ export function unlockedBookChapters(progress:Progress):BookChapter[]{
   if(progress.mill?.bookUnlocked||!progress.mill&&progress.workshop===chapterSize.workshop)chapters.push('mill')
   if(progress.marketMission?.bookUnlocked||!progress.marketMission&&progress.market===chapterSize.market)chapters.push('market')
   if(progress.orchardMission?.bookUnlocked||!progress.orchardMission&&progress.orchard===chapterSize.orchard&&progress.baskets===basketRounds.length)chapters.push('orchard')
+  if(progress.football===chapterSize.football)chapters.push('football')
   return chapters
 }
 

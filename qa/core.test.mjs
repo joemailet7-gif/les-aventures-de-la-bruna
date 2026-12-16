@@ -3446,11 +3446,12 @@ test('el llibre d’aventures es comporta com un llibre real sense repetir pàgi
 })
 
 test('la Vall dels Fanalets comença més fosca i deixa creuar el pont sense encallar-se',()=>{
-  assert.ok(valleyShadeAlpha(0)>.78)
-  assert.ok(Math.abs(valleyShadeAlpha(0)-.81)<1e-6)
+  assert.ok(valleyShadeAlpha(0)>.9)
+  assert.ok(Math.abs(valleyShadeAlpha(0)-.92)<1e-6)
   assert.ok(valleyShadeAlpha(valleySteps)<.1)
   assert.ok(Math.abs(valleyShadeAlpha(valleySteps)-.09)<1e-6)
-  assert.ok(valleyDaylightFor(0)<.3)
+  assert.ok(valleyDaylightFor(0)<.15)
+  assert.ok(Math.abs(valleyDaylightFor(0)-.10)<1e-6)
   assert.ok(Math.abs(valleyDaylightFor(valleySteps)-.97)<1e-6)
 
   const scene=valley25D

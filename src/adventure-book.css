@@ -43,3 +43,6 @@
 .book-actions button:focus-visible{outline:2px solid #fff4bc;outline-offset:3px}
 .book-actions [hidden],.book-fairy[hidden],.book-turn[hidden]{display:none}
 @media(min-height:440px){.panel.adventure-book-view{overflow:visible}}
+
+.book-art.football{top:38%}
+.book-leaf:has(.football) p{top:16%;font-size:clamp(10px,3cqw,20px)}
