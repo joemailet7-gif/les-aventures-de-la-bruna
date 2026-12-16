@@ -1,0 +1,31 @@
+# Coordinació multi-IA · Les aventures de la Bruna
+
+Aquest document coordina el desenvolupament simultani entre diverses IAs (`Antigravity` i `ChatGPT`) sobre el repositori de **«Les aventures de la Bruna»**, per evitar conflictes i tenir sempre clar què està tocant cadascú.
+
+## Regles de convivència Git i coordinació
+
+1. **Sincronitza abans de començar**: executa sempre `git pull` abans d'iniciar qualsevol tasca.
+2. **Treballa en branques separades**: crea una branca pròpia (`antigravity/<nom-tasca>` o `chatgpt/<nom-tasca>`) en lloc d'editar directament `main`. Cada `push` a `main` executa `.github/workflows/deploy.yml` i publica automàticament a GitHub Pages.
+3. **Registra la tasca abans i després**:
+   - Abans de començar a editar codi, anota la teva tasca i els fitxers principals a la taula **En curs**.
+   - En acabar, mou la fila a **Últimes entregues**, actualitza `ESTAT.md` (i la resta de documentació que pertoqui) i deixa la taula **En curs** neta.
+4. **Evita xocs en fitxers centrals**: coordina o evita modificar simultàniament `src/main.ts`, `src/ui.ts`, `src/progress.ts`, `ESTAT.md` i `ROADMAP.md`.
+5. **Verificació mínima abans de fusionar a `main`**:
+   - `npm run build` (`tsc --noEmit && vite build`) sense errors.
+   - `npm test` (la fallada prèvia coneguda `orchard 0.13,0.58` no bloqueja, però no s'han d'introduir fallades noves).
+
+## En curs
+
+| IA | Branca | Zona / Tasca | Fitxers principals | Estat | Actualitzat |
+| --- | --- | --- | --- | --- | --- |
+| — | — | Cap tasca activa | — | Lliure | 16/12/2026 |
+
+## Pròximes tasques / Cua compartida
+
+- **Verificació visual i en dispositiu real**: comprovar en navegador i en Android físic els últims canvis de l'Hort dels Conills (conills 3D, bancals i Sudoku a pantalla completa).
+
+## Últimes entregues
+
+| Data | IA | Branca | Resum | Referència |
+| --- | --- | --- | --- | --- |
+| 16/12/2026 | Antigravity | `main` | Visibilitat del Sudoku a pantalla completa, conill 3D amb `LatheGeometry` i cuques sobre els bancals de l'Hort | `ESTAT.md` |

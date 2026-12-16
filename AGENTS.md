@@ -8,3 +8,4 @@
 - Mantén la prova temporal de l'última millora a Administració. Actualitza README, ROADMAP, ESTAT, DECISIONS, GUIA-TECNICA i la documentació d'orígens segons pertoqui.
 - A cada entrega jugable deixa un HTML autocontingut descarregable a `C:/Users/molet/Desktop/Joc Bruna Aventures`, al costat dels HTML anteriors, i dona'n l'enllaç directe. Genera un ZIP només si l'usuari el demana. Executa proves apropiades; indica clarament si no has pogut executar una comprovació visual o en Android físic.
 - Respecta llicències i marques; revisa `ART-ORIGEN.md`. Els noms «Narina» i «magia» són transcripcions pendents de confirmar, no els donis per definitius.
+- Aquest repositori es desenvolupa de manera coordinada entre diverses IAs (`Antigravity` i `ChatGPT`): abans de començar qualsevol tasca fes `git pull`, consulta `COORDINACIO.md`, registra la tasca en curs i treballa en una branca pròpia (`antigravity/<tasca>` o `chatgpt/<tasca>`) abans de fusionar a `main`.
