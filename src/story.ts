@@ -6,7 +6,7 @@ import { challengeCount } from './math'
 import { regionIds } from './regions'
 import type { Progress } from './progress'
 
-export const storyEvents=['camins-nous','fil-del-llac','entrada-porta','fanalet-trobat','fanal-vall-ences','sender-creuat','sender-cuques-vistes','sender-cuques-seguides','vall-alba','vall-llum','vall-espurna-1','vall-espurna-2','vall-espurna-3','mapa-trobat','roc-trobat','roc-company','gla-trobada','gla-company','intro','roc','workshop','market','reunion','lake-ridge','lake-outlet','ending'] as const
+export const storyEvents=['marc-arriba','camins-nous','fil-del-llac','entrada-porta','fanalet-trobat','fanal-vall-ences','sender-creuat','sender-cuques-vistes','sender-cuques-seguides','vall-alba','vall-llum','vall-espurna-1','vall-espurna-2','vall-espurna-3','mapa-trobat','roc-trobat','roc-company','gla-trobada','gla-company','intro','roc','workshop','market','reunion','lake-ridge','lake-outlet','ending'] as const
 export type StoryEvent=typeof storyEvents[number]
 
 export const storyClues={

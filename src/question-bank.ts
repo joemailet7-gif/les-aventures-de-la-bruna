@@ -11,7 +11,7 @@ import { sudokuCount, sudokuPuzzle, vegetables } from './sudoku'
 import { basketRounds } from './baskets'
 import { chapterTitles, lights, shapes } from './chapter-pages'
 import { garden, workshop } from './chapters'
-import { footballOption, footballRound, rescueSteps } from './football'
+import { footballOption, footballRound } from './football'
 import { market, marketAmount, marketPrice, marketTarget, marketInstruction, marketDenomination } from './market'
 import { activityAt, challengeCount, variantCount } from './math'
 import { orchard } from './orchard'
@@ -63,7 +63,7 @@ export function questionBank(activeVariant:number) {
     {title:chapterTitles.football,questions:range(6).map(i=>{
       const q=(v:number)=>{
         const round=footballRound(i,v)
-        return {prompt:round.question,answer:i===5?rescueSteps.join(' → '):footballOption(round,round.answer),
+        return {prompt:round.question,answer:footballOption(round,round.answer),
           options:round.measure?'Ajusta el metre en centímetres':round.options.map(n=>footballOption(round,n)).join(' · '),hint:round.hint}
       }
       return i===5?q(activeVariant):{entries:variants.map(v=>({...q(v),label:`Variant ${v+1}${v===activeVariant?' (partida actual)':''}`}))}

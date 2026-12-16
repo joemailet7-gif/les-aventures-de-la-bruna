@@ -652,15 +652,15 @@ export class UI {
       const marketStage=marketMission&&!marketDone?marketStages[Math.floor(marketMission.solved/3)]:undefined
       const orchardStage=orchardMission&&!orchardDone?orchardStages[Math.min(2,Math.floor(orchardMission.solved/2))]:undefined
       const labels={stop:valleyMission?'Fanalet del camí':marketStage?marketStage.title:orchardStage?orchardStage.title:basketsPending?'El berenador dels conills':steps===total?'':regions[region].stops[chapterStation(steps)],south:previous?'Torna enrere':'Torna al bosc',north:northLocked?'Camí tancat':following?regions[following].name:'Obre el mapa',house:'Entra a la botiga'}
-      const signs={south:'Inici del camí',north:valleyMission&&!northLocked?'Cartell de la lluna · Segueix el camí':marketMission&&marketDone?'Cartell de l’aglà · Segueix el camí':orchardMission&&orchardDone?'Cartell de la pilota · Segueix el camí':'Segueix el camí',stop:valleyMission?valleyStages[valleyStage(lamps)].title:marketStage?`${marketStage.title} · ${(marketMission!.solved%3)+1}/3`:orchardStage?(orchardMission!.solved>=orchardSteps?orchardStage.title:`${orchardStage.title} · ${(orchardMission!.solved%2)+1}/2`):basketsPending?'Els cistells de la Gla':`Pedra ${chapterStation(steps)+1} · ${steps%2+1}/2`,house:'Botiga del camí'}
+      const signs={south:'Inici del camí',north:valleyMission&&!northLocked?'Cartell de la lluna · Segueix el camí':marketMission&&marketDone?'Cartell de l’aglà · Segueix el camí':orchardMission&&orchardDone?'Cartell de la pilota · Segueix el camí':'Segueix el camí',stop:region==='football'?'Mesura amb en Marc':valleyMission?valleyStages[valleyStage(lamps)].title:marketStage?`${marketStage.title} · ${(marketMission!.solved%3)+1}/3`:orchardStage?(orchardMission!.solved>=orchardSteps?orchardStage.title:`${orchardStage.title} · ${(orchardMission!.solved%2)+1}/2`):basketsPending?'Els cistells de la Gla':`Pedra ${chapterStation(steps)+1} · ${steps%2+1}/2`,house:'Botiga del camí'}
       for(const action of regionActions){
         const button=this.regionMarkers[action]
         const label=[signs[action],labels[action]].filter(Boolean).join(' · ')
         button.setAttribute('aria-label',label)
         button.title=label
-        button.classList.toggle('path-lantern-hit',action==='stop'&&!basketsPending&&!marketStage&&!orchardStage)
-        button.classList.toggle('mill-spot',action==='stop'&&(!!marketStage||!!orchardStage))
-        $(button,'.action-label').textContent=action==='stop'?(valleyMission?'✦ Comparteix la llum':marketStage?`⚖️ ${marketStage.title}`:orchardStage?`🥕 ${orchardStage.title}`:basketsPending?'Toca per començar':`Juga al repte ${chapterStation(steps)+1}`):action==='south'?'👆 Toca per tornar':action==='north'?(northLocked?'🔒 Camí tancat':'👆 Toca per avançar'):'👆 Entra a la botiga'
+        button.classList.toggle('path-lantern-hit',action==='stop'&&region!=='football'&&!basketsPending&&!marketStage&&!orchardStage)
+        button.classList.toggle('mill-spot',action==='stop'&&(region==='football'||!!marketStage||!!orchardStage))
+        $(button,'.action-label').textContent=action==='stop'?(region==='football'?labels.stop:valleyMission?'✦ Comparteix la llum':marketStage?`⚖️ ${marketStage.title}`:orchardStage?`🥕 ${orchardStage.title}`:basketsPending?'Toca per començar':`Juga al repte ${chapterStation(steps)+1}`):action==='south'?'👆 Toca per tornar':action==='north'?(northLocked?'🔒 Camí tancat':'👆 Toca per avançar'):'👆 Entra a la botiga'
       }
     }
   }
@@ -909,7 +909,7 @@ export class UI {
     const page=chapterPage(chapter,index,variant,melodyLength)
     if(chapter==='words')this.clearNotice()
     if(chapter==='words'||chapter==='workshop'||chapter==='football'||chapter==='market'||(chapter==='garden'&&[1,2,4,5].includes(index))||(chapter==='caves'&&index===3)||isMusicChallenge(chapter,index)){
-      this.storybookChapter(chapter,index,coins,heading,arcadeRound,practice,page)
+      this.storybookChapter(chapter,index,coins,heading,arcadeRound,practice,page,variant)
       return
     }
     this.panel(regions[chapter].symbol,heading,
@@ -919,7 +919,7 @@ export class UI {
     $(this.modal,'.chapter-feedback').insertAdjacentHTML('beforebegin',answerSeal('chapter-check','waiting'))
    }
 
-  private storybookChapter(chapter:NewChapter,index:number,coins:number,heading:string,arcadeRound:number|undefined,practice:boolean,page:string){
+  private storybookChapter(chapter:NewChapter,index:number,coins:number,heading:string,arcadeRound:number|undefined,practice:boolean,page:string,variant:number){
     const shapes=chapter==='workshop'
     const kind=shapes?'shapes':chapter==='words'?'words':chapter==='football'?'measure':chapter==='market'?'market':chapter==='garden'?(index===1||index===2?'pattern':'series'):chapter==='caves'&&index===3?'share':'music'
     const symbols={words:'📖',shapes:'🔶',measure:'📏',market:'🍎',pattern:'🏮',series:'🏮',share:'🏮',music:'💎'}
@@ -946,6 +946,13 @@ export class UI {
       scene.insertAdjacentHTML('beforeend',`<footer class="lab-actions storybook-actions">${exit.outerHTML}${seal}</footer>`)
     }
     this.trialSkip()
+    if(kind==='measure'){
+      const hint=document.createElement('button')
+      hint.className='lab-btn'
+      hint.textContent='Una pista'
+      hint.onclick=()=>{$(scene,'.chapter-feedback').textContent=footballRound(index,variant).hint}
+      $(scene,'.storybook-actions').append(hint)
+    }
     if(kind==='measure')bindFootballMeasure(scene,value=>{
       this.setChapterSeal('ready',String(value))
       $(scene,'.chapter-feedback').textContent=''
@@ -1185,7 +1192,7 @@ export class UI {
       ${chapter==='hockey'?'<p>En Benet i la Bruna han preparat el circuit. Ja és hora de posar-se els patins i jugar!</p>':''}
       ${chapter==='festival'?'<p>En Leo i la Clàudia tenen l’exhibició a punt, amb el berenar de l’Aina, les pilotes de l’Àlex i les cintes de la Jana i la Berta!</p>':''}
       ${chapter==='mountain'?'<p>Heu trobat la bota i preparat la corda. En Martí i la Martina et donen les gràcies: l’excursió pot continuar!</p>':''}
-      ${chapter==='football'?'<p>En Marc ha atrapat la pilota i ha fet tres tocs per celebrar-ho!</p>':''}
+      ${chapter==='football'?'<p>En Marc ha fet tres tocs i ha marcat un gol!</p>':''}
       ${chapter==='tower'?'<p>L’Abril i l’Aina celebren amb la Bruna que la torre ja té tots els pisos i la teulada!</p>':''}
       <p>Has guanyat un segell per al quadern i 15 monedes.</p>
       ${chapter==='garden'?(modernRoute(progress)?'<p>En Roc celebra que les pedres tornin a brillar. Continueu buscant la Gla!</p>':'<p>En Roc celebra que les pedres tornin a brillar. A partir d’ara vindrà amb tu!</p>'):chapter==='orchard'&&progress.baskets<basketRounds.length?'<p>La Gla t’espera al berenador. Entra als seus cistells per acabar de preparar el berenar.</p>':''}
@@ -1254,16 +1261,10 @@ export class UI {
       <p><strong>Aina:</strong> Bruna, ens ajudes a triar els blocs perquè la torre s’aguanti dreta?</p>
       <button class="primary" data-action="start">Construïm la torre ${icon('arrow',19)}</button><button class="secondary" data-action="resume">Ara no, torna al camí</button></div>`,'mountain-panel',false)
   }
-  marcIntro(){
-    this.panel('ball','La pilota atrapada',`<div class="marc-dialogue">
-      <img class="marc-portrait" src="${marcPortrait()}" alt=""><div><p class="speaker">En Marc</p>
-      <p>Mira! La pilota és allà dalt. M’ajudes a trobar una eina prou llarga?</p></div></div>
-      <button class="primary" data-action="start">Obre el quadern ${icon('arrow',19)}</button><button class="secondary" data-action="resume">Ara no, torna al camí</button>`,'marc-cinema',false)
-  }
   marcRescue(caption:string){
     this.panel('ball','El rescat de la pilota',`
       <p class="marc-caption" role="status">${caption}</p>
-      <button type="button" class="secondary" data-action="resume">Veure la recompensa ${icon('arrow',18)}</button>`,'marc-cinema',false)
+      <button type="button" class="secondary" data-action="resume">Salta l’animació ${icon('arrow',18)}</button>`,'marc-cinema',false)
   }
   marcRescueCaption(caption:string){
     $(this.modal,'.marc-caption').textContent=caption
@@ -1280,7 +1281,7 @@ export class UI {
       <button class="primary story-next" type="button">Continuem ${icon('arrow',18)}</button>`,'story-clue')
     $<HTMLButtonElement>(this.modal,'.story-next').onclick=onContinue
   }
-  comicTalk(title:string,lines:readonly DialogueLine<'Bruna'|'Roc'|'Comerciant'|'Gla'|'Conill'>[],finish:()=>void){
+  comicTalk(title:string,lines:readonly DialogueLine<'Bruna'|'Roc'|'Comerciant'|'Gla'|'Conill'|'Marc'>[],finish:()=>void,onLine?:(index:number)=>void){
     this.panel('leaf',title,`<button class="valley-bubble" type="button">
       <img class="valley-speaker-portrait" alt="">
       <span class="valley-bubble-text"><strong></strong><span class="valley-line"></span><span class="valley-next">Continua →</span></span>
@@ -1289,12 +1290,13 @@ export class UI {
     let index=0
     const show=()=>{
       const [speaker,line]=lines[index]
-      $<HTMLImageElement>(button,'img').src=speaker==='Roc'?rocArtPath():
+      onLine?.(index)
+      $<HTMLImageElement>(button,'img').src=speaker==='Marc'?marcPortrait():speaker==='Roc'?rocArtPath():
         speaker==='Comerciant'?bernatPortraitUrl():
         speaker==='Gla'?glaArtPath():
         speaker==='Conill'?asset('illustrat/memory-conill.png'):
         brunaImagePath(brunaFrame(0))
-      $(button,'strong').textContent=speaker==='Roc'?'En Roc':
+      $(button,'strong').textContent=speaker==='Marc'?'En Marc':speaker==='Roc'?'En Roc':
         speaker==='Comerciant'?'En Josep':
         speaker==='Gla'?'La Gla':
         speaker==='Conill'?'Conillet':
