@@ -30,6 +30,7 @@ import { ShopWorld, type ShopStop } from './shop-world'
 import { answerSeal, type SealState } from './answer-seal'
 import { sudokuPage, sudokuPuzzle, sudokuCount, vegetables, type SudokuPuzzle } from './sudoku'
 import { towerRound, towerStack } from './tower'
+import { ladderPage, mountLadder } from './ladder-ui'
 import { bindFootballMeasure, footballRound, marcPortrait } from './football'
 import { countingHands } from './counting-hands'
 import { firefly } from './firefly'
@@ -652,7 +653,7 @@ export class UI {
       const marketStage=marketMission&&!marketDone?marketStages[Math.floor(marketMission.solved/3)]:undefined
       const orchardStage=orchardMission&&!orchardDone?orchardStages[Math.min(2,Math.floor(orchardMission.solved/2))]:undefined
       const labels={stop:valleyMission?'Fanalet del camí':marketStage?marketStage.title:orchardStage?orchardStage.title:basketsPending?'El berenador dels conills':steps===total?'':regions[region].stops[chapterStation(steps)],south:previous?'Torna enrere':'Torna al bosc',north:northLocked?'Camí tancat':following?regions[following].name:'Obre el mapa',house:'Entra a la botiga'}
-      const signs={south:'Inici del camí',north:valleyMission&&!northLocked?'Cartell de la lluna · Segueix el camí':marketMission&&marketDone?'Cartell de l’aglà · Segueix el camí':orchardMission&&orchardDone?'Cartell de la pilota · Segueix el camí':'Segueix el camí',stop:region==='football'?'Mesura amb en Marc':valleyMission?valleyStages[valleyStage(lamps)].title:marketStage?`${marketStage.title} · ${(marketMission!.solved%3)+1}/3`:orchardStage?(orchardMission!.solved>=orchardSteps?orchardStage.title:`${orchardStage.title} · ${(orchardMission!.solved%2)+1}/2`):basketsPending?'Els cistells de la Gla':`Pedra ${chapterStation(steps)+1} · ${steps%2+1}/2`,house:'Botiga del camí'}
+      const signs={south:'Inici del camí',north:valleyMission&&!northLocked?'Cartell de la lluna · Segueix el camí':marketMission&&marketDone?'Cartell de l’aglà · Segueix el camí':orchardMission&&orchardDone?'Cartell de la pilota · Segueix el camí':'Segueix el camí',stop:region==='football'?'L’escala d’en Marc':valleyMission?valleyStages[valleyStage(lamps)].title:marketStage?`${marketStage.title} · ${(marketMission!.solved%3)+1}/3`:orchardStage?(orchardMission!.solved>=orchardSteps?orchardStage.title:`${orchardStage.title} · ${(orchardMission!.solved%2)+1}/2`):basketsPending?'Els cistells de la Gla':`Pedra ${chapterStation(steps)+1} · ${steps%2+1}/2`,house:'Botiga del camí'}
       for(const action of regionActions){
         const button=this.regionMarkers[action]
         const label=[signs[action],labels[action]].filter(Boolean).join(' · ')
@@ -895,6 +896,19 @@ export class UI {
     if(closePreview)$<HTMLButtonElement>(this.modal,'.story-reunion-continue').onclick=closePreview
   }
 
+  private ladderRetry?:()=>void
+  ladder(index:number,coins:number,knock:()=>void){
+    this.panel('ball','L’escala d’en Marc',`
+      <div class="ladder-head">Parada ${1+Math.floor(index/2)} · Repte ${1+index%2} de 2 ${this.prizeRow(coins)}</div>
+      <div class="chapter-scene ladder-game">${ladderPage(index)}
+        <footer><button class="chapter-exit" data-action="resume">Torna al camí</button>
+        ${answerSeal('chapter-check','waiting')}<button class="ladder-hint">Una pista</button></footer>
+      </div>`,'chapter-panel ladder-panel',false)
+    this.ladderRetry=mountLadder($(this.modal,'.ladder-game'),index,
+      value=>this.setChapterSeal(value?'ready':'waiting',value),knock)
+    this.trialSkip()
+  }
+
   chapter(chapter:NewChapter,index:number,coins:number,variant:number,heading=chapterTitles[chapter],arcadeRound?:number,melodyLength=4,practice=false) {
     this.wordPicks=[]
     this.ribbonPicks=[]
@@ -1091,6 +1105,7 @@ export class UI {
     for(const button of scene.querySelectorAll<HTMLButtonElement|HTMLInputElement>('button, input')){
       if(button.dataset.action!=='resume'&&button.dataset.action!=='lab-repeat')button.disabled=true
     }
+    if(scene.classList.contains('ladder-game'))scene.classList.add('built')
     if(scene.classList.contains('football-scene'))scene.classList.add('measure-success')
     const feedback=$(scene,'.chapter-feedback')
     feedback.textContent=coins?`Molt bé! +${coins} ${coins===1?'moneda':'monedes'}`:'Molt bé! Repte resolt.'
@@ -1124,6 +1139,11 @@ export class UI {
     this.modal.querySelector<HTMLButtonElement>('[data-action="rescue-step"]')?.focus({preventScroll:true})
   }
   chapterHint(chapter:NewChapter,index:number,total:number,variant:number,attempts=1) {
+    if(this.modal.classList.contains('ladder-panel')){
+      this.setChapterSeal('retry','',true)
+      this.ladderRetry?.()
+      return
+    }
     if(chapter==='garden'&&(index===1||index===2)){this.patternPicks=[undefined,undefined];this.updatePattern()}
     if(chapter==='hockey'||(chapter==='skating'&&index===4)||(chapter==='trial'&&index===3)){this.ribbonPicks=[];this.updateRibbons()}
     if(chapter==='festival'||((chapter==='caves'||chapter==='space')&&index===4)||(chapter==='skating'&&index===1)||(chapter==='serpent'&&index===4)){this.musicPicks=[];this.updateMusic()}

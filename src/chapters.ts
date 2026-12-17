@@ -8,6 +8,7 @@ import { musicAnswer } from './cave-music'
 import { wordPuzzles } from './word-puzzles'
 import { isNewAdventure, newAdventures } from './new-adventures'
 import { towerRound, towerSize } from './tower'
+import { ladderMatches } from './ladder'
 import { footballRound } from './football'
 import { orchard } from './orchard'
 import { market, marketTarget } from './market'
@@ -58,7 +59,7 @@ export function chapterMatches(chapter:NewChapter,index:number,value:number|stri
   if(chapter==='words')return wordPuzzles[index]?.word===value
   if(isNewAdventure(chapter))return newAdventures[chapter][index]?.answer===value
   if(chapter==='tower')return towerRound(index,variant)?.answer===value
-  if(chapter==='football')return footballRound(index,variant)?.answer===value
+  if(chapter==='football')return typeof value==='string'?ladderMatches(index,value):footballRound(index,variant)?.answer===value
   if(chapter==='garden'&&(index===1||index===2))return patternAnswer(index,variant)===value
   if(chapter==='garden')return garden[index]?.answer===value
   if(chapter==='orchard')return orchard[index]?.answer===value

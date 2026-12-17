@@ -1183,8 +1183,8 @@ function enterRegion(next:NewChapter|null,arrival:'north'|'south'='south',illust
       ['Marc','Bruna! Em dones un cop de mà?'],
       ['Bruna','Què ha passat?'],
       ['Marc','He xutat tan fort que la pilota ha quedat dalt del roure!'],
-      ['Bruna','Quin xut! I si fem servir una canya?'],
-      ['Marc','Al banc n’hi ha unes quantes. Després juguem junts!'],
+      ['Bruna','I si fem una escala perquè la Gla hi arribi?'],
+      ['Marc','Bona idea! Al banc hi ha fustes per als graons.'],
     ],()=>{save.seeStory('marc-arriba');setMode(freeMode())},index=>{
       if(index===2)scene.focusFootball()
       if(index===4)scene.clearFootballScene()
@@ -1732,9 +1732,9 @@ function openRegionalTrial(place:NewChapter){
     footballApproach=undefined
     const stage=save.current.football/2
     const clues=[
-      'Provem les canyes. Quina llargada ens falta per arribar a la branca baixa?',
-      'Lliguem els trams amb cordill. Mesurem-los junts!',
-      'Ja tenim la canya a punt. Arribarà a la pilota des de terra?',
+      'Fem els primers graons. Cada parella ha de sumar deu!',
+      'Ai, he barrejat dues fustes! M’ajudes a posar-les bé?',
+      'Ens falta la part de dalt. Mira el número de cada graó!',
     ]
     ui.comicTalk('La pilota d’en Marc',[['Marc',clues[stage]]],()=>openChapter(place))
     setMode('story')
@@ -1910,7 +1910,8 @@ function openChapter(place:NewChapter) {
   const exercise=labPreviousSave?null:nativeExercise(assignedGame(chapter),chapterIndex)
   exerciseChapter=exercise?.chapter??chapter
   exerciseIndex=exercise?.index??chapterIndex
-  ui.chapter(exerciseChapter,exerciseIndex,prizeFor(save.current.misses[chapter]??0),save.current.variant,undefined,undefined,4,Boolean(labPreviousSave))
+  if(chapter==='football'&&exerciseChapter==='football'&&!labPreviousSave)ui.ladder(exerciseIndex,prizeFor(save.current.misses.football??0),()=>audio.play('plank'))
+  else ui.chapter(exerciseChapter,exerciseIndex,prizeFor(save.current.misses[chapter]??0),save.current.variant,undefined,undefined,4,Boolean(labPreviousSave))
   if(labPreviousSave&&chapter==='workshop'){
     shape=workshop[chapterIndex].shape
     angle=workshop[chapterIndex].angle+45
@@ -1962,8 +1963,8 @@ function chapterInput(action:string,value:string,skipped=false) {
       if(index===1)scene.carryMaterial()
       else scene.tieMaterial()
       ui.comicTalk('La pilota d’en Marc',index===1?
-        [['Bruna','Arriba a la branca baixa, però ens falta un tros!'],['Marc','Busquem cordill al banc de les eines.']]:
-        [['Marc','Ben lligada! Ja podem tornar al roure.'],['Bruna','Jo mouré la branca. Tu prepara’t per rebre la pilota!']],
+        [['Bruna','Ja tenim la base de l’escala!'],['Marc','Al segon banc hi he deixat més graons.']]:
+        [['Marc','Ja tenim el tram del mig! Tornem al roure?'],['Bruna','Sí! La Gla ja té ganes de pujar-hi.']],
         ()=>setMode(freeMode()))
     }else if(chapterStation(index)===chapterStation(save.current[chapter])){
       openChapter(chapter)
@@ -1994,7 +1995,7 @@ function chapterInput(action:string,value:string,skipped=false) {
     return
   }
   if(action!=='chapter-check')return
-  const answer=game==='words'||game==='hockey'||game==='festival'||(game==='serpent'&&(exercise===1||exercise===2||exercise===4))||(game==='trial'&&(exercise===2||exercise===3))||(game==='skating'&&(exercise===1||exercise===2||exercise===4))||(game==='space'&&exercise===4)||(game==='garden'&&(exercise===1||exercise===2))||(game==='caves'&&(exercise===1||exercise===3||exercise===4))?value:
+  const answer=(game==='football'&&value.startsWith('escala:'))||game==='words'||game==='hockey'||game==='festival'||(game==='serpent'&&(exercise===1||exercise===2||exercise===4))||(game==='trial'&&(exercise===2||exercise===3))||(game==='skating'&&(exercise===1||exercise===2||exercise===4))||(game==='space'&&exercise===4)||(game==='garden'&&(exercise===1||exercise===2))||(game==='caves'&&(exercise===1||exercise===3||exercise===4))?value:
     (isNewAdventure(game)||game==='garden'||game==='orchard'||game==='football'||game==='tower')?Number(value):game==='market'?
     paymentTotal(exercise,marketSelection):shape
   if(!skipped&&!chapterMatches(game,exercise,answer,angle,save.current.variant,melodyLength)){
@@ -2044,7 +2045,7 @@ function footballReward(){
   scene.celebrate()
   setMode('story')
   ui.comicTalk('Quin gol!',[
-    ['Marc','Gol! Gràcies, Bruna! Fem unes passades?'],
+    ['Marc','Gol! Quina escala, Bruna! I quina passada, Gla!'],
     ['Bruna','Mira les cuques! Van cap a la placeta de l’Abril.'],
   ],()=>revealAdventureBook(scene,'football',()=>regionalWorld===scene,()=>setMode(freeMode())))
 }

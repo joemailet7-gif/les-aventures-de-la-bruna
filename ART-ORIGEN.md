@@ -1,5 +1,9 @@
 # Origen dels recursos de la botiga i de l’habitació
 
+## Escala de la Clariana · 17/12/2026
+
+Reutilitzem pantalla-football-renovada.png, marc-assenyala.webp, els sprites de la Gla i llibre-marc.jpg. Fustes i encaixos propis en CSS, escala del paisatge dibuixada amb Canvas 2D i efecte sonor plank existent. Sense recursos externs nous.
+
 ## Clariana del futbol · 16/12/2026
 
 public/illustrat/llibre-marc.jpg és una il·lustració original generada amb ImageGen per a «Un gol en equip». El vestit esportiu blau segueix el quadern de mesures. A la clariana es reutilitzen els fotogrames d’en Marc amb samarreta vermella, el camp i la pilota. Les canyes, el cordill, les papallones i l’herba es dibuixen al llenç.

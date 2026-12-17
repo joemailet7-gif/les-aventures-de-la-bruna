@@ -1,5 +1,9 @@
 # Guia tècnica
 
+## Escala de la Clariana · 17/12/2026
+
+El recorregut normal de football amb l’assignació històrica measure obre UI.ladder. ladder-ui.ts gestiona peces, tocs, arrossegament i pistes. ladder.ts genera les parelles sense repeticions amb una llavor temporal. chapterMatches reconstrueix el repte a partir de la resposta escala:llavor:graons. Les respostes numèriques continuen servint per a les mesures. No es canvia l’esquema de localStorage. En reprendre es mantenen els encerts, no les fustes a mig col·locar. El dibuix de l’escala depèn del comptador football i la coreografia de footballRescueFrame.
+
 ## Ruta principal sense Sender de Mitjanit ni Clariana dels Retrobaments
 
 `src/interstage.ts` defineix les 16 etapes del recorregut `lakeRoute` (`['forest', ...regionIds]`). `src/progress.ts` migra automàticament els desaments antics amb `atNightPassage` cap a `'garden'` i els que tenien `grove: 'branques'` dins `lakeRoute` cap a `'orchard'` (o `'market'`), i bloqueja `canTransform` per a `night-passage` i `clariana-gla`, conservant les entrades a `src/transformation-registry.ts` únicament per al càlcul històric de `stats()`. A `src/main.ts`, `beginThroughGate()` obre `'garden'` directament i `basketCheck()` / `basketStart()` mostren el retrobament amb la Gla en completar els cistells de l’Hort.

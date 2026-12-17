@@ -32,7 +32,7 @@ import { explorerSprite } from './bruna-appearance'
 import { asset } from './assets'
 import { chapterSize, type NewChapter } from './chapters'
 import { regions } from './regions'
-import { equipmentSites, paintEquipment, ballInTree, brunaAtTree, marcAtTree, footballCamera, footballRescueFrame, paintRescueBranch, paintRescuePole } from './football-scene'
+import { equipmentSites, paintEquipment, ballInTree, brunaAtTree, marcAtTree, footballCamera, footballRescueFrame, paintRescueBranch, paintLadder, ladderFoot, ladderTop } from './football-scene'
 import { levelArrival, levelEntrance, levelExit, levelHouse, levelHouseVisual, levelRoute, levelStation, onLevelPath, routeClick, slideAlongPath } from './level-layout'
 import { readScene25D, sceneRoute, sceneScale, sceneStep, sceneWalkable, worldUV, type Layer, type Scene25D, type Scene25DId } from './scenes-25d'
 import { mountSceneEditor } from './scene-editor'
@@ -780,13 +780,15 @@ export class RegionWorld {
       actors.push({at:{x:x-.64,y:y-.43},img,size:art.size,anchor:.845,jump:0,shadow:.57})
     }
     for(const [id,pose] of this.companions.entries()){
+      if(rescue&&id==='gla')continue
       const fallback=this.portraits[id]??=assetImage(id)
       const art=companionArt[id]
       const frame=companionImage(id,pose,fallback)
       const image=id==='gla'?this.glaSprite.image(frame,pose,this.elapsed,this.motionReduced):
         pose.moving?frame:this.rocIdleSprite.image(frame,pose.heading,this.motionReduced)
       const victory=rescue?.goal&&!this.motionReduced?.19*Math.abs(Math.sin(6*this.elapsed)):id==='roc'&&this.valleyLanterns&&this.joy>0&&!this.motionReduced?jump*.79:0
-      actors.push({at:pose.point,img:image,size:art.size,anchor:.845,
+      const at=rescue&&id==='roc'?{x:-2.42,y:1.75}:pose.point
+      actors.push({at,img:image,size:art.size,anchor:.845,
         jump:pose.moving&&!this.motionReduced&&!(id==='roc'&&isNewCharacter('roc'))&&!(id==='gla'&&image instanceof HTMLCanvasElement)?companionHop(pose.distance,id):victory,
         shadow:.76*companionScale[id]})
     }
@@ -797,7 +799,7 @@ export class RegionWorld {
     const byDepth=[
       ...(this.renovatedFootball?equipmentSites.map(([,y],index)=>({
         y:y+(index===1?.59:index===0?.8:.1),
-        draw:()=>paintEquipment(c,this.scale,this.point.bind(this),step,this.motionReduced?0:this.elapsed,index),
+        draw:()=>{if(!(index===2&&(rescue||carrying)))paintEquipment(c,this.scale,this.point.bind(this),step,this.motionReduced?0:this.elapsed,index)},
       })):[]),
       ...(this.ambient25D?.entries(c,center.x-edge/2,center.y-edge/2,edge,this.elapsed,this.motionReduced||this.editor?.ambientPreview()===false,w,h)
         .map(entry=>({y:(entry.depth-.5)*artWidth,draw:entry.draw}))??[]),
@@ -893,7 +895,7 @@ export class RegionWorld {
           state==='active'&&this.near(...(kind==='entrance'?this.entrance():this.exit()),1),
           openExit&&this.valleyMission,openExit&&this.options.mill?.state.bookUnlocked)
       }})),
-      ...actors.map(actor=>({y:actor.at.y,draw:()=>{
+      ...actors.map(actor=>({y:rescue&&actor.at===rescue.marc&&seconds<3.86?5:actor.at.y,draw:()=>{
         const p=this.point(actor.at.x,actor.at.y)
         const localScale=this.scale*(this.scene25D?sceneScale(this.scene25D,actor.at.y):this.options.hill||this.renovatedFootball?depthScale(actor.at.y/artWidth+.5):1)
         if(this.contact){
@@ -916,7 +918,7 @@ export class RegionWorld {
     if(!this.motionReduced&&this.elapsed-this.tyingSince<1.6){
       const amount=(this.elapsed-this.tyingSince)/1.6
       const p=this.point(-2.51,-1.03)
-      paintRescuePole(c,p,this.point(-1.59,-1.56),1,this.scale)
+      paintLadder(c,p,this.point(-1.59,-1.56),3,this.scale)
       for(let i=0;i<5;i++){
         const angle=amount*9+i*1.257
         const radius=this.scale*(1-amount)*.5
@@ -925,12 +927,25 @@ export class RegionWorld {
     }
     if(carrying){
       const p=carrier.at
-      paintRescuePole(c,this.point(p.x-.18,p.y-.72),this.point(p.x+1.32,p.y-.98-carry*.32),1,this.scale)
+      paintLadder(c,this.point(p.x-.18,p.y-.72),this.point(p.x+1.32,p.y-.98-carry*.32),3,this.scale)
     }
     if(rescue){
-      const hand=this.point(brunaAtTree.x+.20,brunaAtTree.y-.73)
-      const branch=this.point(ballInTree.x+rescue.sway,ballInTree.y+.08)
-      paintRescuePole(c,hand,branch,rescue.pole,this.scale)
+      const [sx,sy]=equipmentSites[2]
+      const lift=rescue.lift
+      const foot=this.point(sx+(ladderFoot.x-sx)*lift,sy+.06+(ladderFoot.y-sy-.06)*lift)
+      const top=this.point(sx+.38+(ladderTop.x-sx-.38)*lift+rescue.sway*.35,sy-1.56+(ladderTop.y-sy+1.56)*lift)
+      paintLadder(c,foot,top,6,this.scale)
+      const climb=rescue.climb
+      const squirrel=this.glaSprite.image(this.portraits.gla??=assetImage('gla'),
+        {heading:climb>.98?1.57:seconds<2?2.75:-.4,moving:climb>0&&climb<1,distance:climb*2.35},
+        this.elapsed,this.motionReduced)
+      if(spriteReady(squirrel)){
+        const size=this.scale*(1.12-.19*climb)
+        const hop=Math.sin(climb*6*Math.PI)**2*.065*this.scale
+        const reach=climb*rescue.sway*this.scale
+        c.drawImage(squirrel,foot.x+(top.x-foot.x)*climb+reach-size*.50-.47*this.scale*climb*(1-climb),
+          foot.y+(top.y-foot.y)*climb-size*.74-hop,size,size)
+      }
       if(this.ball?.complete&&this.ball.naturalWidth){
         const p=this.point(rescue.ball.x,rescue.ball.y)
         const s=this.scale*(.41-rescue.shot*.11)

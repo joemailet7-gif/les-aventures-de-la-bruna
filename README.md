@@ -1,5 +1,9 @@
 # Les aventures de la Bruna
 
+## Provar l’escala d’en Marc
+
+A Administració → Pantalles → La clariana del futbol → Reptes pendents, segueix les cuques fins al primer banc. Arrossega les fustes o toca una fusta i després el seu destí. Les peces fosques són fixes. El botó ↶ reinicia només el repte actual.
+
 ## Eliminació del Sender de Mitjanit i de la Clariana dels Retrobaments
 
 S’han retirat de l’aventura les pantalles **El sender de mitjanit** (`night-passage`) i **La clariana dels retrobaments** (`clariana-gla` / `branques` al recorregut principal), de manera que el viatge passa directament de **El bosc dels nombres** a **La vall dels fanalets**, i de **La plaça de les parades** a **L’hort dels conills** (16 pantalles en total). El retrobament amb la Gla torna a produir-se en completar els cistells de l’Hort dels Conills, i les partides antigues desenllaçades en qualsevol de les dues pantalles migren de forma segura conservant monedes, XP i compres.

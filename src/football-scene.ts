@@ -1,11 +1,11 @@
 export const ballInTree={x:-.52,y:1.04}
-export const marcAtTree={x:-.98,y:2.91}
+export const marcAtTree={x:-.17,y:2.91}
 export const brunaAtTree={x:-2.07,y:2.75}
-export const catchPoint={x:-1.21,y:2.17}
+export const catchPoint={x:-.40,y:2.17}
 export const rescueDuration=8.5
 export const rescueCaptions=[
-  'La Bruna allarga la canya des de terra.',
-  'La canya mou la branca.',
+  'L’escala ja és a punt!',
+  'Amunt, Gla! Una empenteta…',
   'La pilota cau!',
   'Un bot… i tres tocs amb el peu!',
   'En Marc xuta…',
@@ -25,7 +25,7 @@ export function footballRescueFrame(seconds:number,reduced=false){
   const phase=t<1.06?0:t<1.92?1:t<2.82?2:t<5.25?3:t<6.53?4:5
   const sway=phase===1?Math.sin((t-1.06)*20)*Math.sin(Math.PI*(t-1.06)/.86)*.085:0
   const drop=clamp((t-1.92)/.90)
-  const pole=smooth(t/.93)*(1-smooth((t-2.18)/.46))
+  const climb=smooth((t-.34)/.91)*(1-smooth((t-2.02)/1.10))
   const touch=t>=3.35&&!reduced?Math.min(3,(t-3.35)/.61):0
   const bounce=Math.sin((touch%1)*Math.PI)*.43
   const ball=phase<2?{x:ballInTree.x+sway,y:ballInTree.y-sway*.5}:{
@@ -34,11 +34,11 @@ export function footballRescueFrame(seconds:number,reduced=false){
   }
 
   // Després del bot, en Marc condueix la pilota per la gespa i xuta a porteria.
-  const run=smooth((t-3.1)/2.15)
+  const run=smooth((t-2.95)/1.94)
   const shot=clamp((t-5.25)/1.28)
   // Voreja la capçada per l’esquerra abans de trepitjar el camp.
   const marc={
-    x:mix(marcAtTree.x,2.38,smooth((t-3.96)/1.29))-.22*Math.sin(Math.PI*run),
+    x:mix(marcAtTree.x,2.38,smooth((t-3.96)/1.29))-1.10*Math.sin(Math.PI*run),
     y:mix(marcAtTree.y,-.48,smooth((t-3.16)/1.22)),
   }
   if(t>2.85&&!reduced){
@@ -49,7 +49,7 @@ export function footballRescueFrame(seconds:number,reduced=false){
     ball.y=mix(catchPoint.y,grass,fall*fall)-.13*4*rebound*(1-rebound)-bounce
     if(shot>0)ball.y=mix(-.61,-3.34,shot)-.52*4*shot*(1-shot)
   }
-  return {phase,sway,pole,ball,touch,marc,shot,goal:shot===1,complete:seconds>=(reduced?.65:rescueDuration)}
+  return {phase,sway,climb,lift:reduced?1:smooth(t/.46),ball,touch,marc,shot,goal:shot===1,complete:seconds>=(reduced?.65:rescueDuration)}
 }
 
 export function footballCamera(seconds:number,sequence:'intro'|'rescue',reduced=false){
@@ -83,18 +83,38 @@ export function paintRescueBranch(c:CanvasRenderingContext2D,point:(x:number,y:n
   c.restore()
 }
 
-export function paintRescuePole(c:CanvasRenderingContext2D,hand:Point,branch:Point,length:number,scale:number){
-  if(length<=0)return
-  const tip={x:mix(hand.x,branch.x,length),y:mix(hand.y,branch.y,length)}
+export const ladderFoot={x:-1.55,y:2.73}
+export const ladderTop={x:-.78,y:1.26}
+
+export function paintLadder(c:CanvasRenderingContext2D,foot:Point,top:Point,rungs:number,scale:number){
+  const length=Math.hypot(top.x-foot.x,top.y-foot.y)/scale
+  if(length<.1)return
   c.save()
-  c.lineCap='round'
-  for(const [color,width] of [['#5a422a',.078],['#ce9e58',.047],['#f5cd80',.018]] as const){
-    c.strokeStyle=color;c.lineWidth=scale*width
-    c.beginPath();c.moveTo(hand.x,hand.y);c.lineTo(tip.x,tip.y);c.stroke()
+  c.translate(foot.x,foot.y)
+  c.rotate(Math.atan2(top.y-foot.y,top.x-foot.x)+Math.PI/2)
+  c.scale(scale,scale)
+  // Les vores de cada peça comparteixen el mateix perfil de fusta que els bancs.
+  const width=Math.min(.57,length*.48)
+  function wood(x:number,y:number,w:number,h:number,rail:boolean){
+    const g=c.createLinearGradient(x,y,x+(rail?w:0),y+(rail?0:h))
+    g.addColorStop(0,'#ffe7a0');g.addColorStop(.31,'#eca951');g.addColorStop(.74,'#c5722c');g.addColorStop(1,'#84441e')
+    c.fillStyle=g;c.strokeStyle='#5e3017';c.lineWidth=.019
+    c.beginPath();c.roundRect(x,y,w,h,.028);c.fill();c.stroke()
+    c.strokeStyle='#6d351d55';c.lineWidth=.008
+    c.beginPath();c.moveTo(x+w*.25,y+h*.26);c.lineTo(x+w*(rail?.38:.86),y+h*(rail?.86:.36));c.stroke()
   }
-  c.fillStyle='#f0ba62'
-  for(const t of [.32,.62,1]){
-    c.beginPath();c.arc(mix(hand.x,tip.x,t),mix(hand.y,tip.y,t),scale*.034,0,Math.PI*2);c.fill()
+  for(const s of [-1,1])wood(s*width*.43-.05,-length,.1,length+.045,true)
+  for(let i=0;i<rungs;i++){
+    const y=-length*(i+.64)/(rungs+.25)
+    wood(-width*.55,y-.05,width*1.1,.10,false)
+    for(const s of [-1,1]){
+      c.fillStyle='#653a21';c.beginPath();c.arc(s*width*.43,y,.021,0,Math.PI*2);c.fill()
+      c.fillStyle='#f8da88';c.beginPath();c.arc(s*width*.43-.005,y-.006,.009,0,Math.PI*2);c.fill()
+    }
+  }
+  for(const s of [-1,1])for(let i=0;i<3;i++){
+    c.fillStyle=i===1?'#52bda2':'#166452'
+    c.fillRect(s*width*.43-.061,-.118+i*.026,.122,.026)
   }
   c.restore()
 }
@@ -103,7 +123,7 @@ export const equipmentSites=[[-4.34,3.46],[-2,-1.13],[-2.15,1.66]] as const
 
 export function paintEquipment(c:CanvasRenderingContext2D,scale:number,point:(x:number,y:number)=>Point,step:number,time:number,site:number){
   const [x,y]=equipmentSites[site]
-  if(site===2&&(step<4||step>=6))return
+  if(site===2&&step<2)return
   const base=point(x,y)
   c.save()
   c.translate(base.x,base.y)
@@ -112,30 +132,20 @@ export function paintEquipment(c:CanvasRenderingContext2D,scale:number,point:(x:
   c.beginPath()
   c.ellipse(0,.04,.62,.085,0,0,Math.PI*2)
   c.fill()
-  if(site===1){
-    for(let j=0;j<4;j++){
-      c.strokeStyle=['#713c1e','#fac36b'][j%2]
-      c.lineWidth=.043
-      c.beginPath()
-      c.ellipse(-.23,-.09-j*.04,.28,.09,0,0,Math.PI*2)
-      c.stroke()
+  if(site===2){
+    // L’escala es queda al peu del roure encara que es torni a la Clariana.
+    const count=Math.min(6,step)
+    const foot={x:0,y:.06}
+    paintLadder(c,foot,{x:.38*count/6,y:-count*.26},count,1)
+  }else if(step<2*site+2){
+    paintLadder(c,{x:-.56,y:-.04},{x:.55,y:-.18},2+step%2,1)
+    if(site===1){
+      for(let j=0;j<4;j++){
+        c.strokeStyle=['#713c1e','#fac36b'][j%2]
+        c.lineWidth=.043
+        c.beginPath();c.ellipse(-.40,-.32-j*.035,.19,.075,0,0,Math.PI*2);c.stroke()
+      }
     }
-  }
-  const parts=site===2?1:site===0?(step>=2?2:3):(step>=4?1:2)
-  for(let i=0;i<parts;i++){
-    const left=site===2?{x:-.24,y:.03}:{x:-.58+i*.09,y:-i*.12}
-    const right=site===2?{x:.43,y:-1.22}:{x:.6-i*.07,y:-i*.12-.12}
-    paintRescuePole(c,left,right,1,1)
-  }
-  if(step>site*2){
-    const offset=site===2?-.54:-.11
-    c.translate(0,offset+.54)
-    c.strokeStyle='#126c57'
-    c.lineWidth=.084
-    c.beginPath()
-    c.moveTo(.01,-.54)
-    c.lineTo(.18,-.44)
-    c.stroke()
   }
   c.restore()
   if(site!==0)return

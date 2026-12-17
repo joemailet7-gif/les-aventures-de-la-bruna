@@ -1,0 +1,57 @@
+.panel.ladder-panel{display:block;width:min(100%,476px);padding:10px 12px;border:5px double #cda360;background:radial-gradient(ellipse at top,#fffdef,#ffe9bb);text-align:center}
+.ladder-panel>.panel-glyph{display:none}
+.ladder-panel h2{font-size:clamp(23px,6.6vw,32px);margin:0}
+.ladder-panel .ladder-head,.ladder-info,.ladder-game footer{display:flex;align-items:center;justify-content:center;gap:8px}
+.ladder-head{font-size:14px;font-weight:900;color:#6b512b}
+.ladder-panel .challenge-prize{margin:0;scale:.77;position:static}
+.ladder-game{position:relative;color:#204833;font-weight:850;padding:0;user-select:none;touch-action:manipulation}
+.ladder-task{padding:6px;border-radius:14px;background:linear-gradient(#f3f5d9,#e3edc5);border:1px solid #afba86;line-height:1.16;font-size:17px}
+.ladder-yard{position:relative;isolation:isolate;overflow:hidden;height:clamp(222px,calc(100dvh - 493px),375px);margin:7px 0;border-radius:18px;border:2px solid #bc9552;background:#84b944}
+.ladder-yard img{pointer-events:none;position:absolute;max-width:none}
+.ladder-grass{width:155%;min-height:100%;object-fit:cover;left:-27%;top:50%;transform:translateY(-50%);z-index:-1;filter:brightness(.85)}
+.ladder-marc{bottom:2%;left:0;width:29%;height:46%;object-fit:contain;object-position:bottom;filter:drop-shadow(1px 5px 3px #401f0c66)}
+.ladder-frame{position:absolute;width:63%;left:29%;top:3%;height:93%;display:flex;flex-direction:column;justify-content:space-evenly;filter:drop-shadow(3px 6px 3px #43290880)}
+.ladder-frame:before,.ladder-frame:after{content:'';position:absolute;top:0;width:10%;height:100%;border-radius:8px;background:repeating-linear-gradient(86deg,transparent 0 4px,#772d1026 5px 6px),linear-gradient(90deg,#834115,#edb259 22%,#c87a30 68%,#753310);box-shadow:inset 0 3px #ffe2a0;border:2px solid #672f10;z-index:-1}
+.ladder-frame:before{left:1%}.ladder-frame:after{right:1%}
+.ladder-frame .rung{position:relative;font-size:20px;display:flex;align-items:center;justify-content:space-between;background:#41290ee0;border-radius:9px;color:white;text-shadow:0 2px 3px #402008}
+.ladder-game .plank{touch-action:none;width:43%;height:clamp(44px,7dvh,62px);font:1000 27px "Nunito Variable",sans-serif;min-height:44px;padding:0;cursor:pointer;color:#4d2a12;border:2px solid #733b14;border-radius:9px;background:radial-gradient(circle at 9% 50%,#663516 2px,transparent 3px),radial-gradient(circle at 91% 50%,#663516 2px,transparent 3px),repeating-linear-gradient(174deg,transparent 0 6px,#b7631e22 7px 8px),linear-gradient(#ffe49e,#efaf51);box-shadow:inset 0 3px #fff1bb,0 4px #813f15;text-shadow:0 1px #fff6cf}
+.ladder-game .plank.blank{border:2px dashed #fff8cc;color:#fff9db;background:#244737cc;text-shadow:none;box-shadow:inset 1px 2px 7px #122e1e}
+.ladder-game .plank.fixed{background-color:#b3692e;filter:none;background-image:radial-gradient(circle at 10% 23%,#392618 3px,transparent 4px),radial-gradient(circle at 90% 78%,#392618 3px,transparent 4px),linear-gradient(#a0602f,#773517);color:#ffefb9;text-shadow:0 1px 2px #301400;box-shadow:inset 0 2px #ce9752,0 4px #42210c}
+.ladder-stock{border-radius:14px;background:linear-gradient(#82451e,#a3602d);border:3px ridge #eeb35e;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:8px;padding:8px 7px 11px;min-height:62px;color:#fff2c9;font-size:16px}
+.ladder-game .ladder-stock button.plank{width:100%;min-width:0;height:clamp(44px,6.2dvh,56px);font-size:24px;padding:0}
+.ladder-frame{top:3%;height:93%;width:63%;left:29%}
+.ladder-frame .rung{background:#41290ee0;position:relative;font-size:20px}
+.ladder-yard.multi .ladder-frame{left:19%;width:60%}
+.ladder-yard.multi .ladder-marc{left:-6%}
+.ladder-frame .rung b{position:absolute;left:103%;font-weight:1000;font-size:clamp(16px,5vw,22px);color:#fff4cd;background:#27593b;border:2px solid #ffd478;border-radius:12px;width:29%;line-height:37px;box-shadow:0 3px 4px #391c1299;white-space:nowrap}
+.ladder-game .plank:disabled{opacity:1}
+.ladder-game .fits .plank{outline:2px solid #ccf879}
+.ladder-game .plank:is(.chosen,.over){outline:3px solid #fffdaa;box-shadow:0 0 18px #ffda3e}
+.ladder-stock.eight{grid-template-rows:repeat(2,clamp(44px,6.2dvh,56px))}
+.ladder-stock span{grid-column:1/-1}
+.ladder-game .floating-plank{position:absolute;width:68px;height:48px;display:grid;place-items:center;pointer-events:none;z-index:5;transform:translate(-50%,-55%) rotate(-6deg)}
+.ladder-panel .ladder-info .chapter-feedback{margin:0;line-height:1.16;flex:1;font-size:15px}
+.ladder-info{min-height:48px}
+.ladder-reset,.ladder-game footer button:not(.answer-seal){font:900 15px "Nunito Variable",sans-serif;color:#204833;background:linear-gradient(#fffef4,#f6ebc8);border:1px solid #b6a36c;border-radius:13px;box-shadow:0 3px #b59659;min-width:42px;min-height:42px;text-decoration:none}
+.ladder-reset{font-size:24px}
+.ladder-game footer button:not(.answer-seal){flex:1}
+.ladder-game .answer-seal{margin:0}
+.ladder-game.built .ladder-info{background:#e2ecc1;border-radius:12px}
+.ladder-game.built .ladder-reset{display:none}
+@media(prefers-reduced-motion:no-preference){
+.ladder-game .spark:after{content:'✦   ✧   ✦';position:absolute;inset:0;font-size:26px;pointer-events:none;color:#fff4bd;text-shadow:0 0 7px orange,0 0 12px gold;animation:rung-light .85s both}
+.ladder-game.built .ladder-marc{animation:marc-hop .55s 2}
+@keyframes rung-light{0%{opacity:0}30%{opacity:1}100%{opacity:0;transform:translateY(-40px) scale(1.3)}}
+@keyframes marc-hop{50%{transform:translateY(-16px) rotate(6deg)}}}
+@media(max-height:750px){
+.panel.ladder-panel{padding:5px 7px}
+.ladder-task{padding:4px;font-size:15px}
+.ladder-panel .ladder-info .chapter-feedback{font-size:13px}
+.ladder-panel .ladder-head{height:30px}
+.ladder-panel .ladder-yard{margin:4px 0;height:clamp(207px,calc(100dvh - 436px),310px)}
+.ladder-game .plank{height:44px;font-size:22px}
+.ladder-stock.eight{grid-template-rows:repeat(2,44px)}
+.ladder-stock{gap:5px;padding:4px 3px 8px}
+.ladder-game .ladder-stock button.plank{font-size:21px;height:44px}
+.ladder-panel .ladder-game:has(.eight) .ladder-yard{height:clamp(167px,calc(100dvh - 487px),267px)}
+}

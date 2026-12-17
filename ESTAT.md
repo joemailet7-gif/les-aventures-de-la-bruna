@@ -1,5 +1,13 @@
 # Estat del projecte
 
+## 17/12/2026 · L’escala d’en Marc
+
+La Clariana manté les tres parades i els sis encerts. Als dos bancs es munten la base i el tram central. Al roure s’acaba l’escala. La Gla hi puja i empeny la pilota perquè en Marc pugui marcar. Es conserva el paisatge renovat, la botiga, les cuques, el capítol «Un gol en equip» i la sortida a la placeta de l’Abril.
+
+Compilació correcta. Passen 186 de 187 proves. Continua la fallada anterior de l’Hort (orchard 0.13,0.58). S’han verificat 3.000 taulers, solucions alternatives, la represa amb dos reptes ja fets i el premi únic. A Chrome, partida temporal d’Administració, sis reptes amb tocs i arrossegaments simulats, escenes del rescat i llibre. Revisió en vertical a 390 × 800 i 360 × 740 i del repte final a 320 × 600. Pendent Android físic.
+
+Entrega local «Les-aventures-de-la-Bruna-Escala-i-Gol.html».
+
 ## 16/12/2026 · La pilota d’en Marc
 
 A la sisena pantalla, dos bancs i una canya activen les sis mesures de la Clariana. Les cuques tornen al roure després del segon banc. El rescat acaba amb tres tocs, gol i la pàgina «Un gol en equip». La sortida porta a la placeta de l’Abril.

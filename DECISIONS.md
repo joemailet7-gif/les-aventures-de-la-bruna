@@ -1,5 +1,9 @@
 # Decisions del projecte
 
+## L’escala d’en Marc · 17/12/2026
+
+Conservem els dos bancs il·lustrats com a tallers. La Bruna i en Marc es queden a terra i la Gla arriba a la pilota. La missió passa dels complements de deu a la deducció per intercanvi, les peces sobreres i els objectius diferents. Qualsevol combinació que respecti les peces i les sumes és vàlida. Es manté el joc de mesures per a la pràctica, la recreativa i altres assignacions explícites.
+
 ## Un gol en equip · 16/12/2026
 
 Conservem el camp il·lustrat i els sis càlculs de longitud en passos de 10 cm. La barra manipulable, el dial i els botons comparteixen valor i validació. La tercera parada torna al roure per poder moure la branca des de terra. La pilota segueix una trajectòria contínua fins a la xarxa. Prioritzem la cinematogràfica sobre un segon joc de xuts.

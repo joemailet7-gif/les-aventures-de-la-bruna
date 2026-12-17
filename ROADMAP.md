@@ -1,5 +1,9 @@
 # Full de ruta
 
+## Clariana del futbol · 17/12/2026
+
+Integrades les sis variants de l’escala i la pujada de la Gla. Pendent validar en un Android físic la comoditat de moure sis fustes i la claredat de la partida d’intercanvi.
+
 ## Clariana del futbol · 16/12/2026
 
 Rescat i llibre implementats. Pendent revisar en Android físic la precisió del metre, les oclusions i la fluïdesa del gol.

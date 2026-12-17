@@ -86,6 +86,7 @@ import { adventureOrchard, orchardStages, orchardSteps } from '../src/orchard-mi
 import { orchardBookClue } from '../src/orchard-trail-emblem'
 import { marketAmbient } from '../src/market-ambient'
 import { bookChapterPlacement, bookSpreads, unlockedBookChapters } from '../src/adventure-book'
+import { ladderRound, ladderMatches } from '../src/ladder'
 import { footballRound, measureLimit, measureStep } from "../src/football"
 import { ballInTree, catchPoint, footballCamera, footballRescueFrame, rescueDuration } from "../src/football-scene"
 import { towerRound } from "../src/tower"
@@ -1059,13 +1060,43 @@ test('cada variant canvia les mesures i conserva una única resposta per pregunt
   assert.equal(heights.size,variantCount)
 })
 
+
+test('escala: 3.000 taulers resolubles, peces fixes, intercanvi i intruses',()=>{
+  for(let i=0;i<6;i++)for(let seed=0;seed<500;seed++){
+    const {initial,solution,stock,targets,fixed}=ladderRound(i,seed)
+    assert.equal(targets.length,i===5?4:3)
+    assert.equal(stock.length,[3,6,0,8,6,5][i])
+    assert.equal(new Set([...stock,...initial.filter(Boolean)]).size,i===3?8:solution.length)
+    assert.ok(ladderMatches(i,'escala:'+seed+':'+solution.join('')))
+    assert.ok(!ladderMatches(i,'escala:'+seed+':'+initial.join('')))
+    assert.ok(!ladderMatches(i,'escala:'+seed+':'+solution.map(()=>5).join('')))
+    if(i===2)assert.equal(initial.filter((v,j)=>v!==solution[j]).length,2)
+    if(i===1||i===3)assert.ok(ladderMatches(i,'escala:'+seed+':'+[...solution].reverse().join('')))
+    if(fixed.some(Boolean)){
+      const reversed=solution.map((_,j)=>solution[j^1])
+      assert.ok(!ladderMatches(i,'escala:'+seed+':'+reversed.join('')))
+    }
+  }
+})
+
+test('escala: reprèn el progrés anterior i només premia un cop cada encert',()=>{
+  memory.set(key,JSON.stringify({version:2,solved:challengeCount,reward:true,garden:6,workshop:6,market:6,orchard:6,baskets:basketRounds.length,variant:1,football:2,region:'football'}))
+  for(let i=2;i<6;i++){
+    const answer='escala:81:'+ladderRound(i,81).solution.join('')
+    assert.equal(new Save().finishAssignedChapter('football',i,'escala:81:111111'),false)
+    assert.equal(new Save().finishAssignedChapter('football',i,answer),3)
+    assert.equal(new Save().finishAssignedChapter('football',i,answer),false)
+    assert.equal(new Save().current.football,i+1)
+  }
+})
+
 test('el rescat segueix la branca, la caiguda i els tres tocs abans de la recompensa',()=>{
   const start=footballRescueFrame(0)
   const branch=footballRescueFrame(1.28)
   const falling=footballRescueFrame(2.37)
   const caught=footballRescueFrame(2.85)
   assert.deepEqual(start.ball,ballInTree)
-  assert.equal(branch.pole,1)
+  assert.equal(branch.climb,1)
   assert.notEqual(branch.sway,0)
   assert.equal(falling.phase,2)
   assert.ok(falling.ball.y>ballInTree.y&&falling.ball.y<catchPoint.y)

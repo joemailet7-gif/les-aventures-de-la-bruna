@@ -68,7 +68,7 @@ export function foregroundFor(region:NewChapter,renovatedGarden=false,renovatedM
   {id:'travesser i pals',depth:.329,shapes:[
     [[.61,.279],[.728,.279],[.728,.329],[.72,.329],[.72,.29],[.618,.29],[.618,.329],[.61,.329]],
   ]},
-  {id:'banc de les canyes',depth:.737,shapes:[
+  {id:'banc dels graons',depth:.737,shapes:[
     [[.207,.667],[.287,.667],[.288,.706],[.28,.706],[.28,.735],[.27,.735],[.27,.706],[.224,.706],[.224,.735],[.215,.735],[.215,.706],[.207,.706]],
   ]},
   {id:'roure del camp',depth:.771,shapes:[
