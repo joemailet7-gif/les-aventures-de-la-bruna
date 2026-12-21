@@ -1,5 +1,10 @@
 # Origen dels recursos de la botiga i de l’habitació
 
+## 21/12/2026 · La Clariana del Futbol
+
+Recursos locals generats amb ImageGen. A public/illustrat/pantalla-football-renovada.png s’han retirat les tres taules del camí. tram-escala.png és una peça transparent amb dos graons que es reutilitza a terra, en braços d’en Marc i al roure.
+
+
 ## Escala de la Clariana · 17/12/2026
 
 Reutilitzem pantalla-football-renovada.png, marc-assenyala.webp, els sprites de la Gla i llibre-marc.jpg. Fustes i encaixos propis en CSS, escala del paisatge dibuixada amb Canvas 2D i efecte sonor plank existent. Sense recursos externs nous.

@@ -2,7 +2,7 @@
 
 ## Provar l’escala d’en Marc
 
-A Administració → Pantalles → La clariana del futbol → Reptes pendents, segueix les cuques fins al primer banc. Arrossega les fustes o toca una fusta i després el seu destí. Les peces fosques són fixes. El botó ↶ reinicia només el repte actual.
+A Administració → Pantalles → La clariana del futbol → Reptes pendents, segueix les cuques fins al primer tram d’escala. Arrossega les fustes o toca una fusta i després el seu destí. Les peces fosques són fixes. El botó ↶ reinicia només el repte actual.
 
 ## Eliminació del Sender de Mitjanit i de la Clariana dels Retrobaments
 

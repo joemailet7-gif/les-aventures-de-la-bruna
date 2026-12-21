@@ -1,5 +1,10 @@
 # Full de ruta
 
+## 21/12/2026 · La Clariana del Futbol
+
+Tres trams de fusta, transport, nusos i rescat al roure. Pendent de revisar en Android físic.
+
+
 ## Clariana del futbol · 17/12/2026
 
 Integrades les sis variants de l’escala i la pujada de la Gla. Pendent validar en un Android físic la comoditat de moure sis fustes i la claredat de la partida d’intercanvi.

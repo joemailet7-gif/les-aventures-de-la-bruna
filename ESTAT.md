@@ -1,5 +1,10 @@
 # Estat del projecte
 
+## 21/12/2026 · L’escala d’en Marc
+
+Tres trams al camí en lloc de les taules. En Marc els porta al roure després de cada parell de reptes. L’escala s’alça, la Gla recupera la pilota i en Marc dona les gràcies sense travessar l’arbre. Mateix progrés i recompenses. Build i HTML correctes. Chrome 390 × 800 amb partida temporal i salts dels sis reptes fins al llibre. 187/188 proves correctes, es manté orchard 0.13,0.58. Pendent Android físic i repetició manual dels puzles.
+
+
 ## 17/12/2026 · L’escala d’en Marc
 
 La Clariana manté les tres parades i els sis encerts. Als dos bancs es munten la base i el tram central. Al roure s’acaba l’escala. La Gla hi puja i empeny la pilota perquè en Marc pugui marcar. Es conserva el paisatge renovat, la botiga, les cuques, el capítol «Un gol en equip» i la sortida a la placeta de l’Abril.

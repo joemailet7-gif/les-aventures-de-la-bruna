@@ -88,7 +88,7 @@ import { marketAmbient } from '../src/market-ambient'
 import { bookChapterPlacement, bookSpreads, unlockedBookChapters } from '../src/adventure-book'
 import { ladderRound, ladderMatches } from '../src/ladder'
 import { footballRound, measureLimit, measureStep } from "../src/football"
-import { ballInTree, catchPoint, footballCamera, footballRescueFrame, rescueDuration } from "../src/football-scene"
+import { deliveryFrame, joint, equipmentSites, ballInTree, catchPoint, footballCamera, footballRescueFrame, rescueDuration } from "../src/football-scene"
 import { towerRound } from "../src/tower"
 import { questionBank } from "../src/question-bank"
 import { arcadePuzzle, sudokuConflict, sudokuCount, sudokuPuzzle, sudokuStop } from "../src/sudoku"
@@ -1090,19 +1090,19 @@ test('escala: reprèn el progrés anterior i només premia un cop cada encert',(
   }
 })
 
-test('el rescat segueix la branca, la caiguda i els tres tocs abans de la recompensa',()=>{
+test('el rescat segueix la branca, la caiguda i el rebot abans de la recompensa',()=>{
   const start=footballRescueFrame(0)
-  const branch=footballRescueFrame(1.28)
-  const falling=footballRescueFrame(2.37)
-  const caught=footballRescueFrame(2.85)
+  const branch=footballRescueFrame(3.71)
+  const falling=footballRescueFrame(4.53)
+  const caught=footballRescueFrame(5.6)
   assert.deepEqual(start.ball,ballInTree)
   assert.equal(branch.climb,1)
   assert.notEqual(branch.sway,0)
-  assert.equal(falling.phase,2)
+  assert.equal(falling.phase,4)
   assert.ok(falling.ball.y>ballInTree.y&&falling.ball.y<catchPoint.y)
   assert.ok(Math.hypot(caught.ball.x-catchPoint.x,caught.ball.y-catchPoint.y)<1e-9)
   assert.equal(caught.complete,false)
-  assert.equal(footballRescueFrame(rescueDuration).touch,3)
+  assert.equal(footballRescueFrame(rescueDuration).caught,true)
   assert.equal(footballRescueFrame(rescueDuration).complete,true)
   assert.equal(footballRescueFrame(.65,true).complete,true)
   assert.ok(Math.abs(footballRescueFrame(.65,true).ball.y-catchPoint.y)<1e-9)
@@ -3565,21 +3565,35 @@ test('la missió de l’hort completa les tres parades, desbloqueja la Gla i el 
   }
 })
 
-test('la pilota arriba a la xarxa sense salts i el llibre només té un gol',()=>{
+test('la pilota arriba a en Marc sense salts i el llibre només té un capítol de futbol',()=>{
   let previous=footballRescueFrame(0)
   for(let i=1;i<=rescueDuration*60;i++){
     const frame=footballRescueFrame(i/60)
     assert.ok(Math.hypot(frame.ball.x-previous.ball.x,frame.ball.y-previous.ball.y)<.16)
-    if(frame.goal)assert.equal(frame.touch,3)
+    if(frame.caught)assert.equal(frame.lift,1)
     previous=frame
   }
-  assert.equal(previous.goal,true)
-  assert.ok(Math.abs(previous.ball.x-2.99)<.02)
-  assert.ok(Math.abs(previous.ball.y+3.34)<.02)
+  assert.equal(previous.caught,true)
+  assert.deepEqual(previous.ball,catchPoint)
   const progress=adventurePreview('football',false,{variant:0,muted:true,music:'silent'})
   for(let i=0;i<=6;i++){
     progress.football=i
     assert.equal(unlockedBookChapters(progress).filter(id=>id==='football').length,i===6?1:0)
   }
   assert.deepEqual(bookChapterPlacement('football').previousSpread,{left:'market',right:'orchard'})
+})
+
+test('els tres trams arriben al peu del roure i comparteixen les unions',()=>{
+  let origin={x:-1,y:3}
+  for(let i=0;i<3;i++){
+    const start=deliveryFrame(i,0,origin)
+    assert.deepEqual([start.place.x,start.place.y],equipmentSites[i])
+    const end=deliveryFrame(i,20,origin)
+    assert.ok(end.complete&&end.tied===1)
+    for(const axis of ['x','y'])assert.ok(Math.abs(end.place[axis]-(joint(i,0)[axis]+joint(i+1,0)[axis])/2)<1e-8)
+    origin=end.marc
+  }
+  assert.deepEqual(joint(0,0),joint(0,1))
+  assert.ok(footballRescueFrame(1).lift<1)
+  assert.equal(footballRescueFrame(2).lift,1)
 })

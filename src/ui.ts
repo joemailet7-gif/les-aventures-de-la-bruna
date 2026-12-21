@@ -1212,7 +1212,7 @@ export class UI {
       ${chapter==='hockey'?'<p>En Benet i la Bruna han preparat el circuit. Ja és hora de posar-se els patins i jugar!</p>':''}
       ${chapter==='festival'?'<p>En Leo i la Clàudia tenen l’exhibició a punt, amb el berenar de l’Aina, les pilotes de l’Àlex i les cintes de la Jana i la Berta!</p>':''}
       ${chapter==='mountain'?'<p>Heu trobat la bota i preparat la corda. En Martí i la Martina et donen les gràcies: l’excursió pot continuar!</p>':''}
-      ${chapter==='football'?'<p>En Marc ha fet tres tocs i ha marcat un gol!</p>':''}
+      ${chapter==='football'?'<p>En Marc ja té la pilota!</p>':''}
       ${chapter==='tower'?'<p>L’Abril i l’Aina celebren amb la Bruna que la torre ja té tots els pisos i la teulada!</p>':''}
       <p>Has guanyat un segell per al quadern i 15 monedes.</p>
       ${chapter==='garden'?(modernRoute(progress)?'<p>En Roc celebra que les pedres tornin a brillar. Continueu buscant la Gla!</p>':'<p>En Roc celebra que les pedres tornin a brillar. A partir d’ara vindrà amb tu!</p>'):chapter==='orchard'&&progress.baskets<basketRounds.length?'<p>La Gla t’espera al berenador. Entra als seus cistells per acabar de preparar el berenar.</p>':''}

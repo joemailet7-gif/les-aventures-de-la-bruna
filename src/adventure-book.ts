@@ -27,7 +27,7 @@ const pages:Record<BookPageId,Page>={
   valley:{title:'Les llums de la vall',art:'vall-llibre-llums.webp',description:'Els fanalets encesos guien la Bruna i en Roc fins al cartell de la mitja lluna.'},
   mill:{title:'El molí torna a girar',art:'llibre-capitol-molins.jpg',description:'La Bruna i en Roc van tornar a posar en marxa el molí. Al costat del sac i la closca, el cartell de l’espiga indica el camí cap a la plaça.'},
   market:{title:'El carregament del mercat',art:'llibre-capitol-mercat.jpg',description:'La Bruna i en Roc van ajudar en Josep a pesar fruites, verdures i sacs fins a omplir el carro. A la vora del camí, el cartell de l’aglà indica el nord cap a l’hort dels conills.'},
-  football:{title:'Un gol en equip',art:'llibre-marc.jpg',line:'Vam fer una escala i la Gla va fer baixar la pilota. Quin gol, Marc!',description:'En Marc fa tocs amb la pilota recuperada. La Bruna, en Roc i la Gla ho celebren.'},
+  football:{title:'L’escala d’en Marc',art:'llibre-marc.jpg',line:'Vam lligar tres trams d’escala. La Gla hi va pujar i va fer baixar la pilota!',description:'En Marc fa tocs amb la pilota recuperada. La Bruna, en Roc i la Gla ho celebren.'},
   orchard:{title:'Les pistes de la Gla',art:'llibre-capitol-hort.jpg',description:'La Bruna i en Roc segueixen les pistes pels bancals dels conills i es retroben amb la Gla. Al cartell del camí, la pilota assenyala la sortida cap a la clariana.'},
 }
 const bookOrder:readonly BookPageId[]=['beginning','forest','valley','mill','market','orchard','football']

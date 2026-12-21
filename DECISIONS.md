@@ -1,5 +1,10 @@
 # Decisions del projecte
 
+## 21/12/2026 · La Clariana del Futbol
+
+Cada parell de reptes completa un tram. En Marc el transporta i deixa espai per veure les unions. La Gla fa baixar la pilota. En Marc dona les gràcies vora el roure i s’evita la cursa que travessava l’arbre. Es manté el capítol football.
+
+
 ## L’escala d’en Marc · 17/12/2026
 
 Conservem els dos bancs il·lustrats com a tallers. La Bruna i en Marc es queden a terra i la Gla arriba a la pilota. La missió passa dels complements de deu a la deducció per intercanvi, les peces sobreres i els objectius diferents. Qualsevol combinació que respecti les peces i les sumes és vàlida. Es manté el joc de mesures per a la pràctica, la recreativa i altres assignacions explícites.

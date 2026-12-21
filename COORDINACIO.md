@@ -18,7 +18,6 @@ Aquest document coordina el desenvolupament simultani entre diverses IAs (`Antig
 
 | IA | Branca | Zona / Tasca | Fitxers principals | Estat | Actualitzat |
 | --- | --- | --- | --- | --- | --- |
-| — | — | Cap tasca activa | — | Lliure | 17/12/2026 |
 
 ## Pròximes tasques / Cua compartida
 
@@ -27,6 +26,8 @@ Aquest document coordina el desenvolupament simultani entre diverses IAs (`Antig
 - **Verificació visual i en dispositiu real**: comprovar en navegador i en Android físic els últims canvis de l'Hort dels Conills (conills 3D, bancals i Sudoku a pantalla completa).
 
 ## Últimes entregues
+
+- 21/12/2026 · ChatGPT · chatgpt/trams-roure. Clariana amb transport, nusos i rescat al roure. Validada localment amb salts de prova. Pendent de publicació.
 
 | Data | IA | Branca | Resum | Referència |
 | --- | --- | --- | --- | --- |

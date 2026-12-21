@@ -109,8 +109,6 @@ export function onLevelPath(id:NewChapter,x:number,y:number,renovatedMarket=fals
     const ax=1.4,ay=-3.7,bx=2.55,by=-4.5,dx=bx-ax,dy=by-ay
     const t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)))
     distance=Math.min(distance,Math.hypot(x-ax-t*dx,y-ay-t*dy))
-    const px=(x/17.5+.5)*1254,py=(y/17.5+.5)*1254
-    if((px>440&&px<528&&py>558&&py<583)||(px>565&&px<652&&py>310&&py<334))return false
   }
   if(id==='tower'&&renovatedMarket){
     const branch=[[-2.35,-1.55],[-.86,-1.77],[.8,-2.1],[2.2,-2.7],[3.05,-3.8]]

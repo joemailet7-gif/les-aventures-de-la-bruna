@@ -1,5 +1,10 @@
 # Guia tècnica
 
+## 21/12/2026 · La Clariana del Futbol
+
+A football-scene.ts, deliveryFrame calcula recollida, transport i lligam. joint comparteix extrems entre trams i manté el peu fix en aixecar l’escala. footballRescueFrame sincronitza la Gla, la branca i la pilota. Les animacions són transitòries i no concedeixen premis. RegionWorld reconstrueix els trams a partir dels sis encerts existents.
+
+
 ## Escala de la Clariana · 17/12/2026
 
 El recorregut normal de football amb l’assignació històrica measure obre UI.ladder. ladder-ui.ts gestiona peces, tocs, arrossegament i pistes. ladder.ts genera les parelles sense repeticions amb una llavor temporal. chapterMatches reconstrueix el repte a partir de la resposta escala:llavor:graons. Les respostes numèriques continuen servint per a les mesures. No es canvia l’esquema de localStorage. En reprendre es mantenen els encerts, no les fustes a mig col·locar. El dibuix de l’escala depèn del comptador football i la coreografia de footballRescueFrame.

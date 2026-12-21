@@ -507,7 +507,7 @@ function resume() {
   if(mode==='challenge'&&right){next(false);return}
   if(mode==='dialogue'||mode==='challenge'){setMode(freeMode());return}
   if(mode==='decor-room'){leaveBedroom();return}
-  if(mode==='marc-rescue'){footballReward();return}
+  if(mode==='marc-rescue'){if(regionalWorld instanceof RegionWorld&&regionalWorld.finishDelivery())return;footballReward();return}
   if(mode==='journal'&&journalInterior){
     const previous=journalInterior
     journalInterior=null
@@ -1184,7 +1184,7 @@ function enterRegion(next:NewChapter|null,arrival:'north'|'south'='south',illust
       ['Bruna','Què ha passat?'],
       ['Marc','He xutat tan fort que la pilota ha quedat dalt del roure!'],
       ['Bruna','I si fem una escala perquè la Gla hi arribi?'],
-      ['Marc','Bona idea! Al banc hi ha fustes per als graons.'],
+      ['Marc','Hi ha tres trams pel camí. M’ajudes a ajuntar-los?'],
     ],()=>{save.seeStory('marc-arriba');setMode(freeMode())},index=>{
       if(index===2)scene.focusFootball()
       if(index===4)scene.clearFootballScene()
@@ -1940,32 +1940,37 @@ function chapterInput(action:string,value:string,skipped=false) {
     }
     if(labPreviousSave){returnToGameLab();return}
     if(save.current[chapter]!==index+1)return
+    if(chapter==='football'&&region==='football'&&regionalWorld instanceof RegionWorld&&index%2===1){
+      const scene=regionalWorld,part=Math.floor(index/2)
+      ui.marcRescue(['Portem el primer tram al roure!','Cap al roure amb el segon tram!','Ja tenim l’últim tram!'][part])
+      setMode('marc-rescue')
+      scene.deliverLadder(part,()=>{
+        audio.play('plank')
+        ui.marcRescueCaption(['El deixem a terra.','Lliguem els dos trams!','Fem l’últim nus!'][part])
+      },()=>{
+        if(mode!=='marc-rescue'||regionalWorld!==scene)return
+        if(part===2){
+          ui.marcRescueCaption(rescueCaptions[0])
+          scene.rescueFootball(phase=>ui.marcRescueCaption(rescueCaptions[phase]),footballReward)
+        }else{
+          setMode('story')
+          ui.comicTalk('La pilota d’en Marc',part===0?
+            [['Bruna','Ja tenim el primer tram!'],['Marc','Seguim les cuques. Ens en falten dos!']]:
+            [['Marc','Ben lligats!'],['Bruna','Només ens en falta un!']],()=>setMode(freeMode()))
+        }
+      })
+      return
+    }
     if(save.current[chapter]===chapterSize[chapter]){
       const completed=chapter
       const showReward=()=>{
-        if(completed==='football'&&regionalWorld instanceof RegionWorld&&region==='football'){
-          ui.marcRescue(rescueCaptions[0])
-          setMode('marc-rescue')
-          regionalWorld.rescueFootball(phase=>ui.marcRescueCaption(rescueCaptions[phase]),footballReward)
-        }else{
-          ui.chapterReward(completed,save.current)
-          setMode('chapter-reward')
-        }
+        ui.chapterReward(completed,save.current)
+        setMode('chapter-reward')
       }
-      if(completed==='football'&&region===completed)showReward()
-      else if(regionalWorld&&region===completed){
+      if(regionalWorld&&region===completed){
         setMode(freeMode())
         regionalWorld.afterLighting(showReward)
       }else showReward()
-    }else if(chapter==='football'&&region==='football'&&regionalWorld instanceof RegionWorld&&index%2===1){
-      const scene=regionalWorld
-      setMode('story')
-      if(index===1)scene.carryMaterial()
-      else scene.tieMaterial()
-      ui.comicTalk('La pilota d’en Marc',index===1?
-        [['Bruna','Ja tenim la base de l’escala!'],['Marc','Al segon banc hi he deixat més graons.']]:
-        [['Marc','Ja tenim el tram del mig! Tornem al roure?'],['Bruna','Sí! La Gla ja té ganes de pujar-hi.']],
-        ()=>setMode(freeMode()))
     }else if(chapterStation(index)===chapterStation(save.current[chapter])){
       openChapter(chapter)
     }else setMode(freeMode())
@@ -2044,8 +2049,8 @@ function footballReward(){
   if(!(scene instanceof RegionWorld))return
   scene.celebrate()
   setMode('story')
-  ui.comicTalk('Quin gol!',[
-    ['Marc','Gol! Quina escala, Bruna! I quina passada, Gla!'],
+  ui.comicTalk('La pilota d’en Marc',[
+    ['Marc','Ja la tinc! Gràcies, Bruna! Gràcies, Gla!'],
     ['Bruna','Mira les cuques! Van cap a la placeta de l’Abril.'],
   ],()=>revealAdventureBook(scene,'football',()=>regionalWorld===scene,()=>setMode(freeMode())))
 }
