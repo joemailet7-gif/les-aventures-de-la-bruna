@@ -756,7 +756,12 @@ export class UI {
       center(y)
       if(!motion){
         const [nextX,nextY]=mapTravelPoint(stops,Math.min(1,t+.012))
-        const facing=(8-Math.round(Math.atan2(nextX-x,nextY-y)/(Math.PI/4)))%8
+        const chartWidth=token.parentElement?.clientWidth||400
+        const sideways=(nextX-x)*chartWidth/100,vertical=nextY-y
+        // Tram lateral: perfil de costat (esquerra = mirall); tram vertical: d'esquena o de cara
+        const horizontal=Math.abs(sideways)>Math.abs(vertical)*.45
+        const facing=horizontal?6:vertical<0?4:0
+        token.style.setProperty('--flip',horizontal&&sideways<0?'-1':'1')
         const src=brunaImagePath(brunaFrame(facing,(now-start)/1000))
         if(sprite.getAttribute('src')!==src)sprite.src=src
       }

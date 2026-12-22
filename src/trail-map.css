@@ -153,16 +153,13 @@
   z-index:2;
   left:var(--x);
   top:var(--y);
-  width:42px;
-  height:42px;
-  border:2px solid #fff1be;
-  border-radius:50% 50% 50% 5px;
-  background:radial-gradient(circle at 55% 44%,#fff6d2,#eac477);
-  box-shadow:0 0 0 2px #94622e,0 3px 7px #3a291a88,0 0 12px #ffdc92b0;
-  transform:translate(-50%,-65%) rotate(-45deg);
+  width:60px;
+  height:60px;
+  transform:translate(-50%,-86%);
+  filter:drop-shadow(0 3px 3px #2a1d1090);
   pointer-events:none;
 }
-.route-token img {width:100%;height:100%;object-fit:contain;transform:rotate(45deg) scale(1.05);}
+.route-token img {width:100%;height:100%;object-fit:contain;transform:scaleX(var(--flip,1));transform-origin:50% 50%;}
 .route-footer {flex:none;}
 .route-footer p {
   margin:0 0 5px;
