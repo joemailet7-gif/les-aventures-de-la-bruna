@@ -1,6 +1,7 @@
 import { orchardWorld } from './orchard-mission'
 
-export type RabbitVariant = 0 | 1 | 2
+/** 0 = conill marró (recorregut vertical), 1 = conill blanc (recorregut horitzontal). */
+export type RabbitVariant = 0 | 1
 export type RabbitClipName = 'sortir' | 'correr' | 'salt' | 'entrar' | 'repos' | 'rutina_cau_a_cau'
 
 export interface BurrowPoint {
@@ -18,14 +19,15 @@ const toWorld = (u: number, v: number): BurrowPoint => {
   return { x, y }
 }
 
-/** Parelles de forats (caus) situades sobre herba neta a pantalla-orchard-historia.png. */
-export const rabbitBurrowRoutes: readonly [BurrowRoute, BurrowRoute, BurrowRoute] = [
-  // Variant 0: vora el Bancal 1 (zona inferior)
-  { from: toWorld(0.555, 0.77), to: toWorld(0.51, 0.605) },
-  // Variant 1: vora el Bancal 2 (zona mitjana)
-  { from: toWorld(0.455, 0.435), to: toWorld(0.355, 0.49) },
-  // Variant 2: vora el Bancal 3 / berenador (zona alta)
-  { from: toWorld(0.475, 0.31), to: toWorld(0.56, 0.27) },
+/**
+ * Parelles de forats (caus) verificades sobre la graella de `pantalla-orchard-historia.png`:
+ * completament lliures d’arbres, roques, bancals i bancs.
+ */
+export const rabbitBurrowRoutes: readonly [BurrowRoute, BurrowRoute] = [
+  // Variant 0 (Marró · Vertical · zona superior dreta, tram ample sota la caseta)
+  { from: toWorld(0.625, 0.265), to: toWorld(0.635, 0.405) },
+  // Variant 1 (Blanc · Horitzontal · zona inferior esquerra, tram ample del camí)
+  { from: toWorld(0.275, 0.69), to: toWorld(0.455, 0.695) },
 ]
 
 // Duracions de fase del cicle entre forats (mapejades als clips reals de conill.glb)
@@ -114,7 +116,8 @@ export function rabbitMotion(
     }
   }
 
-  const shifted = Math.max(0, elapsed + variant * 1.85)
+  // Desfasa el segon conill perquè no surtin ni entrin exactament alhora
+  const shifted = Math.max(0, elapsed + variant * 2.6)
   const lap = Math.floor(shifted / rabbitCycleSeconds)
   const local = shifted - lap * rabbitCycleSeconds
   const reverse = lap % 2 === 1

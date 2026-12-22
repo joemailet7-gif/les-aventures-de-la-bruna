@@ -460,65 +460,48 @@ export class OrchardScenery {
   }
 
   private drawBurrowHole(c: CanvasRenderingContext2D, p: Point, scale: number, seed: number) {
-    const rX = scale * 0.36
-    const rY = scale * 0.165
+    const rX = scale * 0.34
+    const rY = scale * 0.155
     c.save()
     c.translate(p.x, p.y)
 
-    // Monticle suau de terra càlida al voltant del forat
-    const moundGrad = c.createRadialGradient(0, rY * 0.15, rX * 0.25, 0, rY * 0.15, rX * 1.48)
-    moundGrad.addColorStop(0, '#5a3a22')
-    moundGrad.addColorStop(0.62, '#7d5434')
-    moundGrad.addColorStop(0.86, '#6f4c2b')
-    moundGrad.addColorStop(1, 'rgba(92, 66, 36, 0)')
+    // Monticle suau de terra i sorra càlida difuminat amb el camí de l’Hort
+    const moundGrad = c.createRadialGradient(0, rY * 0.12, rX * 0.25, 0, rY * 0.12, rX * 1.48)
+    moundGrad.addColorStop(0, '#6a4427')
+    moundGrad.addColorStop(0.58, '#8a5e36')
+    moundGrad.addColorStop(0.84, 'rgba(200, 160, 106, 0.72)')
+    moundGrad.addColorStop(1, 'rgba(200, 160, 106, 0)')
     c.fillStyle = moundGrad
     c.beginPath()
-    c.ellipse(0, rY * 0.12, rX * 1.48, rY * 1.55, 0, 0, TWO_PI)
+    c.ellipse(0, rY * 0.12, rX * 1.48, rY * 1.52, 0, 0, TWO_PI)
     c.fill()
 
-    // Vora superior de terra amb volum
-    c.fillStyle = '#8b5e39'
+    // Vora superior de terra càlida amb volum
+    c.fillStyle = '#9c6e42'
     c.beginPath()
-    c.ellipse(0, -rY * 0.24, rX * 1.06, rY * 0.88, 0, Math.PI, TWO_PI)
+    c.ellipse(0, -rY * 0.22, rX * 1.04, rY * 0.82, 0, Math.PI, TWO_PI)
     c.fill()
 
-    // Forat ovalat fosc amb profunditat
-    const holeGrad = c.createRadialGradient(0, rY * 0.05, rX * 0.12, 0, 0, rX * 0.96)
-    holeGrad.addColorStop(0, '#140b05')
-    holeGrad.addColorStop(0.68, '#26160c')
-    holeGrad.addColorStop(1, '#442816')
+    // Forat ovalat fosc amb profunditat suau
+    const holeGrad = c.createRadialGradient(0, rY * 0.04, rX * 0.12, 0, 0, rX * 0.96)
+    holeGrad.addColorStop(0, '#1a0f07')
+    holeGrad.addColorStop(0.68, '#2d1a0d')
+    holeGrad.addColorStop(1, '#4a2d18')
     c.fillStyle = holeGrad
     c.beginPath()
-    c.ellipse(0, 0, rX * 0.95, rY * 0.92, 0, 0, TWO_PI)
+    c.ellipse(0, 0, rX * 0.95, rY * 0.9, 0, 0, TWO_PI)
     c.fill()
 
-    // Dues pedretes petites a la vora
+    // Dues pedretes discretes a la vora
     const pebbleOffset = seed % 2 === 0 ? 1 : -1
-    c.fillStyle = '#b4a593'
+    c.fillStyle = '#b9a892'
     c.beginPath()
-    c.ellipse(pebbleOffset * rX * 1.02, rY * 0.34, scale * 0.06, scale * 0.04, 0.2, 0, TWO_PI)
+    c.ellipse(pebbleOffset * rX * 1.0, rY * 0.34, scale * 0.052, scale * 0.036, 0.2, 0, TWO_PI)
     c.fill()
-    c.fillStyle = '#978775'
+    c.fillStyle = '#9d8a74'
     c.beginPath()
-    c.ellipse(pebbleOffset * rX * 0.82, rY * 0.62, scale * 0.038, scale * 0.028, -0.15, 0, TWO_PI)
+    c.ellipse(pebbleOffset * rX * 0.8, rY * 0.58, scale * 0.034, scale * 0.025, -0.15, 0, TWO_PI)
     c.fill()
-
-    // Brins d’herba fresca a la vora davantera
-    c.strokeStyle = '#538a34'
-    c.lineWidth = Math.max(1.4, scale * 0.022)
-    c.lineCap = 'round'
-    const tufts = [
-      [-rX * 0.82, rY * 0.56, -0.35],
-      [-rX * 0.45, rY * 0.84, -0.18],
-      [rX * 0.42, rY * 0.82, 0.2],
-      [rX * 0.85, rY * 0.52, 0.38],
-    ] as const
-    for (const [tx, ty, lean] of tufts) {
-      c.beginPath()
-      c.moveTo(tx, ty)
-      c.quadraticCurveTo(tx + lean * scale * 0.08, ty - scale * 0.09, tx + lean * scale * 0.14, ty - scale * 0.15)
-      c.stroke()
-    }
 
     c.restore()
   }
@@ -738,34 +721,16 @@ export class OrchardScenery {
       })
     }
 
-    // Conillets 3D sense roba que surten d'un forat, corren, salten i entren per un altre forat
+    // Dos conills 3D sempre visibles sobre terreny obert:
+    // 0 = marró (vertical, zona superior dreta) i 1 = blanc (horitzontal, zona inferior esquerra)
+    const celebrating = this.revealingStage !== -1 || (s.solved >= 6 && s.clueSeen)
     this.addBurrowEntries(entries, c, point, scale, 0)
-    const r0 = this.rabbitEntry(
-      c,
-      point,
-      scale,
-      0,
-      1,
-      this.revealingStage === 0 || (s.solved >= 6 && s.clueSeen),
-      reduced,
-    )
+    const r0 = this.rabbitEntry(c, point, scale, 0, 1, celebrating, reduced)
     if (r0) entries.push(r0)
 
-    if (s.solved >= 4) {
-      const pop =
-        this.revealingStage === 1 ? popEase(clamp((this.revealElapsed - 0.45) / 0.6)) : 1
-      this.addBurrowEntries(entries, c, point, scale, 1)
-      const r1 = this.rabbitEntry(c, point, scale, 1, pop, this.revealingStage === 1, reduced)
-      if (r1) entries.push(r1)
-    }
-
-    if (s.solved >= 6 && (s.clueSeen || this.revealingStage === 2)) {
-      const pop =
-        this.revealingStage === 2 ? popEase(clamp((this.revealElapsed - 0.45) / 0.6)) : 1
-      this.addBurrowEntries(entries, c, point, scale, 2)
-      const r2 = this.rabbitEntry(c, point, scale, 2, pop, true, reduced)
-      if (r2) entries.push(r2)
-    }
+    this.addBurrowEntries(entries, c, point, scale, 1)
+    const r1 = this.rabbitEntry(c, point, scale, 1, 1, celebrating, reduced)
+    if (r1) entries.push(r1)
 
     if (this.revealingStage === 2) {
       const [bx, by] = BED_CENTERS[2]

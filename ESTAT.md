@@ -10,8 +10,8 @@ Verificat amb `tsc --noEmit && vite build` sense errors i **187 de 188** proves 
 ## 22/12/2026 · Conill 3D sense roba i caus a l’Hort dels Conills
 
 - **Nou model 3D `public/models/conill-hort.glb`**: Substituït pel model `conill.glb` lliurat per l’usuari (2.34 MB, node arrel `Conill`, 4 textures incrustades i sis animacions: `rutina_cau_a_cau`, `sortir`, `correr`, `salt`, `entrar`, `repos`).
-- **Coreografia entre forats (`src/rabbit-motion.ts`)**: Cada conill té una parella de caus sobre herba neta i alterna anada i tornada: surt d’un forat (`sortir`), corre cap al cantó del destí (`correr`), salta en arc parabòlic (`salt`), torna a córrer l’últim tram (`correr`) i s’enfonsa dins l’altre forat (`entrar`). Fa servir `repos` en moviment reduït i `salt` en celebració.
-- **Integració a l’Hort (`src/rabbit-model.ts`, `src/orchard-scenery.ts`)**: `RabbitModel` carrega `conill-hort.glb` amb `GLTFLoader` i `AnimationMixer`, conserva intactes les 4 textures i materials originals, neutralitza les transformacions cuites al node arrel `Conill`, ajusta la càmera ortogràfica a l’alçada real del model (~0.78 u) i aplica el retall net a la boca del forat (`holeClipY`).
+- **Dos conills sempre actius en zones obertes (`src/rabbit-motion.ts`, `src/orchard-scenery.ts`)**: Un conill **marró en recorregut vertical** a la clariana superior dreta (`[0.625, 0.265]` ↔ `[0.635, 0.405]`) i un conill **blanc en recorregut horitzontal** al tram inferior esquerre (`[0.275, 0.690]` ↔ `[0.455, 0.695]`), verificats sobre la graella de `pantalla-orchard-historia.png` sense arbres, bancals ni bancs. Els caus fan servir una vora difuminada de terra/sorra càlida per fondre’s amb el camí.
+- **Pelatge marró i blanc (`src/rabbit-model.ts`)**: Intercanvia la textura original de pelatge marró (`pelvis`) amb la blanca crema (`tail`) del mateix `conill-hort.glb` segons la variant (`0` marró, `1` blanc), conservant el detall i les proporcions del model lliurat.
 
 ## Millores del conill 3D saltador, acostament als bancals i «Salta la prova» al Sudoku
 

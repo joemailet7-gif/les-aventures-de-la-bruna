@@ -28,7 +28,7 @@ export interface RabbitPose {
   holeClipY?: number
 }
 
-const FALLBACK_COLORS = ['#f7efe3', '#e6c39c', '#d5c2ae'] as const
+const FALLBACK_COLORS = ['#b88255', '#faf6ef'] as const
 
 function release(model: T.Object3D) {
   const geometries = new Set<T.BufferGeometry>()
@@ -62,6 +62,10 @@ export class RabbitModel {
   private mixer: T.AnimationMixer
   private actions: Map<string, T.AnimationAction>
   private root: T.Object3D
+  private furMap: T.Texture | null = null
+  private bellyMap: T.Texture | null = null
+  private furEntries: { mat: T.MeshStandardMaterial; origColor: T.Color }[] = []
+  private lastVariant: RabbitVariant = 0
   private lastKey = ''
   private lastSize = 0
 
@@ -94,7 +98,38 @@ export class RabbitModel {
     renderer.toneMapping = T.ACESFilmicToneMapping
     renderer.toneMappingExposure = 1.12
 
-    // Conservem intactes els materials i les 4 textures originals del GLB lliurat.
+    // Localitza les textures originals de pelatge (marró a `pelvis` i blanc crema a `tail`)
+    // per poder mostrar el conill marró (0) i el conill blanc (1) sense perdre detall.
+    const firstMeshMap = (node: T.Object3D | undefined): T.Texture | null => {
+      let found: T.Texture | null = null
+      node?.traverse((child) => {
+        if (found || !(child instanceof T.Mesh)) return
+        for (const m of ([] as T.Material[]).concat(child.material)) {
+          if (m instanceof T.MeshStandardMaterial && m.map) {
+            found = m.map
+            break
+          }
+        }
+      })
+      return found
+    }
+    this.furMap = firstMeshMap(model.getObjectByName('pelvis'))
+    this.bellyMap = firstMeshMap(model.getObjectByName('tail'))
+
+    if (this.furMap) {
+      const seenMats = new Set<T.Material>()
+      model.traverse((child) => {
+        if (!(child instanceof T.Mesh)) return
+        for (const m of ([] as T.Material[]).concat(child.material)) {
+          if (seenMats.has(m) || !(m instanceof T.MeshStandardMaterial)) continue
+          seenMats.add(m)
+          if (m.map === this.furMap) {
+            this.furEntries.push({ mat: m, origColor: m.color.clone() })
+          }
+        }
+      })
+    }
+
     this.turn.add(model)
     this.scene.add(this.turn)
     this.scene.add(new T.HemisphereLight('#fffaf0', '#6d8a55', 1.95))
@@ -126,8 +161,19 @@ export class RabbitModel {
   render(pose: RabbitPose, size: number): HTMLCanvasElement {
     const quantizedTime = Math.floor(pose.clipTime * 24) / 24
     const quantizedYaw = Math.round(pose.yaw * 24) / 24
-    const key = `${pose.clip}|${quantizedTime}|${quantizedYaw}|${size}`
+    const key = `${pose.variant}|${pose.clip}|${quantizedTime}|${quantizedYaw}|${size}`
     if (key === this.lastKey) return this.canvas
+
+    if (pose.variant !== this.lastVariant && this.furEntries.length > 0) {
+      const useWhite = pose.variant === 1 && this.bellyMap !== null
+      for (const entry of this.furEntries) {
+        entry.mat.map = useWhite ? this.bellyMap : this.furMap
+        if (useWhite) entry.mat.color.set('#ffffff')
+        else entry.mat.color.copy(entry.origColor)
+        entry.mat.needsUpdate = true
+      }
+      this.lastVariant = pose.variant
+    }
 
     this.mixer.stopAllAction()
     const action = this.actions.get(pose.clip) ?? this.actions.get('repos')
