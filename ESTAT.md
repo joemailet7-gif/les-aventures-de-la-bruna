@@ -1,5 +1,18 @@
 # Estat del projecte
 
+## Retirada de la Gla de l’Hort i primer bancal en 3 × 3
+
+- **La Gla fora de l’Hort (`src/orchard-scenery.ts`, `src/orchard-mission.ts`, `src/main.ts`)**: S’ha tret la presència de la Gla de l’escena de l’Hort dels Conills perquè pugui aparèixer més endavant en una altra pantalla. En completar el tercer bancal, la càmera se centra en el bancal 3 amb espurnes i els conillets celebren el final amb en Roc i la Bruna, dirigint-los cap a *La Clariana del Futbol*.
+- **Primer bancal en 3 × 3 (`src/orchard-scenery.ts`)**: Eliminada la quarta columna de verdures del primer bancal i ajustat el requadre (`u: 0.6–0.736, v: 0.646–0.728`) perquè les nou verdures quedin centrades dins la fusta i la terra, igual que els altres dos bancals.
+
+Verificat amb `tsc --noEmit && vite build` sense errors i **187 de 188** proves automatitzades passades (`npm.cmd test`, només la fallada prèvia `orchard 0.13,0.58`). Pendent de comprovació visual en navegador i en Android físic.
+
+## 22/12/2026 · Conill 3D sense roba i caus a l’Hort dels Conills
+
+- **Nou model 3D `public/models/conill-hort.glb` (`art/genera-conill.mjs`)**: Conill quadrúpede orgànic i expressiu sense cap element de roba ni accessori (estil de conte coherent amb la Bruna, en Benet i la Nerine), amb degradats de pelatge (`vertexColors`), contorns suaus en `BackSide` (`*_outline`) i sis animacions incrustades (`sortir`, `correr`, `saltar`, `entrar`, `esperar`, `celebrar`). Pesa 238 KB.
+- **Coreografia entre forats (`src/rabbit-motion.ts`)**: Cada conill té una parella de caus sobre herba neta i alterna anada i tornada: surt d’un forat, corre cap al cantó del destí, salta en arc parabòlic, torna a córrer l’últim tram i s’enfonsa dins l’altre forat.
+- **Integració a l’Hort (`src/rabbit-model.ts`, `src/orchard-scenery.ts`)**: `RabbitModel` carrega `conill-hort.glb` amb `GLTFLoader` i `AnimationMixer` (tres paletes de pelatge 100% naturals: crema, canyella mel i gris-torrat), aplica retall net a la boca del forat (`holeClipY`) i dibuixa caus integrats amb terra càlida, pedretes i brins d’herba.
+
 ## Millores del conill 3D saltador, acostament als bancals i «Salta la prova» al Sudoku
 
 - **Botó «Salta la prova» al Sudoku (`src/main.ts`)**: Corregida la comprovació `if (finished)` a `if (finished !== false)` dins `sudokuInput`, ja que saltar la prova retorna `0` monedes i `0` era avaluat com a fals.

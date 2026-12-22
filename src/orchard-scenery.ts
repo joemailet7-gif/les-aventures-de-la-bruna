@@ -1,6 +1,4 @@
 import { asset } from './assets'
-import { glaArtPath } from './companion-images'
-import { GlaSprite } from './gla-sprite'
 import {
   orchardExitPos,
   orchardStages,
@@ -9,9 +7,9 @@ import {
   type OrchardMissionState,
 } from './orchard-mission'
 import { drawOrchardTrailEmblem } from './orchard-trail-emblem'
-import { RabbitSprite, type RabbitAction, type RabbitVariant } from './rabbit-model'
+import { RabbitSprite, type RabbitVariant } from './rabbit-model'
+import { rabbitBurrowRoutes, rabbitMotion } from './rabbit-motion'
 import { trailBounds } from './region-signs'
-import { spriteReady } from './roc-idle-sprite'
 import { fireflyArt, paintFirefly, StoneFireflies } from './stone-fireflies'
 
 type Point = { x: number; y: number }
@@ -46,12 +44,6 @@ function sprite(file: string): HTMLImageElement {
 
 export class OrchardScenery {
   private exitArt = sprite('hort-cartell-pilota.png')
-  private glaFallback = (() => {
-    const img = new Image()
-    img.src = glaArtPath()
-    return img
-  })()
-  private glaSprite = new GlaSprite()
   private rabbitSprite = new RabbitSprite()
   private glyph = fireflyArt()
   private flies: StoneFireflies
@@ -108,9 +100,6 @@ export class OrchardScenery {
       const [bx, by] = orchardWorld(0.61, 0.465)
       this.flyFrom = { x: bx, y: by }
       this.flyTo = { x: player.x, y: player.y }
-    } else if (stageIndex === 2) {
-      this.flyFrom = { x: 0.45, y: -4.05 }
-      this.flyTo = { x: player.x + 0.52, y: player.y + 0.15 }
     }
   }
 
@@ -127,12 +116,8 @@ export class OrchardScenery {
       const p = this.arcPoint(ease(clamp(t / 0.85)))
       return { amount, x: p.x, y: p.y }
     }
-    const g = ease(clamp(t / 0.85))
-    return {
-      amount,
-      x: this.flyFrom.x + (this.flyTo.x - this.flyFrom.x) * g,
-      y: this.flyFrom.y + (this.flyTo.y - this.flyFrom.y) * g,
-    }
+    const [x, y] = BED_CENTERS[2]
+    return { amount, x, y }
   }
 
   update(dt: number, player: Point, reduced: boolean) {
@@ -295,7 +280,7 @@ export class OrchardScenery {
     growth: number,
     offset: number,
   ) {
-    const cols = 4
+    const cols = 3
     const rows = 3
     for (let r = 0; r < rows; r++) {
       for (let col = 0; col < cols; col++) {
@@ -474,23 +459,87 @@ export class OrchardScenery {
     c.restore()
   }
 
-  private rabbitPatrols: readonly (readonly Point[])[] = [
-    [
-      { x: orchardWorld(0.555, 0.675)[0], y: orchardWorld(0.555, 0.675)[1] },
-      { x: orchardWorld(0.535, 0.755)[0], y: orchardWorld(0.535, 0.755)[1] },
-      { x: orchardWorld(0.615, 0.605)[0], y: orchardWorld(0.615, 0.605)[1] },
-    ],
-    [
-      { x: orchardWorld(0.415, 0.37)[0], y: orchardWorld(0.415, 0.37)[1] },
-      { x: orchardWorld(0.365, 0.46)[0], y: orchardWorld(0.365, 0.46)[1] },
-      { x: orchardWorld(0.455, 0.42)[0], y: orchardWorld(0.455, 0.42)[1] },
-    ],
-    [
-      { x: orchardWorld(0.495, 0.265)[0], y: orchardWorld(0.495, 0.265)[1] },
-      { x: orchardWorld(0.545, 0.295)[0], y: orchardWorld(0.545, 0.295)[1] },
-      { x: orchardWorld(0.475, 0.335)[0], y: orchardWorld(0.475, 0.335)[1] },
-    ],
-  ]
+  private drawBurrowHole(c: CanvasRenderingContext2D, p: Point, scale: number, seed: number) {
+    const rX = scale * 0.36
+    const rY = scale * 0.165
+    c.save()
+    c.translate(p.x, p.y)
+
+    // Monticle suau de terra càlida al voltant del forat
+    const moundGrad = c.createRadialGradient(0, rY * 0.15, rX * 0.25, 0, rY * 0.15, rX * 1.48)
+    moundGrad.addColorStop(0, '#5a3a22')
+    moundGrad.addColorStop(0.62, '#7d5434')
+    moundGrad.addColorStop(0.86, '#6f4c2b')
+    moundGrad.addColorStop(1, 'rgba(92, 66, 36, 0)')
+    c.fillStyle = moundGrad
+    c.beginPath()
+    c.ellipse(0, rY * 0.12, rX * 1.48, rY * 1.55, 0, 0, TWO_PI)
+    c.fill()
+
+    // Vora superior de terra amb volum
+    c.fillStyle = '#8b5e39'
+    c.beginPath()
+    c.ellipse(0, -rY * 0.24, rX * 1.06, rY * 0.88, 0, Math.PI, TWO_PI)
+    c.fill()
+
+    // Forat ovalat fosc amb profunditat
+    const holeGrad = c.createRadialGradient(0, rY * 0.05, rX * 0.12, 0, 0, rX * 0.96)
+    holeGrad.addColorStop(0, '#140b05')
+    holeGrad.addColorStop(0.68, '#26160c')
+    holeGrad.addColorStop(1, '#442816')
+    c.fillStyle = holeGrad
+    c.beginPath()
+    c.ellipse(0, 0, rX * 0.95, rY * 0.92, 0, 0, TWO_PI)
+    c.fill()
+
+    // Dues pedretes petites a la vora
+    const pebbleOffset = seed % 2 === 0 ? 1 : -1
+    c.fillStyle = '#b4a593'
+    c.beginPath()
+    c.ellipse(pebbleOffset * rX * 1.02, rY * 0.34, scale * 0.06, scale * 0.04, 0.2, 0, TWO_PI)
+    c.fill()
+    c.fillStyle = '#978775'
+    c.beginPath()
+    c.ellipse(pebbleOffset * rX * 0.82, rY * 0.62, scale * 0.038, scale * 0.028, -0.15, 0, TWO_PI)
+    c.fill()
+
+    // Brins d’herba fresca a la vora davantera
+    c.strokeStyle = '#538a34'
+    c.lineWidth = Math.max(1.4, scale * 0.022)
+    c.lineCap = 'round'
+    const tufts = [
+      [-rX * 0.82, rY * 0.56, -0.35],
+      [-rX * 0.45, rY * 0.84, -0.18],
+      [rX * 0.42, rY * 0.82, 0.2],
+      [rX * 0.85, rY * 0.52, 0.38],
+    ] as const
+    for (const [tx, ty, lean] of tufts) {
+      c.beginPath()
+      c.moveTo(tx, ty)
+      c.quadraticCurveTo(tx + lean * scale * 0.08, ty - scale * 0.09, tx + lean * scale * 0.14, ty - scale * 0.15)
+      c.stroke()
+    }
+
+    c.restore()
+  }
+
+  private addBurrowEntries(
+    entries: { y: number; draw: () => void }[],
+    c: CanvasRenderingContext2D,
+    point: Project,
+    scale: number,
+    variant: RabbitVariant,
+  ) {
+    const route = rabbitBurrowRoutes[variant]
+    entries.push({
+      y: route.from.y - 0.03,
+      draw: () => this.drawBurrowHole(c, point(route.from.x, route.from.y), scale, variant * 2),
+    })
+    entries.push({
+      y: route.to.y - 0.03,
+      draw: () => this.drawBurrowHole(c, point(route.to.x, route.to.y), scale, variant * 2 + 1),
+    })
+  }
 
   private rabbitEntry(
     c: CanvasRenderingContext2D,
@@ -500,52 +549,32 @@ export class OrchardScenery {
     pop: number,
     celebrating: boolean,
     reduced: boolean,
-  ): { y: number; draw: () => void } {
-    const patrol = this.rabbitPatrols[variant]
-    const cycle = 3.2
-    const hopSpan = 0.75
-    const t = reduced ? 0 : (this.elapsed + variant * 1.15) % (cycle * patrol.length)
-    const seg = Math.floor(t / cycle)
-    const local = t - seg * cycle
-    const from = patrol[seg]
-    const to = patrol[(seg + 1) % patrol.length]
-    const hopping = !reduced && !celebrating && local < hopSpan
-    const u = hopping ? ease(local / hopSpan) : 0
-    const wx = from.x + (to.x - from.x) * u
-    const wy = from.y + (to.y - from.y) * u
+  ): { y: number; draw: () => void } | undefined {
+    const motion = rabbitMotion(this.elapsed, variant, celebrating, reduced)
+    if (!motion.visible) return undefined
 
-    const dx = this.player.x - wx
-    const dy = this.player.y - wy
-    const dist = Math.hypot(dx, dy)
-    let yaw = hopping ? Math.atan2(to.x - from.x, to.y - from.y) : Math.atan2(dx, dy)
-    let action: RabbitAction = 'idle'
-    let hopHeight = 0
-    if (celebrating) {
-      action = 'celebrate'
-      hopHeight = Math.abs(Math.sin(this.elapsed * 5.2 + variant)) * 0.24
-    } else if (hopping) {
-      action = 'hop'
-      hopHeight = Math.sin(u * Math.PI) * 0.44
-    } else if (dist < 2.5) {
-      action = 'wave'
-      hopHeight = Math.abs(Math.sin(this.elapsed * 3.8 + variant)) * 0.06
-      yaw = Math.atan2(dx, dy)
-    }
+    const holeClipY =
+      motion.holeWorldY !== undefined
+        ? point(motion.x, motion.holeWorldY).y + scale * 0.12
+        : undefined
+
     return {
-      y: wy,
+      y: motion.y,
       draw: () =>
         this.rabbitSprite.draw(
           c,
           {
             variant,
-            yaw,
-            action,
-            phase: this.elapsed + variant * 1.7,
+            yaw: motion.yaw,
+            clip: motion.clip,
+            clipTime: motion.clipTime,
             pop,
-            hopHeight,
-            hopProgress: hopping ? local / hopSpan : undefined,
+            hopHeight: motion.hopHeight,
+            sinkOffset: motion.sinkOffset,
+            shadowScale: motion.shadowScale,
+            holeClipY,
           },
-          point(wx, wy),
+          point(motion.x, motion.y),
           scale,
           reduced,
         ),
@@ -620,7 +649,7 @@ export class OrchardScenery {
       entries.push({
         y: bed1Y,
         draw: () =>
-          this.drawBedCropsRect(c, point, scale, 0.59, 0.642, 0.765, 0.732, growth, 0),
+          this.drawBedCropsRect(c, point, scale, 0.6, 0.646, 0.736, 0.728, growth, 0),
       })
     }
     if (this.revealingStage === 0) {
@@ -709,77 +738,42 @@ export class OrchardScenery {
       })
     }
 
-    // Conillets 3D animats que salten d'un punt a l'altre
-    entries.push(
-      this.rabbitEntry(
-        c,
-        point,
-        scale,
-        0,
-        1,
-        this.revealingStage === 0 || (s.solved >= 6 && s.clueSeen),
-        reduced,
-      ),
+    // Conillets 3D sense roba que surten d'un forat, corren, salten i entren per un altre forat
+    this.addBurrowEntries(entries, c, point, scale, 0)
+    const r0 = this.rabbitEntry(
+      c,
+      point,
+      scale,
+      0,
+      1,
+      this.revealingStage === 0 || (s.solved >= 6 && s.clueSeen),
+      reduced,
     )
+    if (r0) entries.push(r0)
 
     if (s.solved >= 4) {
       const pop =
         this.revealingStage === 1 ? popEase(clamp((this.revealElapsed - 0.45) / 0.6)) : 1
-      entries.push(
-        this.rabbitEntry(c, point, scale, 1, pop, this.revealingStage === 1, reduced),
-      )
+      this.addBurrowEntries(entries, c, point, scale, 1)
+      const r1 = this.rabbitEntry(c, point, scale, 1, pop, this.revealingStage === 1, reduced)
+      if (r1) entries.push(r1)
     }
 
     if (s.solved >= 6 && (s.clueSeen || this.revealingStage === 2)) {
       const pop =
         this.revealingStage === 2 ? popEase(clamp((this.revealElapsed - 0.45) / 0.6)) : 1
-      entries.push(
-        this.rabbitEntry(c, point, scale, 2, pop, true, reduced),
-      )
+      this.addBurrowEntries(entries, c, point, scale, 2)
+      const r2 = this.rabbitEntry(c, point, scale, 2, pop, true, reduced)
+      if (r2) entries.push(r2)
     }
 
-    // La Gla esperant al berenador abans del retrobament (i saltant cap a la Bruna durant revealStage(2))
-    if (!s.clueSeen || this.revealingStage === 2) {
-      let gx = 0.45
-      let gy = -4.05
-      let jump = reduced ? 0 : Math.abs(Math.sin(this.elapsed * 3.4)) * 0.08
-      let moving = false
-      let heading = 0.25
-      if (this.revealingStage === 2) {
-        const g = ease(clamp(this.revealElapsed / 1.55))
-        gx = this.flyFrom.x + (this.flyTo.x - this.flyFrom.x) * g
-        gy = this.flyFrom.y + (this.flyTo.y - this.flyFrom.y) * g
-        jump = Math.sin(g * Math.PI) * 0.45
-        moving = g < 0.95
-        heading = Math.atan2(this.flyTo.x - this.flyFrom.x, this.flyTo.y - this.flyFrom.y)
-      }
+    if (this.revealingStage === 2) {
+      const [bx, by] = BED_CENTERS[2]
+      const t = clamp(this.revealElapsed / 1.35)
       entries.push({
-        y: gy,
-        draw: () => {
-          const img = this.glaSprite.image(
-            this.glaFallback,
-            { heading, moving, distance: this.elapsed * 2.4 },
-            this.elapsed,
-            reduced,
-            this.revealingStage === 2 ? clamp(this.revealElapsed / 1.5) : undefined,
-          )
-          if (!spriteReady(img)) return
-          const p = point(gx, gy)
-          const size = 1.26 * scale
-          c.fillStyle = '#081d2070'
-          c.beginPath()
-          c.ellipse(p.x, p.y + 1, size * 0.23, size * 0.083, 0, 0, TWO_PI)
-          c.fill()
-          c.drawImage(img, p.x - size / 2, p.y - size * 0.86 - jump * scale, size, size)
-        },
+        y: by + 0.5,
+        draw: () => this.drawSparkleBurst(c, point(bx, by), scale, t),
       })
-      if (this.revealingStage === 2 && this.revealElapsed > 0.7) {
-        const t = clamp((this.revealElapsed - 0.7) / 1.1)
-        entries.push({
-          y: gy + 0.5,
-          draw: () => this.drawSparkleBurst(c, point(gx, gy - 0.4), scale, t),
-        })
-      }
     }
 
     // Cercle actiu sobre el bancal de la parada pendent

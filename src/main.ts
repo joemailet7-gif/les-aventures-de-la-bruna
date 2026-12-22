@@ -804,8 +804,7 @@ function travelTo(stage:Stage){
 function updateCompanions(){
   const party=companionsAt(save.current)
   world?.setCompanions(party)
-  const orchardReunited=adventureOrchard(save.current.orchardMission,save.current.orchard,save.current.baskets).clueSeen
-  regionalWorld?.setCompanions(region==='orchard'&&!orchardReunited?party.filter(id=>id!=='gla'):party)
+  regionalWorld?.setCompanions(region==='orchard'?party.filter(id=>id!=='gla'):party)
   if(groveWorld)groveWorld.setCompanions(activeGroveParty(groveWorld.id))
 }
 

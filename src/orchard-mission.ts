@@ -28,7 +28,7 @@ export const orchardEntrancePos = [0, 5.2] as const
 export const orchardStages: readonly MissionStageInfo<OrchardStageId>[] = [
   { id: 'bancal-baix', title: 'El primer bancal', steps: 2, point: [1.15, 4.1] },
   { id: 'bancal-alt', title: 'El bancal del mapa', steps: 2, point: [-2.2, -0.4] },
-  { id: 'berenador', title: 'El berenador de la Gla', steps: 2, point: [-0.25, -4.4] },
+  { id: 'berenador', title: 'El tercer bancal', steps: 2, point: [-0.25, -4.4] },
 ]
 
 export function adventureOrchard(
@@ -76,12 +76,12 @@ export const orchardAfterBed1: readonly OrchardLine[] = [
 
 export const orchardAfterBed2: readonly OrchardLine[] = [
   ['Bruna', 'Mireu què ha sortit volant des del banc! És un tros del dibuix del camí del llac!'],
-  ['Roc', 'I mireu allà dalt, vora el berenador... aquella cua peluda és de la Gla! Ens està esperant!'],
+  ['Roc', 'Quina pista més bona! Només ens queda arreglar l’últim bancal allà dalt!'],
 ]
 
 export const orchardEnding: readonly OrchardLine[] = [
-  ['Gla', 'Roc! Bruna! Per fi ens retrobem! Us he anat deixant pistes perquè em trobéssiu!'],
-  ['Roc', 'Gla! Quina alegria! Ara que tornem a ser junts, ja podem ajuntar el mapa del llac!'],
-  ['Gla', 'Des de dalt dels arbres he vist un nen al prat del nord amb una pilota atrapada en un arbre. Potser ens pot ajudar!'],
+  ['Conill', 'Ho heu aconseguit! Tots tres bancals tornen a ser preciosos i plens de verdures!'],
+  ['Roc', 'Gràcies, conillets! Ara ja tenim el tros del mapa del camí cap al llac!'],
+  ['Conill', 'Si seguiu el camí del nord fins a la Clariana del Futbol, en Marc us ajudarà a continuar la cerca!'],
   ['Bruna', 'Cap a la Clariana del Futbol, doncs! I mireu: tenim un capítol nou al nostre llibre d’aventures!'],
 ]
