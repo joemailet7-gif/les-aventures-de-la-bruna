@@ -28,7 +28,7 @@ export const rabbitBurrowRoutes: readonly [BurrowRoute, BurrowRoute] = [
   // Variant 0 (Marró · Vertical · gespa centre-superior, entre els arbres i el camí)
   { from: toWorld(0.515, 0.285), to: toWorld(0.515, 0.39) },
   // Variant 1 (Blanc · Horitzontal · gespa inferior entre el camí i el Bancal 1, darrere l’arbre)
-  { from: toWorld(0.435, 0.625), to: toWorld(0.555, 0.625) },
+  { from: toWorld(0.425, 0.625), to: toWorld(0.565, 0.625) },
 ]
 
 // Duracions de fase del cicle entre forats (mapejades als clips reals de conill.glb)
@@ -156,10 +156,11 @@ export function rabbitMotion(
     // Surt en diagonal pel túnel: puja amb el morro cap amunt i avança lleugerament
     const rise = 1 - Math.pow(1 - clamp01(u / 0.8), 2.2)
     const lookYaw = travelYaw + Math.sin(u * Math.PI * 2.2) * (1 - u) * 0.3
-    const creep = -0.16 * (1 - rise)
+    const creep = 0 // surt just pel centre del forat i després avança cap a la ruta
+    const exitP = 0.08 * rise
     return {
-      x: start.x + Math.sin(travelYaw) * creep,
-      y: start.y + Math.cos(travelYaw) * creep,
+      x: start.x + dx * exitP + Math.sin(travelYaw) * creep,
+      y: start.y + dy * exitP + Math.cos(travelYaw) * creep,
       yaw: lookYaw,
       clip: 'sortir',
       clipTime: u * CLIP_EXIT_DUR,
@@ -176,7 +177,7 @@ export function rabbitMotion(
   // 3. Córrer del 0% al 42% cap al cantó del forat destí
   if (local < T_RUN1_END) {
     const t = local - T_EXIT_END
-    const p = smooth(t / RUN1_SEC) * 0.42
+    const p = 0.08 + smooth(t / RUN1_SEC) * 0.34
     return {
       x: start.x + dx * p,
       y: start.y + dy * p,
@@ -214,7 +215,7 @@ export function rabbitMotion(
   // 5. Últim tram corrent fins a la boca del forat destí (82% → 100%)
   if (local < T_RUN2_END) {
     const t = local - T_JUMP_END
-    const p = 0.82 + smooth(t / RUN2_SEC) * 0.18
+    const p = 0.82 + smooth(t / RUN2_SEC) * 0.1
     return {
       x: start.x + dx * p,
       y: start.y + dy * p,
@@ -233,11 +234,13 @@ export function rabbitMotion(
   const t = local - T_RUN2_END
   const u = clamp01(t / ENTER_SEC)
   // Es capbussa de cap pel túnel: el morro baixa primer i el cos llisca endavant dins el forat
-  const dive = Math.pow(clamp01((u - 0.1) / 0.9), 1.6)
-  const creep = 0.16 * dive
+  // Arriba a la boca del forat (92% -> 100%) i només llavors s'enfonsa, de cap
+  const reach = smooth(clamp01(u / 0.45))
+  const dive = Math.pow(clamp01((u - 0.3) / 0.7), 1.5)
+  const enterP = 0.92 + 0.08 * reach
   return {
-    x: end.x + Math.sin(travelYaw) * creep,
-    y: end.y + Math.cos(travelYaw) * creep,
+    x: start.x + dx * enterP,
+    y: start.y + dy * enterP,
     yaw: travelYaw,
     clip: 'entrar',
     clipTime: u * CLIP_ENTER_DUR,
@@ -245,7 +248,7 @@ export function rabbitMotion(
     visible: u < 0.99,
     holeWorldX: end.x,
     holeWorldY: end.y,
-    pitch: 0.75 * smooth(clamp01(u / 0.55)),
+    pitch: 0.75 * smooth(clamp01((u - 0.2) / 0.5)),
     sinkOffset: -1.1 * dive,
     shadowScale: Math.max(0, (1 - dive) * 0.95),
   }
