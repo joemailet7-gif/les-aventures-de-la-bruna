@@ -1,0 +1,231 @@
+import { orchardWorld } from './orchard-mission'
+
+export type RabbitVariant = 0 | 1 | 2
+export type RabbitClipName = 'sortir' | 'correr' | 'salt' | 'entrar' | 'repos' | 'rutina_cau_a_cau'
+
+export interface BurrowPoint {
+  readonly x: number
+  readonly y: number
+}
+
+export interface BurrowRoute {
+  readonly from: BurrowPoint
+  readonly to: BurrowPoint
+}
+
+const toWorld = (u: number, v: number): BurrowPoint => {
+  const [x, y] = orchardWorld(u, v)
+  return { x, y }
+}
+
+/** Parelles de forats (caus) situades sobre herba neta a pantalla-orchard-historia.png. */
+export const rabbitBurrowRoutes: readonly [BurrowRoute, BurrowRoute, BurrowRoute] = [
+  // Variant 0: vora el Bancal 1 (zona inferior)
+  { from: toWorld(0.555, 0.77), to: toWorld(0.51, 0.605) },
+  // Variant 1: vora el Bancal 2 (zona mitjana)
+  { from: toWorld(0.455, 0.435), to: toWorld(0.355, 0.49) },
+  // Variant 2: vora el Bancal 3 / berenador (zona alta)
+  { from: toWorld(0.475, 0.31), to: toWorld(0.56, 0.27) },
+]
+
+// Duracions de fase del cicle entre forats (mapejades als clips reals de conill.glb)
+const HIDDEN_SEC = 0.7
+const EXIT_SEC = 1.4
+const RUN1_SEC = 1.15
+const JUMP_SEC = 1.05
+const RUN2_SEC = 0.6
+const ENTER_SEC = 1.2
+
+// Duracions reals dels clips incrustats dins public/models/conill-hort.glb
+const CLIP_EXIT_DUR = 1.8
+const CLIP_RUN_DUR = 1.2
+const CLIP_JUMP_DUR = 1.3
+const CLIP_ENTER_DUR = 1.6
+
+export const rabbitCycleSeconds = HIDDEN_SEC + EXIT_SEC + RUN1_SEC + JUMP_SEC + RUN2_SEC + ENTER_SEC
+
+const T_EXIT_END = HIDDEN_SEC + EXIT_SEC
+const T_RUN1_END = T_EXIT_END + RUN1_SEC
+const T_JUMP_END = T_RUN1_END + JUMP_SEC
+const T_RUN2_END = T_JUMP_END + RUN2_SEC
+
+export interface RabbitMotionState {
+  x: number
+  y: number
+  yaw: number
+  clip: RabbitClipName
+  clipTime: number
+  hopHeight: number
+  visible: boolean
+  /** Si és definit, indica el forat actiu on s’ha de retallar la part inferior del conill. */
+  holeWorldY?: number
+  /** Desplaçament vertical en unitats d’escala per ficar-se o sortir del forat (negatiu = enfonsat). */
+  sinkOffset: number
+  shadowScale: number
+}
+
+const clamp01 = (n: number) => Math.max(0, Math.min(1, n))
+const smooth = (n: number) => {
+  const t = clamp01(n)
+  return t * t * (3 - 2 * t)
+}
+
+/**
+ * Calcula la posició, orientació, clip d’animació i profunditat de cau d’un conill.
+ * Alterna A→B i B→A en cada volta perquè sempre surti d’un forat i entri a l’altre.
+ */
+export function rabbitMotion(
+  elapsed: number,
+  variant: RabbitVariant,
+  celebrating: boolean,
+  reduced: boolean,
+): RabbitMotionState {
+  const route = rabbitBurrowRoutes[variant]
+
+  if (reduced) {
+    return {
+      x: route.from.x,
+      y: route.from.y,
+      yaw: Math.atan2(route.to.x - route.from.x, route.to.y - route.from.y),
+      clip: 'repos',
+      clipTime: 0,
+      hopHeight: 0,
+      visible: true,
+      sinkOffset: 0,
+      shadowScale: 1,
+    }
+  }
+
+  if (celebrating) {
+    const mx = (route.from.x + route.to.x) * 0.5
+    const my = (route.from.y + route.to.y) * 0.5
+    const baseYaw = Math.atan2(route.to.x - route.from.x, route.to.y - route.from.y)
+    const ct = (elapsed + variant * 0.45) % CLIP_JUMP_DUR
+    return {
+      x: mx,
+      y: my,
+      yaw: baseYaw + Math.sin(elapsed * 1.6 + variant) * 0.28,
+      clip: 'salt',
+      clipTime: ct,
+      hopHeight: Math.sin((ct / CLIP_JUMP_DUR) * Math.PI) * 0.22,
+      visible: true,
+      sinkOffset: 0,
+      shadowScale: 0.9,
+    }
+  }
+
+  const shifted = Math.max(0, elapsed + variant * 1.85)
+  const lap = Math.floor(shifted / rabbitCycleSeconds)
+  const local = shifted - lap * rabbitCycleSeconds
+  const reverse = lap % 2 === 1
+  const start = reverse ? route.to : route.from
+  const end = reverse ? route.from : route.to
+  const dx = end.x - start.x
+  const dy = end.y - start.y
+  const travelYaw = Math.atan2(dx, dy)
+
+  // 1. Sota terra
+  if (local < HIDDEN_SEC) {
+    return {
+      x: start.x,
+      y: start.y,
+      yaw: travelYaw,
+      clip: 'sortir',
+      clipTime: 0,
+      hopHeight: 0,
+      visible: false,
+      sinkOffset: -1,
+      shadowScale: 0,
+    }
+  }
+
+  // 2. Sortir del forat d’origen (fase 1.4 s mapejada sobre el clip d’1.8 s)
+  if (local < T_EXIT_END) {
+    const t = local - HIDDEN_SEC
+    const u = clamp01(t / EXIT_SEC)
+    const rise = smooth(Math.min(1, u / 0.72))
+    const lookYaw = travelYaw + Math.sin(u * Math.PI * 2.2) * (1 - u) * 0.45
+    return {
+      x: start.x,
+      y: start.y,
+      yaw: lookYaw,
+      clip: 'sortir',
+      clipTime: u * CLIP_EXIT_DUR,
+      hopHeight: 0,
+      visible: true,
+      holeWorldY: start.y,
+      sinkOffset: -0.95 * (1 - rise),
+      shadowScale: rise * 0.95,
+    }
+  }
+
+  // 3. Córrer del 0% al 42% cap al cantó del forat destí
+  if (local < T_RUN1_END) {
+    const t = local - T_EXIT_END
+    const p = smooth(t / RUN1_SEC) * 0.42
+    return {
+      x: start.x + dx * p,
+      y: start.y + dy * p,
+      yaw: travelYaw,
+      clip: 'correr',
+      clipTime: t % CLIP_RUN_DUR,
+      hopHeight: 0,
+      visible: true,
+      sinkOffset: 0,
+      shadowScale: 1,
+    }
+  }
+
+  // 4. Saltar en arc parabòlic del 42% al 82% (fase 1.05 s mapejada sobre el clip d’1.3 s)
+  if (local < T_JUMP_END) {
+    const t = local - T_RUN1_END
+    const u = clamp01(t / JUMP_SEC)
+    const p = 0.42 + u * 0.4
+    const hopHeight = Math.sin(u * Math.PI) * 0.52
+    return {
+      x: start.x + dx * p,
+      y: start.y + dy * p,
+      yaw: travelYaw,
+      clip: 'salt',
+      clipTime: u * CLIP_JUMP_DUR,
+      hopHeight,
+      visible: true,
+      sinkOffset: 0,
+      shadowScale: Math.max(0.5, 1 - hopHeight * 0.8),
+    }
+  }
+
+  // 5. Últim tram corrent fins a la boca del forat destí (82% → 100%)
+  if (local < T_RUN2_END) {
+    const t = local - T_JUMP_END
+    const p = 0.82 + smooth(t / RUN2_SEC) * 0.18
+    return {
+      x: start.x + dx * p,
+      y: start.y + dy * p,
+      yaw: travelYaw,
+      clip: 'correr',
+      clipTime: (RUN1_SEC + t) % CLIP_RUN_DUR,
+      hopHeight: 0,
+      visible: true,
+      sinkOffset: 0,
+      shadowScale: 1,
+    }
+  }
+
+  // 6. Entrar al forat de destí (fase 1.2 s mapejada sobre el clip d’1.6 s)
+  const t = local - T_RUN2_END
+  const u = clamp01(t / ENTER_SEC)
+  const sink = smooth(Math.max(0, (u - 0.14) / 0.86))
+  return {
+    x: end.x,
+    y: end.y,
+    yaw: travelYaw,
+    clip: 'entrar',
+    clipTime: u * CLIP_ENTER_DUR,
+    hopHeight: 0,
+    visible: u < 0.98,
+    holeWorldY: end.y,
+    sinkOffset: -1.0 * sink,
+    shadowScale: Math.max(0, (1 - sink) * 0.95),
+  }
+}

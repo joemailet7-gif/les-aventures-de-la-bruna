@@ -1,5 +1,9 @@
 # Origen dels recursos de la botiga i de l’habitació
 
+## 22/12/2026 · Conill 3D de l’Hort (sense roba)
+
+`public/models/conill-hort.glb` utilitza el model `conill.glb` lliurat per l’usuari (2.34 MB, node arrel `Conill`, 4 textures incrustades i sis clips: `rutina_cau_a_cau`, `sortir`, `correr`, `salt`, `entrar`, `repos`). El codi (`src/rabbit-model.ts` i `src/rabbit-motion.ts`) neutralitza les transformacions cuites al node arrel `Conill` i integra el recorregut entre caus a `src/orchard-scenery.ts`.
+
 ## 21/12/2026 · La Clariana del Futbol
 
 Recursos locals generats amb ImageGen. A public/illustrat/pantalla-football-renovada.png s’han retirat les tres taules del camí. tram-escala.png és una peça transparent amb dos graons que es reutilitza a terra, en braços d’en Marc i al roure.

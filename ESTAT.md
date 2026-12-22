@@ -9,9 +9,9 @@ Verificat amb `tsc --noEmit && vite build` sense errors i **187 de 188** proves 
 
 ## 22/12/2026 · Conill 3D sense roba i caus a l’Hort dels Conills
 
-- **Nou model 3D `public/models/conill-hort.glb` (`art/genera-conill.mjs`)**: Conill quadrúpede orgànic i expressiu sense cap element de roba ni accessori (estil de conte coherent amb la Bruna, en Benet i la Nerine), amb degradats de pelatge (`vertexColors`), contorns suaus en `BackSide` (`*_outline`) i sis animacions incrustades (`sortir`, `correr`, `saltar`, `entrar`, `esperar`, `celebrar`). Pesa 238 KB.
-- **Coreografia entre forats (`src/rabbit-motion.ts`)**: Cada conill té una parella de caus sobre herba neta i alterna anada i tornada: surt d’un forat, corre cap al cantó del destí, salta en arc parabòlic, torna a córrer l’últim tram i s’enfonsa dins l’altre forat.
-- **Integració a l’Hort (`src/rabbit-model.ts`, `src/orchard-scenery.ts`)**: `RabbitModel` carrega `conill-hort.glb` amb `GLTFLoader` i `AnimationMixer` (tres paletes de pelatge 100% naturals: crema, canyella mel i gris-torrat), aplica retall net a la boca del forat (`holeClipY`) i dibuixa caus integrats amb terra càlida, pedretes i brins d’herba.
+- **Nou model 3D `public/models/conill-hort.glb`**: Substituït pel model `conill.glb` lliurat per l’usuari (2.34 MB, node arrel `Conill`, 4 textures incrustades i sis animacions: `rutina_cau_a_cau`, `sortir`, `correr`, `salt`, `entrar`, `repos`).
+- **Coreografia entre forats (`src/rabbit-motion.ts`)**: Cada conill té una parella de caus sobre herba neta i alterna anada i tornada: surt d’un forat (`sortir`), corre cap al cantó del destí (`correr`), salta en arc parabòlic (`salt`), torna a córrer l’últim tram (`correr`) i s’enfonsa dins l’altre forat (`entrar`). Fa servir `repos` en moviment reduït i `salt` en celebració.
+- **Integració a l’Hort (`src/rabbit-model.ts`, `src/orchard-scenery.ts`)**: `RabbitModel` carrega `conill-hort.glb` amb `GLTFLoader` i `AnimationMixer`, conserva intactes les 4 textures i materials originals, neutralitza les transformacions cuites al node arrel `Conill`, ajusta la càmera ortogràfica a l’alçada real del model (~0.78 u) i aplica el retall net a la boca del forat (`holeClipY`).
 
 ## Millores del conill 3D saltador, acostament als bancals i «Salta la prova» al Sudoku
 
