@@ -1,5 +1,13 @@
 # Estat del projecte
 
+## Millores del conill 3D saltador, acostament als bancals i «Salta la prova» al Sudoku
+
+- **Botó «Salta la prova» al Sudoku (`src/main.ts`)**: Corregida la comprovació `if (finished)` a `if (finished !== false)` dins `sudokuInput`, ja que saltar la prova retorna `0` monedes i `0` era avaluat com a fals.
+- **Acostament als tres bancals (`src/level-layout.ts`, `src/orchard-mission.ts`, `src/main.ts`)**: Afegits trams caminables fins a la vora de cada un dels tres bancals (`[1.15, 4.1]`, `[-2.2, -0.4]`, `[-0.25, -4.4]`) i ampliat el radi d’activació a `1.15` perquè la Bruna pugui acostar-s’hi molt més per començar la prova.
+- **Conills 3D que salten d’un lloc a l’altre (`src/rabbit-model.ts`, `src/orchard-scenery.ts`)**: Millorades les proporcions i expressivitat del conill 3D (cap més gran i dolç, floc de pèl, ulls amb iris càlid i doble reflex, cos arrodonit i orelles corbades) i afegida animació de salts parabòlics entre tres punts al voltant de cada bancal.
+
+Verificat amb `tsc --noEmit && vite build` sense errors i **187 de 188** proves automatitzades passades (`npm.cmd test`, només la fallada prèvia `orchard 0.13,0.58`). Pendent de comprovació visual en navegador i en Android físic.
+
 ## 21/12/2026 · L’escala d’en Marc
 
 Tres trams al camí en lloc de les taules. En Marc els porta al roure després de cada parell de reptes. L’escala s’alça, la Gla recupera la pilota i en Marc dona les gràcies sense travessar l’arbre. Mateix progrés i recompenses. Build i HTML correctes. Chrome 390 × 800 amb partida temporal i salts dels sis reptes fins al llibre. 187/188 proves correctes, es manté orchard 0.13,0.58. Pendent Android físic i repetició manual dels puzles.

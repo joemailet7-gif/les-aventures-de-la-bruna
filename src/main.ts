@@ -1275,7 +1275,7 @@ function regionFrame(moving:boolean,dt:number) {
   }
   if(show&&orchardApproach!==undefined&&orchardRun&&regionalWorld instanceof RegionWorld){
     const target=orchardApproach==='exit'?regionalExit('orchard'):orchardStages[orchardApproach as 0|1|2].point
-    if(regionalWorld.near(target[0],target[1],.95)){
+    if(regionalWorld.near(target[0],target[1],1.15)){
       const exit=orchardApproach==='exit'
       orchardApproach=undefined
       if(exit)regionAction('north')
@@ -1318,7 +1318,7 @@ function regionFrame(moving:boolean,dt:number) {
         const bounds=available?regionalWorld.orchardBounds(index):undefined
         const near=available&&(action==='north'
           ?!!point&&regionalWorld.near(point[0],point[1],.92)
-          :!!point&&regionalWorld.near(point[0],point[1],.95))
+          :!!point&&regionalWorld.near(point[0],point[1],1.15))
         ui.regionPosition(action,show?bounds??null:null,near,true)
         continue
       }
@@ -1366,7 +1366,7 @@ function regionAction(action:'stop'|'north'|'south'|'house') {
     const stage=orchardRun.scenery.activeStage()
     if(stage>=3)return
     const point=orchardStages[stage].point
-    if(regionalWorld.near(point[0],point[1],.95))openRegionalTrial('orchard')
+    if(regionalWorld.near(point[0],point[1],1.15))openRegionalTrial('orchard')
     else {orchardApproach=stage;regionalWorld.walkTo(point[0],point[1])}
     return
   }
@@ -1586,7 +1586,7 @@ function sudokuInput(action:string,index:number,skipped=false) {
     }
     if(!practice&&mission===null&&round===null&&(save.current.sudoku!==sudokuLevel||save.current.variant!==sudokuVariant)){openSudoku();return}
     const finished=practice?false:mission!==null?save.finishOrchardSudoku(mission,sudokuDraft,skipped):round===null?save.finishSudoku(sudokuLevel,sudokuDraft,skipped):save.finishArcade(sudokuLevel,round,sudokuDraft,skipped)
-    if(finished){
+    if(finished!==false){
       ui.trialComplete(skipped)
       audio.play('correct')
       regionalWorld?.celebrate()
@@ -1633,7 +1633,7 @@ function sudokuInput(action:string,index:number,skipped=false) {
         }
         else if(save.current.sudoku<sudokuCount)openSudoku()
         else setMode(freeMode())
-      },2000)
+      },skipped?450:1800)
       return
     }
     if(!practice&&mission===null&&round===null&&(save.current.sudoku!==sudokuLevel||save.current.variant!==sudokuVariant)){openSudoku();return}

@@ -474,39 +474,77 @@ export class OrchardScenery {
     c.restore()
   }
 
+  private rabbitPatrols: readonly (readonly Point[])[] = [
+    [
+      { x: orchardWorld(0.555, 0.675)[0], y: orchardWorld(0.555, 0.675)[1] },
+      { x: orchardWorld(0.535, 0.755)[0], y: orchardWorld(0.535, 0.755)[1] },
+      { x: orchardWorld(0.615, 0.605)[0], y: orchardWorld(0.615, 0.605)[1] },
+    ],
+    [
+      { x: orchardWorld(0.415, 0.37)[0], y: orchardWorld(0.415, 0.37)[1] },
+      { x: orchardWorld(0.365, 0.46)[0], y: orchardWorld(0.365, 0.46)[1] },
+      { x: orchardWorld(0.455, 0.42)[0], y: orchardWorld(0.455, 0.42)[1] },
+    ],
+    [
+      { x: orchardWorld(0.495, 0.265)[0], y: orchardWorld(0.495, 0.265)[1] },
+      { x: orchardWorld(0.545, 0.295)[0], y: orchardWorld(0.545, 0.295)[1] },
+      { x: orchardWorld(0.475, 0.335)[0], y: orchardWorld(0.475, 0.335)[1] },
+    ],
+  ]
+
   private rabbitEntry(
     c: CanvasRenderingContext2D,
     point: Project,
     scale: number,
     variant: RabbitVariant,
-    wx: number,
-    wy: number,
     pop: number,
     celebrating: boolean,
     reduced: boolean,
   ): { y: number; draw: () => void } {
+    const patrol = this.rabbitPatrols[variant]
+    const cycle = 3.2
+    const hopSpan = 0.75
+    const t = reduced ? 0 : (this.elapsed + variant * 1.15) % (cycle * patrol.length)
+    const seg = Math.floor(t / cycle)
+    const local = t - seg * cycle
+    const from = patrol[seg]
+    const to = patrol[(seg + 1) % patrol.length]
+    const hopping = !reduced && !celebrating && local < hopSpan
+    const u = hopping ? ease(local / hopSpan) : 0
+    const wx = from.x + (to.x - from.x) * u
+    const wy = from.y + (to.y - from.y) * u
+
     const dx = this.player.x - wx
     const dy = this.player.y - wy
     const dist = Math.hypot(dx, dy)
-    const yaw = Math.atan2(dx, dy)
+    let yaw = hopping ? Math.atan2(to.x - from.x, to.y - from.y) : Math.atan2(dx, dy)
     let action: RabbitAction = 'idle'
     let hopHeight = 0
     if (celebrating) {
       action = 'celebrate'
-      hopHeight = Math.abs(Math.sin(this.elapsed * 5.2 + variant)) * 0.18
-    } else if (dist < 2.35) {
+      hopHeight = Math.abs(Math.sin(this.elapsed * 5.2 + variant)) * 0.24
+    } else if (hopping) {
+      action = 'hop'
+      hopHeight = Math.sin(u * Math.PI) * 0.44
+    } else if (dist < 2.5) {
       action = 'wave'
       hopHeight = Math.abs(Math.sin(this.elapsed * 3.8 + variant)) * 0.06
-    } else if (Math.sin(this.elapsed * 1.4 + variant * 2.1) > 0.35) {
-      action = 'hop'
-      hopHeight = Math.abs(Math.sin(this.elapsed * 4.8 + variant)) * 0.12
+      yaw = Math.atan2(dx, dy)
     }
     return {
       y: wy,
       draw: () =>
         this.rabbitSprite.draw(
           c,
-          { variant, yaw, action, phase: this.elapsed + variant * 1.7, pop, hopHeight },
+          {
+            variant,
+            yaw,
+            action,
+            phase: this.elapsed + variant * 1.7,
+            pop,
+            hopHeight,
+            hopProgress: hopping ? local / hopSpan : undefined,
+          },
           point(wx, wy),
           scale,
           reduced,
@@ -671,16 +709,13 @@ export class OrchardScenery {
       })
     }
 
-    // Conillets 3D animats i interactius
-    const [r0x, r0y] = orchardWorld(0.555, 0.675)
+    // Conillets 3D animats que salten d'un punt a l'altre
     entries.push(
       this.rabbitEntry(
         c,
         point,
         scale,
         0,
-        r0x,
-        r0y,
         1,
         this.revealingStage === 0 || (s.solved >= 6 && s.clueSeen),
         reduced,
@@ -688,20 +723,18 @@ export class OrchardScenery {
     )
 
     if (s.solved >= 4) {
-      const [r1x, r1y] = orchardWorld(0.415, 0.37)
       const pop =
         this.revealingStage === 1 ? popEase(clamp((this.revealElapsed - 0.45) / 0.6)) : 1
       entries.push(
-        this.rabbitEntry(c, point, scale, 1, r1x, r1y, pop, this.revealingStage === 1, reduced),
+        this.rabbitEntry(c, point, scale, 1, pop, this.revealingStage === 1, reduced),
       )
     }
 
     if (s.solved >= 6 && (s.clueSeen || this.revealingStage === 2)) {
-      const [r2x, r2y] = orchardWorld(0.495, 0.265)
       const pop =
         this.revealingStage === 2 ? popEase(clamp((this.revealElapsed - 0.45) / 0.6)) : 1
       entries.push(
-        this.rabbitEntry(c, point, scale, 2, r2x, r2y, pop, true, reduced),
+        this.rabbitEntry(c, point, scale, 2, pop, true, reduced),
       )
     }
 

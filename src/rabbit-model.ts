@@ -10,9 +10,10 @@ export interface RabbitPose {
   phase: number
   pop: number
   hopHeight: number
+  hopProgress?: number
 }
 
-const mat = (color: string, roughness = 0.72, metalness = 0.04) =>
+const mat = (color: string, roughness = 0.68, metalness = 0.03) =>
   new T.MeshStandardMaterial({ color, roughness, metalness })
 
 const sphere = new T.SphereGeometry(1, 24, 18)
@@ -86,42 +87,43 @@ interface RabbitPalette {
   innerEar: string
   scarf: string
   brow: string
+  iris: string
 }
 
 const PALETTES: readonly RabbitPalette[] = [
-  { fur: '#fbf6ec', belly: '#ffffff', innerEar: '#f4a4b4', scarf: '#48a472', brow: '#9e7e63' },
-  { fur: '#f6ecdc', belly: '#fff9f0', innerEar: '#f29cb0', scarf: '#e57b39', brow: '#967458' },
-  { fur: '#f2e5d0', belly: '#fdf7ec', innerEar: '#ef9aad', scarf: '#8363c4', brow: '#8d6c52' },
+  { fur: '#fffaf2', belly: '#ffffff', innerEar: '#f7a5b6', scarf: '#48a472', brow: '#99775c', iris: '#4e3524' },
+  { fur: '#faefe0', belly: '#fffaf2', innerEar: '#f59eb2', scarf: '#e67d38', brow: '#8f6d52', iris: '#4a3220' },
+  { fur: '#f5e8d4', belly: '#fff9ef', innerEar: '#f29aae', scarf: '#8665c7', brow: '#87654c', iris: '#442e1e' },
 ]
 
 function createBodyGeometry() {
   const profile = [
-    new T.Vector2(0.0, -0.32),
-    new T.Vector2(0.18, -0.31),
-    new T.Vector2(0.285, -0.2),
-    new T.Vector2(0.295, -0.05),
-    new T.Vector2(0.25, 0.12),
-    new T.Vector2(0.2, 0.25),
-    new T.Vector2(0.145, 0.32),
-    new T.Vector2(0.0, 0.34),
+    new T.Vector2(0.0, -0.3),
+    new T.Vector2(0.17, -0.29),
+    new T.Vector2(0.275, -0.18),
+    new T.Vector2(0.285, -0.04),
+    new T.Vector2(0.235, 0.12),
+    new T.Vector2(0.18, 0.23),
+    new T.Vector2(0.135, 0.29),
+    new T.Vector2(0.0, 0.31),
   ]
   const geo = new T.LatheGeometry(profile, 28)
-  geo.scale(1.02, 1, 0.94)
+  geo.scale(1.0, 1, 0.96)
   return geo
 }
 
 function createEarGeometry() {
   const profile = [
     new T.Vector2(0.0, 0.0),
-    new T.Vector2(0.058, 0.03),
-    new T.Vector2(0.088, 0.14),
-    new T.Vector2(0.095, 0.28),
-    new T.Vector2(0.075, 0.42),
-    new T.Vector2(0.04, 0.5),
-    new T.Vector2(0.0, 0.525),
+    new T.Vector2(0.056, 0.03),
+    new T.Vector2(0.092, 0.14),
+    new T.Vector2(0.104, 0.29),
+    new T.Vector2(0.084, 0.44),
+    new T.Vector2(0.046, 0.53),
+    new T.Vector2(0.0, 0.56),
   ]
   const geo = new T.LatheGeometry(profile, 22)
-  geo.scale(0.95, 1, 0.52)
+  geo.scale(0.98, 1, 0.5)
   return geo
 }
 
@@ -141,118 +143,118 @@ interface RabbitRig {
   innerEarMat: T.MeshStandardMaterial
   scarfMat: T.MeshStandardMaterial
   browMat: T.MeshStandardMaterial
+  irisMat: T.MeshStandardMaterial
 }
 
 function buildRabbitRig(): RabbitRig {
   const root = new T.Group()
   root.name = 'rabbit-root'
 
-  const furMat = mat(PALETTES[0].fur, 0.76, 0.02)
-  const bellyMat = mat(PALETTES[0].belly, 0.82, 0.02)
-  const innerEarMat = mat(PALETTES[0].innerEar, 0.58, 0.03)
-  const scarfMat = mat(PALETTES[0].scarf, 0.65, 0.05)
-  const browMat = mat(PALETTES[0].brow, 0.72, 0.02)
-  const eyeMat = new T.MeshStandardMaterial({ color: '#1b1411', roughness: 0.12, metalness: 0.12 })
+  const furMat = mat(PALETTES[0].fur, 0.72, 0.02)
+  const bellyMat = mat(PALETTES[0].belly, 0.78, 0.02)
+  const innerEarMat = mat(PALETTES[0].innerEar, 0.54, 0.03)
+  const scarfMat = mat(PALETTES[0].scarf, 0.62, 0.05)
+  const browMat = mat(PALETTES[0].brow, 0.68, 0.02)
+  const irisMat = mat(PALETTES[0].iris, 0.28, 0.08)
+  const pupilMat = new T.MeshStandardMaterial({ color: '#140e0b', roughness: 0.1, metalness: 0.12 })
   const eyeSpecMat = new T.MeshBasicMaterial({ color: '#ffffff' })
-  const noseMat = mat('#ef7790', 0.36, 0.05)
-  const blushMat = mat('#f6a0a4', 0.86, 0.0)
-  const padMat = mat('#f3c4cb', 0.76, 0.02)
-  const goldMat = mat('#f3c75a', 0.35, 0.35)
-  const whiskerMat = mat('#cbb8a2', 0.6, 0.02)
+  const noseMat = mat('#f37892', 0.34, 0.05)
+  const blushMat = mat('#f8a3a7', 0.85, 0.0)
+  const padMat = mat('#f5c6cd', 0.72, 0.02)
+  const goldMat = mat('#f6cb5a', 0.32, 0.35)
+  const whiskerMat = mat('#cdbba6', 0.58, 0.02)
 
-  const body = joint(root, 'body', [0, 0.45, 0])
+  const body = joint(root, 'body', [0, 0.42, 0])
 
-  // Cos en forma de pera suau amb LatheGeometry + panxa clara
   const torso = new T.Mesh(createBodyGeometry(), furMat)
   torso.name = 'torso'
   torso.castShadow = true
   torso.receiveShadow = true
   body.add(torso)
-  addOval(body, 'belly', [0, -0.02, 0.165], [0.185, 0.23, 0.13], bellyMat)
+  addOval(body, 'belly', [0, -0.02, 0.165], [0.18, 0.215, 0.125], bellyMat)
 
-  // Mocador / collar de jardiner amb botó daurat
-  const scarf = joint(body, 'scarf', [0, 0.27, 0.02])
-  addCyl(scarf, 'scarf-ring', [0, 0, 0], [0.215, 0.068, 0.195], scarfMat, [0.14, 0, 0])
-  addOval(scarf, 'scarf-bib', [0, -0.095, 0.175], [0.11, 0.105, 0.05], scarfMat, [0.24, 0, 0])
-  addOval(scarf, 'scarf-button', [0, -0.055, 0.225], [0.028, 0.028, 0.018], goldMat)
+  // Mocador amb botó daurat
+  const scarf = joint(body, 'scarf', [0, 0.25, 0.02])
+  addCyl(scarf, 'scarf-ring', [0, 0, 0], [0.205, 0.068, 0.19], scarfMat, [0.14, 0, 0])
+  addOval(scarf, 'scarf-bib', [0, -0.092, 0.172], [0.112, 0.102, 0.05], scarfMat, [0.24, 0, 0])
+  addOval(scarf, 'scarf-button', [0, -0.052, 0.222], [0.028, 0.028, 0.018], goldMat)
 
-  // Cua esponjosa composta
-  const tail = joint(body, 'tail', [0, -0.15, -0.26])
-  addOval(tail, 'tail-main', [0, 0, -0.05], [0.135, 0.135, 0.135], bellyMat)
-  addOval(tail, 'tail-puff', [0, 0.04, -0.09], [0.092, 0.092, 0.092], bellyMat)
+  // Cua esponjosa
+  const tail = joint(body, 'tail', [0, -0.14, -0.255])
+  addOval(tail, 'tail-main', [0, 0, -0.05], [0.145, 0.145, 0.145], bellyMat)
+  addOval(tail, 'tail-puff', [0, 0.045, -0.095], [0.098, 0.098, 0.098], bellyMat)
 
-  // Potes posteriors articulades amb peus grans
+  // Potes posteriors articulades
   const makeLeg = (side: -1 | 1) => {
-    const leg = joint(body, side < 0 ? 'leftLeg' : 'rightLeg', [side * 0.19, -0.2, 0.02])
-    addOval(leg, 'thigh', [0, -0.03, -0.02], [0.118, 0.15, 0.15], furMat, [0.16, 0, side * -0.12])
-    addOval(leg, 'foot', [0, -0.19, 0.1], [0.095, 0.058, 0.18], furMat)
-    addOval(leg, 'foot-pad', [0, -0.19, 0.22], [0.064, 0.042, 0.058], padMat)
+    const leg = joint(body, side < 0 ? 'leftLeg' : 'rightLeg', [side * 0.185, -0.18, 0.02])
+    addOval(leg, 'thigh', [0, -0.025, -0.02], [0.12, 0.148, 0.155], furMat, [0.18, 0, side * -0.12])
+    addOval(leg, 'foot', [0, -0.185, 0.105], [0.098, 0.058, 0.185], furMat)
+    addOval(leg, 'foot-pad', [0, -0.185, 0.23], [0.065, 0.042, 0.058], padMat)
     return leg
   }
   const leftLeg = makeLeg(-1)
   const rightLeg = makeLeg(1)
 
-  // Braços articulats amb potetes suaus
+  // Braços articulats
   const makeArm = (side: -1 | 1) => {
-    const arm = joint(body, side < 0 ? 'leftArm' : 'rightArm', [side * 0.23, 0.14, 0.08])
-    addOval(arm, 'upper-arm', [0, -0.09, 0.04], [0.068, 0.135, 0.068], furMat, [-0.36, 0, side * 0.16])
-    addOval(arm, 'paw', [0, -0.2, 0.105], [0.068, 0.058, 0.078], bellyMat)
+    const arm = joint(body, side < 0 ? 'leftArm' : 'rightArm', [side * 0.22, 0.13, 0.08])
+    addOval(arm, 'upper-arm', [0, -0.085, 0.04], [0.066, 0.13, 0.066], furMat, [-0.38, 0, side * 0.16])
+    addOval(arm, 'paw', [0, -0.19, 0.105], [0.068, 0.058, 0.078], bellyMat)
     return arm
   }
   const leftArm = makeArm(-1)
   const rightArm = makeArm(1)
 
-  // Cap esculpit amb galtes rodones, ulls expressius, bigotis i orelles corbades
-  const head = joint(body, 'head', [0, 0.47, 0.04])
-  addOval(head, 'cranium', [0, 0.065, 0], [0.255, 0.235, 0.24], furMat)
-  addOval(head, 'cheeks', [0, -0.02, 0.075], [0.275, 0.155, 0.2], furMat)
-  addOval(head, 'snout', [0, -0.04, 0.215], [0.125, 0.092, 0.09], bellyMat)
-  addOval(head, 'nose', [0, -0.005, 0.295], [0.048, 0.036, 0.034], noseMat)
+  // Cap més gran i expressiu estil conte infantil
+  const head = joint(body, 'head', [0, 0.45, 0.04])
+  addOval(head, 'cranium', [0, 0.07, 0], [0.285, 0.265, 0.265], furMat)
+  addOval(head, 'cheeks', [0, -0.025, 0.082], [0.305, 0.172, 0.22], furMat)
+  addOval(head, 'tuft-1', [-0.02, 0.33, 0.06], [0.052, 0.068, 0.048], bellyMat, [0.25, 0, 0.22])
+  addOval(head, 'tuft-2', [0.035, 0.315, 0.08], [0.042, 0.055, 0.042], bellyMat, [0.3, 0, -0.24])
+  addOval(head, 'snout', [0, -0.045, 0.238], [0.138, 0.1, 0.098], bellyMat)
+  addOval(head, 'nose', [0, -0.006, 0.326], [0.054, 0.04, 0.036], noseMat)
 
-  // Somriure dolç
   addTube(
     head,
     [
-      [-0.052, -0.068, 0.272],
-      [0, -0.086, 0.292],
-      [0.052, -0.068, 0.272],
+      [-0.058, -0.074, 0.302],
+      [0, -0.094, 0.324],
+      [0.058, -0.074, 0.302],
     ],
-    0.009,
+    0.01,
     browMat,
   )
 
   for (const side of [-1, 1] as const) {
-    // Ulls grans amb doble reflex brillant
-    addOval(head, `eye-${side}`, [side * 0.102, 0.068, 0.212], [0.044, 0.056, 0.034], eyeMat)
-    addOval(head, `eye-spec-big-${side}`, [side * 0.089, 0.089, 0.242], [0.017, 0.02, 0.01], eyeSpecMat)
-    addOval(head, `eye-spec-small-${side}`, [side * 0.114, 0.052, 0.242], [0.009, 0.009, 0.008], eyeSpecMat)
-    addOval(head, `blush-${side}`, [side * 0.168, -0.015, 0.188], [0.058, 0.036, 0.026], blushMat)
+    addOval(head, `iris-${side}`, [side * 0.115, 0.072, 0.236], [0.054, 0.068, 0.038], irisMat)
+    addOval(head, `pupil-${side}`, [side * 0.115, 0.072, 0.248], [0.04, 0.052, 0.032], pupilMat)
+    addOval(head, `eye-spec-big-${side}`, [side * 0.098, 0.098, 0.274], [0.02, 0.023, 0.012], eyeSpecMat)
+    addOval(head, `eye-spec-small-${side}`, [side * 0.128, 0.054, 0.274], [0.01, 0.01, 0.008], eyeSpecMat)
+    addOval(head, `blush-${side}`, [side * 0.188, -0.016, 0.208], [0.064, 0.04, 0.028], blushMat)
 
-    // Cella suau
     addTube(
       head,
       [
-        [side * 0.055, 0.145, 0.215],
-        [side * 0.102, 0.162, 0.21],
-        [side * 0.148, 0.142, 0.195],
+        [side * 0.062, 0.165, 0.238],
+        [side * 0.115, 0.184, 0.232],
+        [side * 0.165, 0.162, 0.215],
       ],
-      0.011,
+      0.012,
       browMat,
     )
 
-    // Tres bigotis fins per banda
     for (const [wy, wz] of [
-      [-0.025, 0.02],
-      [-0.042, 0.0],
-      [-0.06, -0.02],
+      [-0.028, 0.02],
+      [-0.046, 0.0],
+      [-0.065, -0.02],
     ] as const) {
       addTube(
         head,
         [
-          [side * 0.11, wy, 0.255],
-          [side * 0.24, wy + wz * 0.2, 0.22],
+          [side * 0.12, wy, 0.28],
+          [side * 0.27, wy + wz * 0.2, 0.245],
         ],
-        0.0055,
+        0.006,
         whiskerMat,
       )
     }
@@ -260,7 +262,7 @@ function buildRabbitRig(): RabbitRig {
 
   const earGeo = createEarGeometry()
   const makeEar = (side: -1 | 1) => {
-    const ear = joint(head, side < 0 ? 'leftEar' : 'rightEar', [side * 0.11, 0.245, -0.02])
+    const ear = joint(head, side < 0 ? 'leftEar' : 'rightEar', [side * 0.125, 0.275, -0.02])
     const outer = new T.Mesh(earGeo, furMat)
     outer.name = 'ear-outer'
     outer.rotation.z = side * -0.08
@@ -270,8 +272,8 @@ function buildRabbitRig(): RabbitRig {
 
     const inner = new T.Mesh(earGeo, innerEarMat)
     inner.name = 'ear-inner'
-    inner.scale.set(0.62, 0.78, 0.5)
-    inner.position.set(0, 0.03, 0.028)
+    inner.scale.set(0.62, 0.78, 0.52)
+    inner.position.set(0, 0.035, 0.03)
     inner.rotation.z = side * -0.08
     ear.add(inner)
     return ear
@@ -295,6 +297,7 @@ function buildRabbitRig(): RabbitRig {
     innerEarMat,
     scarfMat,
     browMat,
+    irisMat,
   }
 }
 
@@ -315,25 +318,25 @@ export class RabbitModel {
     this.renderer.setPixelRatio(1)
     this.renderer.outputColorSpace = T.SRGBColorSpace
     this.renderer.toneMapping = T.ACESFilmicToneMapping
-    this.renderer.toneMappingExposure = 1.08
+    this.renderer.toneMappingExposure = 1.12
     this.renderer.shadowMap.enabled = false
 
-    const hemi = new T.HemisphereLight('#fff8e8', '#627c4e', 1.45)
+    const hemi = new T.HemisphereLight('#fffaf0', '#6a8454', 1.55)
     this.scene.add(hemi)
 
-    const key = new T.DirectionalLight('#fff2d2', 1.55)
-    key.position.set(2.4, 4.2, 3.6)
+    const key = new T.DirectionalLight('#fff5db', 1.6)
+    key.position.set(2.4, 4.4, 3.8)
     this.scene.add(key)
 
-    const rim = new T.DirectionalLight('#d8f0ff', 0.65)
+    const rim = new T.DirectionalLight('#dff4ff', 0.7)
     rim.position.set(-2.6, 2.2, -2.5)
     this.scene.add(rim)
 
     this.rig = buildRabbitRig()
     this.scene.add(this.rig.root)
 
-    this.camera.position.set(0, 1.08, 4.25)
-    this.camera.lookAt(0, 0.7, 0)
+    this.camera.position.set(0, 1.12, 4.4)
+    this.camera.lookAt(0, 0.72, 0)
   }
 
   render(pose: RabbitPose, size: number): HTMLCanvasElement {
@@ -347,6 +350,7 @@ export class RabbitModel {
     this.rig.innerEarMat.color.set(palette.innerEar)
     this.rig.scarfMat.color.set(palette.scarf)
     this.rig.browMat.color.set(palette.brow)
+    this.rig.irisMat.color.set(palette.iris)
 
     const t = pose.phase
     const r = this.rig
@@ -354,14 +358,14 @@ export class RabbitModel {
     r.root.position.set(0, pose.hopHeight, 0)
 
     const breath = Math.sin(t * 2.6) * 0.025
-    r.body.position.set(0, 0.45 + breath, 0)
+    r.body.position.set(0, 0.42 + breath, 0)
     r.body.rotation.set(0, 0, 0)
     r.head.rotation.set(Math.sin(t * 1.9) * 0.05, Math.sin(t * 1.3) * 0.08, Math.sin(t * 1.6) * 0.05)
     r.tail.rotation.set(Math.sin(t * 5.2) * 0.14, Math.cos(t * 4.5) * 0.18, 0)
 
     const earFlop = Math.sin(t * 3.4) * 0.09
-    r.leftEar.rotation.set(0.08 + earFlop, 0, 0.18 + Math.sin(t * 2.2) * 0.06)
-    r.rightEar.rotation.set(0.08 - earFlop, 0, -0.18 - Math.cos(t * 2.2) * 0.06)
+    r.leftEar.rotation.set(0.08 + earFlop, 0, 0.19 + Math.sin(t * 2.2) * 0.06)
+    r.rightEar.rotation.set(0.08 - earFlop, 0, -0.19 - Math.cos(t * 2.2) * 0.06)
 
     r.leftArm.rotation.set(0, 0, 0.08)
     r.rightArm.rotation.set(0, 0, -0.08)
@@ -369,26 +373,27 @@ export class RabbitModel {
     r.rightLeg.rotation.set(0, 0, 0)
 
     if (pose.action === 'hop') {
-      const hopPhase = Math.sin(t * 6.2)
-      r.body.rotation.x = hopPhase * 0.16
-      r.leftLeg.rotation.x = -hopPhase * 0.45
-      r.rightLeg.rotation.x = -hopPhase * 0.45
-      r.leftArm.rotation.x = -0.35 + hopPhase * 0.25
-      r.rightArm.rotation.x = -0.35 + hopPhase * 0.25
-      r.leftEar.rotation.x = -0.22 - hopPhase * 0.22
-      r.rightEar.rotation.x = -0.22 - hopPhase * 0.22
+      const p = pose.hopProgress ?? 0.5
+      const arch = Math.sin(p * Math.PI)
+      r.body.rotation.x = 0.24 - arch * 0.36
+      r.leftLeg.rotation.x = -0.35 + arch * 0.85
+      r.rightLeg.rotation.x = -0.35 + arch * 0.85
+      r.leftArm.rotation.x = -0.45 + arch * 0.35
+      r.rightArm.rotation.x = -0.45 + arch * 0.35
+      r.leftEar.rotation.x = -0.38 - arch * 0.25
+      r.rightEar.rotation.x = -0.38 - arch * 0.25
     } else if (pose.action === 'wave') {
-      r.head.rotation.z = 0.1
-      r.rightArm.rotation.set(-0.55, 0, -0.95 + Math.sin(t * 7.5) * 0.42)
+      r.head.rotation.z = 0.11
+      r.rightArm.rotation.set(-0.58, 0, -0.95 + Math.sin(t * 7.8) * 0.44)
       r.leftArm.rotation.set(-0.15, 0, 0.16)
       r.rightEar.rotation.z = -0.28 + Math.sin(t * 6.0) * 0.12
     } else if (pose.action === 'celebrate') {
       const cheer = Math.sin(t * 8.5)
       r.body.rotation.x = -0.08 + cheer * 0.08
-      r.leftArm.rotation.set(-0.7, 0, 0.85 + cheer * 0.35)
-      r.rightArm.rotation.set(-0.7, 0, -0.85 - cheer * 0.35)
-      r.leftEar.rotation.set(-0.12, 0, 0.28 + cheer * 0.12)
-      r.rightEar.rotation.set(-0.12, 0, -0.28 - cheer * 0.12)
+      r.leftArm.rotation.set(-0.75, 0, 0.88 + cheer * 0.36)
+      r.rightArm.rotation.set(-0.75, 0, -0.88 - cheer * 0.36)
+      r.leftEar.rotation.set(-0.14, 0, 0.28 + cheer * 0.12)
+      r.rightEar.rotation.set(-0.14, 0, -0.28 - cheer * 0.12)
     }
 
     this.renderer.render(this.scene, this.camera)
@@ -432,14 +437,23 @@ export class RabbitSprite {
     if (pop <= 0.02) return
 
     const hop = reduced ? 0 : pose.hopHeight
-    const span = scale * 1.28 * pop
+    const span = scale * 1.38 * pop
     const density = c.getTransform().a || 1
-    const size = Math.min(320, Math.max(112, Math.ceil((span * density) / 32) * 32))
+    const size = Math.min(320, Math.max(128, Math.ceil((span * density) / 32) * 32))
 
     c.save()
-    c.fillStyle = 'rgba(18, 34, 20, 0.3)'
+    c.fillStyle = 'rgba(18, 34, 20, 0.28)'
     c.beginPath()
-    c.ellipse(p.x, p.y + scale * 0.02, scale * 0.27 * pop, scale * 0.095 * pop, 0, 0, Math.PI * 2)
+    const shadowScale = Math.max(0.55, 1 - hop * 0.8)
+    c.ellipse(
+      p.x,
+      p.y + scale * 0.02,
+      scale * 0.28 * pop * shadowScale,
+      scale * 0.1 * pop * shadowScale,
+      0,
+      0,
+      Math.PI * 2,
+    )
     c.fill()
 
     const model = this.ensureModel()

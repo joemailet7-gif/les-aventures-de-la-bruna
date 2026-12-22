@@ -98,9 +98,17 @@ export function onLevelPath(id:NewChapter,x:number,y:number,renovatedMarket=fals
     return inside&&distance<1.4
   }
   if(id==='orchard'&&renovatedMarket){
-    const ax=2,ay=-3.25,bx=3.35,by=-4.05,dx=bx-ax,dy=by-ay
-    const t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)))
-    distance=Math.min(distance,Math.hypot(x-ax-t*dx,y-ay-t*dy))
+    const branches:readonly (readonly [RoutePoint,RoutePoint])[]=[
+      [[2,-3.25],[3.35,-4.05]],
+      [[0.2,4.9],[1.35,3.95]],
+      [[-2.5,0.7],[-2.15,-0.55]],
+      [[0.3,-4.65],[-0.45,-4.35]],
+    ]
+    for(const [[ax,ay],[bx,by]] of branches){
+      const dx=bx-ax,dy=by-ay
+      const t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)))
+      distance=Math.min(distance,Math.hypot(x-ax-t*dx,y-ay-t*dy))
+    }
     const px=(x/17.5+.5)*1254,py=(y/17.5+.5)*1254
     if((px>720&&px<945&&py>910&&py<952)||
        (px>268&&px<480&&py>430&&py<470)||(px>728&&px<814&&py>606&&py<633))return false

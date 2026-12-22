@@ -26,9 +26,9 @@ export const orchardExitPos = [0, -5.15] as const
 export const orchardEntrancePos = [0, 5.2] as const
 
 export const orchardStages: readonly MissionStageInfo<OrchardStageId>[] = [
-  { id: 'bancal-baix', title: 'El primer bancal', steps: 2, point: [-0.86, 4.5] },
-  { id: 'bancal-alt', title: 'El bancal del mapa', steps: 2, point: [-1.18, 0.77] },
-  { id: 'berenador', title: 'El berenador de la Gla', steps: 2, point: [1.3, -3.91] },
+  { id: 'bancal-baix', title: 'El primer bancal', steps: 2, point: [1.15, 4.1] },
+  { id: 'bancal-alt', title: 'El bancal del mapa', steps: 2, point: [-2.2, -0.4] },
+  { id: 'berenador', title: 'El berenador de la Gla', steps: 2, point: [-0.25, -4.4] },
 ]
 
 export function adventureOrchard(
