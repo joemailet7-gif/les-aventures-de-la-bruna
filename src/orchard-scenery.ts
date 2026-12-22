@@ -465,19 +465,19 @@ export class OrchardScenery {
     c.save()
     c.translate(p.x, p.y)
 
-    // Monticle suau de terra i sorra càlida difuminat amb el camí de l’Hort
+    // Monticle suau de terra càlida difuminat sobre la gespa verda fora del camí
     const moundGrad = c.createRadialGradient(0, rY * 0.12, rX * 0.25, 0, rY * 0.12, rX * 1.48)
-    moundGrad.addColorStop(0, '#6a4427')
-    moundGrad.addColorStop(0.58, '#8a5e36')
-    moundGrad.addColorStop(0.84, 'rgba(200, 160, 106, 0.72)')
-    moundGrad.addColorStop(1, 'rgba(200, 160, 106, 0)')
+    moundGrad.addColorStop(0, '#5f3e22')
+    moundGrad.addColorStop(0.58, '#6f4928')
+    moundGrad.addColorStop(0.84, 'rgba(111, 73, 40, 0.55)')
+    moundGrad.addColorStop(1, 'rgba(111, 73, 40, 0)')
     c.fillStyle = moundGrad
     c.beginPath()
     c.ellipse(0, rY * 0.12, rX * 1.48, rY * 1.52, 0, 0, TWO_PI)
     c.fill()
 
     // Vora superior de terra càlida amb volum
-    c.fillStyle = '#9c6e42'
+    c.fillStyle = '#8b5e39'
     c.beginPath()
     c.ellipse(0, -rY * 0.22, rX * 1.04, rY * 0.82, 0, Math.PI, TWO_PI)
     c.fill()
@@ -502,6 +502,23 @@ export class OrchardScenery {
     c.beginPath()
     c.ellipse(pebbleOffset * rX * 0.8, rY * 0.58, scale * 0.034, scale * 0.025, -0.15, 0, TWO_PI)
     c.fill()
+
+    // Brins subtils d’herba verda a la vora davantera per integrar el cau amb la gespa
+    c.strokeStyle = '#4e8530'
+    c.lineWidth = Math.max(1.2, scale * 0.02)
+    c.lineCap = 'round'
+    const tufts = [
+      [-rX * 0.8, rY * 0.56, -0.32],
+      [-rX * 0.42, rY * 0.84, -0.16],
+      [rX * 0.4, rY * 0.82, 0.18],
+      [rX * 0.82, rY * 0.52, 0.34],
+    ] as const
+    for (const [tx, ty, lean] of tufts) {
+      c.beginPath()
+      c.moveTo(tx, ty)
+      c.quadraticCurveTo(tx + lean * scale * 0.07, ty - scale * 0.08, tx + lean * scale * 0.12, ty - scale * 0.14)
+      c.stroke()
+    }
 
     c.restore()
   }

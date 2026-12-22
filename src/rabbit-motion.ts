@@ -20,14 +20,15 @@ const toWorld = (u: number, v: number): BurrowPoint => {
 }
 
 /**
- * Parelles de forats (caus) verificades sobre la graella de `pantalla-orchard-historia.png`:
- * completament lliures d’arbres, roques, bancals i bancs.
+ * Parelles de forats (caus) verificades sobre gespa verda fora del camí de sorra
+ * (`zoneA.png` i `zoneB.png` de `pantalla-orchard-historia.png`), amb oclusió
+ * per profunditat dels arbres i plantes a `src/regional-foreground.ts`.
  */
 export const rabbitBurrowRoutes: readonly [BurrowRoute, BurrowRoute] = [
-  // Variant 0 (Marró · Vertical · zona superior dreta, tram ample sota la caseta)
-  { from: toWorld(0.625, 0.265), to: toWorld(0.635, 0.405) },
-  // Variant 1 (Blanc · Horitzontal · zona inferior esquerra, tram ample del camí)
-  { from: toWorld(0.275, 0.69), to: toWorld(0.455, 0.695) },
+  // Variant 0 (Marró · Vertical · gespa centre-superior, entre els arbres i el camí)
+  { from: toWorld(0.515, 0.285), to: toWorld(0.515, 0.39) },
+  // Variant 1 (Blanc · Horitzontal · gespa inferior entre el camí i el Bancal 1, darrere l’arbre)
+  { from: toWorld(0.435, 0.625), to: toWorld(0.555, 0.625) },
 ]
 
 // Duracions de fase del cicle entre forats (mapejades als clips reals de conill.glb)
