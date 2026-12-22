@@ -265,12 +265,16 @@ export function rabbitMotion(
     }
   }
 
-  // 6. Entrar: s'atura abans de passar el forat i es capbussa de cap dins la boca
+  // 6. Entrar: evita retallar el conill abans d'arribar al cau (sobretot pujant al de dalt)
   const t = local - T_RUN2_END
   const u = clamp01(t / ENTER_SEC)
-  const enterTarget = Math.max(endFrac, 1 - 0.14 / len)
-  const reach = smooth(clamp01(u / 0.65))
-  const dive = Math.pow(clamp01((u - 0.14) / 0.86), 1.35)
+  const fromBelow = dy < -0.05
+  const enterTarget = fromBelow ? 1 : Math.max(endFrac, 1 - 0.14 / len)
+  const reach = smooth(clamp01(u / (fromBelow ? 0.38 : 0.55)))
+  const dive = Math.pow(
+    clamp01((u - (fromBelow ? 0.32 : 0.16)) / (fromBelow ? 0.68 : 0.84)),
+    1.35,
+  )
   const enterP = endFrac + (enterTarget - endFrac) * reach
   return {
     x: start.x + dx * enterP,
@@ -280,8 +284,8 @@ export function rabbitMotion(
     clipTime: u * CLIP_ENTER_DUR,
     hopHeight: 0,
     visible: u < 0.99,
-    holeWorldX: end.x,
-    holeWorldY: end.y,
+    holeWorldX: dive > 0.01 ? end.x : undefined,
+    holeWorldY: dive > 0.01 ? end.y : undefined,
     pitch: 0.8 * smooth(clamp01(u / 0.45)),
     sinkOffset: -1.15 * dive,
     shadowScale: Math.max(0, (1 - dive) * 0.95),
