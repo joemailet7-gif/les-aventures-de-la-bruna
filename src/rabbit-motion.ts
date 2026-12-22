@@ -31,13 +31,13 @@ export const rabbitBurrowRoutes: readonly [BurrowRoute, BurrowRoute] = [
   { from: toWorld(0.425, 0.625), to: toWorld(0.565, 0.625) },
 ]
 
-// Duracions de fase del cicle entre forats (mapejades als clips reals de conill.glb)
-const HIDDEN_SEC = 0.7
+// Duracions de fase d'una sortida (mapejades als clips reals de conill.glb)
 const EXIT_SEC = 1.4
 const RUN1_SEC = 1.15
 const JUMP_SEC = 1.05
 const RUN2_SEC = 0.6
-const ENTER_SEC = 1.2
+const ENTER_SEC = 1.3
+const ACTIVE_SEC = EXIT_SEC + RUN1_SEC + JUMP_SEC + RUN2_SEC + ENTER_SEC
 
 // Duracions reals dels clips incrustats dins public/models/conill-hort.glb
 const CLIP_EXIT_DUR = 1.8
@@ -45,12 +45,21 @@ const CLIP_RUN_DUR = 1.2
 const CLIP_JUMP_DUR = 1.3
 const CLIP_ENTER_DUR = 1.6
 
-export const rabbitCycleSeconds = HIDDEN_SEC + EXIT_SEC + RUN1_SEC + JUMP_SEC + RUN2_SEC + ENTER_SEC
+/** Distància (unitats del món) a la qual s'atura el centre del conill abans del forat: el morro ja és a la boca. */
+const APPROACH_GAP = 0.34
 
-const T_EXIT_END = HIDDEN_SEC + EXIT_SEC
-const T_RUN1_END = T_EXIT_END + RUN1_SEC
-const T_JUMP_END = T_RUN1_END + JUMP_SEC
-const T_RUN2_END = T_JUMP_END + RUN2_SEC
+/**
+ * Pauses sota terra entre sortides (segons), variades i diferents per a cada conill
+ * perquè no surtin alhora i el comportament sembli natural (5, 10, 15 s...).
+ * Cada recorregut alterna anada i tornada, així que el nombre d'entrades és parell.
+ */
+const PAUSES: readonly (readonly number[])[] = [
+  [6, 11, 5, 15, 8, 13],
+  [9, 5, 14, 7, 12, 10],
+]
+const START_SHIFT = [4.5, 1.5] as const
+
+export const rabbitCycleSeconds = ACTIVE_SEC
 
 export interface RabbitMotionState {
   x: number
@@ -122,19 +131,43 @@ export function rabbitMotion(
     }
   }
 
-  // Desfasa el segon conill perquè no surtin ni entrin exactament alhora
-  const shifted = Math.max(0, elapsed + variant * 2.6)
-  const lap = Math.floor(shifted / rabbitCycleSeconds)
-  const local = shifted - lap * rabbitCycleSeconds
+  // Línia de temps pròpia de cada conill: pausa variada sota terra + sortida activa
+  const pauses = PAUSES[variant]
+  const period = pauses.reduce((a, b) => a + b, 0) + pauses.length * ACTIVE_SEC
+  let t0 = (Math.max(0, elapsed) + START_SHIFT[variant]) % period
+  let lap = 0
+  let local = -1 // < 0 => sota terra
+  for (let i = 0; i < pauses.length; i++) {
+    if (t0 < pauses[i]) {
+      lap = i
+      local = -1
+      break
+    }
+    t0 -= pauses[i]
+    if (t0 < ACTIVE_SEC) {
+      lap = i
+      local = t0
+      break
+    }
+    t0 -= ACTIVE_SEC
+  }
+
   const reverse = lap % 2 === 1
   const start = reverse ? route.to : route.from
   const end = reverse ? route.from : route.to
   const dx = end.x - start.x
   const dy = end.y - start.y
+  const len = Math.hypot(dx, dy)
   const travelYaw = Math.atan2(dx, dy)
 
+  // Fraccions de la ruta: el centre s'atura abans del forat perquè el morro hi arribi just
+  const endFrac = Math.max(0.6, 1 - APPROACH_GAP / len)
+  const RUN1_END = 0.36
+  const JUMP_END = Math.min(0.72, endFrac - 0.05)
+  const EXIT_P = 0.08
+
   // 1. Sota terra
-  if (local < HIDDEN_SEC) {
+  if (local < 0) {
     return {
       x: start.x,
       y: start.y,
@@ -149,18 +182,20 @@ export function rabbitMotion(
     }
   }
 
-  // 2. Sortir del forat d’origen (fase 1.4 s mapejada sobre el clip d’1.8 s)
+  const T_EXIT_END = EXIT_SEC
+  const T_RUN1_END = T_EXIT_END + RUN1_SEC
+  const T_JUMP_END = T_RUN1_END + JUMP_SEC
+  const T_RUN2_END = T_JUMP_END + RUN2_SEC
+
+  // 2. Sortir del forat d'origen en diagonal, amb el morro amunt
   if (local < T_EXIT_END) {
-    const t = local - HIDDEN_SEC
-    const u = clamp01(t / EXIT_SEC)
-    // Surt en diagonal pel túnel: puja amb el morro cap amunt i avança lleugerament
+    const u = clamp01(local / EXIT_SEC)
     const rise = 1 - Math.pow(1 - clamp01(u / 0.8), 2.2)
     const lookYaw = travelYaw + Math.sin(u * Math.PI * 2.2) * (1 - u) * 0.3
-    const creep = 0 // surt just pel centre del forat i després avança cap a la ruta
-    const exitP = 0.08 * rise
+    const exitP = EXIT_P * rise
     return {
-      x: start.x + dx * exitP + Math.sin(travelYaw) * creep,
-      y: start.y + dy * exitP + Math.cos(travelYaw) * creep,
+      x: start.x + dx * exitP,
+      y: start.y + dy * exitP,
       yaw: lookYaw,
       clip: 'sortir',
       clipTime: u * CLIP_EXIT_DUR,
@@ -174,10 +209,10 @@ export function rabbitMotion(
     }
   }
 
-  // 3. Córrer del 0% al 42% cap al cantó del forat destí
+  // 3. Córrer
   if (local < T_RUN1_END) {
     const t = local - T_EXIT_END
-    const p = 0.08 + smooth(t / RUN1_SEC) * 0.34
+    const p = EXIT_P + smooth(t / RUN1_SEC) * (RUN1_END - EXIT_P)
     return {
       x: start.x + dx * p,
       y: start.y + dy * p,
@@ -192,11 +227,11 @@ export function rabbitMotion(
     }
   }
 
-  // 4. Saltar en arc parabòlic del 42% al 82% (fase 1.05 s mapejada sobre el clip d’1.3 s)
+  // 4. Saltar en arc parabòlic
   if (local < T_JUMP_END) {
     const t = local - T_RUN1_END
     const u = clamp01(t / JUMP_SEC)
-    const p = 0.42 + u * 0.4
+    const p = RUN1_END + u * (JUMP_END - RUN1_END)
     const hopHeight = Math.sin(u * Math.PI) * 0.52
     return {
       x: start.x + dx * p,
@@ -212,10 +247,10 @@ export function rabbitMotion(
     }
   }
 
-  // 5. Últim tram corrent fins a la boca del forat destí (82% → 100%)
+  // 5. Últim tram corrent fins a prop del forat
   if (local < T_RUN2_END) {
     const t = local - T_JUMP_END
-    const p = 0.82 + smooth(t / RUN2_SEC) * 0.1
+    const p = JUMP_END + smooth(t / RUN2_SEC) * (endFrac - JUMP_END)
     return {
       x: start.x + dx * p,
       y: start.y + dy * p,
@@ -230,14 +265,13 @@ export function rabbitMotion(
     }
   }
 
-  // 6. Entrar al forat de destí (fase 1.2 s mapejada sobre el clip d’1.6 s)
+  // 6. Entrar: s'atura abans de passar el forat i es capbussa de cap dins la boca
   const t = local - T_RUN2_END
   const u = clamp01(t / ENTER_SEC)
-  // Es capbussa de cap pel túnel: el morro baixa primer i el cos llisca endavant dins el forat
-  // Arriba a la boca del forat (92% -> 100%) i només llavors s'enfonsa, de cap
-  const reach = smooth(clamp01(u / 0.45))
-  const dive = Math.pow(clamp01((u - 0.3) / 0.7), 1.5)
-  const enterP = 0.92 + 0.08 * reach
+  const enterTarget = Math.max(endFrac, 1 - 0.14 / len)
+  const reach = smooth(clamp01(u / 0.65))
+  const dive = Math.pow(clamp01((u - 0.14) / 0.86), 1.35)
+  const enterP = endFrac + (enterTarget - endFrac) * reach
   return {
     x: start.x + dx * enterP,
     y: start.y + dy * enterP,
@@ -248,8 +282,8 @@ export function rabbitMotion(
     visible: u < 0.99,
     holeWorldX: end.x,
     holeWorldY: end.y,
-    pitch: 0.75 * smooth(clamp01((u - 0.2) / 0.5)),
-    sinkOffset: -1.1 * dive,
+    pitch: 0.8 * smooth(clamp01(u / 0.45)),
+    sinkOffset: -1.15 * dive,
     shadowScale: Math.max(0, (1 - dive) * 0.95),
   }
 }
