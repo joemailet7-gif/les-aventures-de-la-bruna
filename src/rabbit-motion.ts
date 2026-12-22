@@ -61,7 +61,10 @@ export interface RabbitMotionState {
   hopHeight: number
   visible: boolean
   /** Si és definit, indica el forat actiu on s’ha de retallar la part inferior del conill. */
+  holeWorldX?: number
   holeWorldY?: number
+  /** Inclinació del cos (rad): negatiu = morro amunt en sortir, positiu = morro avall en entrar. */
+  pitch: number
   /** Desplaçament vertical en unitats d’escala per ficar-se o sortir del forat (negatiu = enfonsat). */
   sinkOffset: number
   shadowScale: number
@@ -94,6 +97,7 @@ export function rabbitMotion(
       clipTime: 0,
       hopHeight: 0,
       visible: true,
+      pitch: 0,
       sinkOffset: 0,
       shadowScale: 1,
     }
@@ -112,6 +116,7 @@ export function rabbitMotion(
       clipTime: ct,
       hopHeight: Math.sin((ct / CLIP_JUMP_DUR) * Math.PI) * 0.22,
       visible: true,
+      pitch: 0,
       sinkOffset: 0,
       shadowScale: 0.9,
     }
@@ -138,6 +143,7 @@ export function rabbitMotion(
       clipTime: 0,
       hopHeight: 0,
       visible: false,
+      pitch: 0,
       sinkOffset: -1,
       shadowScale: 0,
     }
@@ -147,18 +153,22 @@ export function rabbitMotion(
   if (local < T_EXIT_END) {
     const t = local - HIDDEN_SEC
     const u = clamp01(t / EXIT_SEC)
-    const rise = smooth(Math.min(1, u / 0.72))
-    const lookYaw = travelYaw + Math.sin(u * Math.PI * 2.2) * (1 - u) * 0.45
+    // Surt en diagonal pel túnel: puja amb el morro cap amunt i avança lleugerament
+    const rise = 1 - Math.pow(1 - clamp01(u / 0.8), 2.2)
+    const lookYaw = travelYaw + Math.sin(u * Math.PI * 2.2) * (1 - u) * 0.3
+    const creep = -0.16 * (1 - rise)
     return {
-      x: start.x,
-      y: start.y,
+      x: start.x + Math.sin(travelYaw) * creep,
+      y: start.y + Math.cos(travelYaw) * creep,
       yaw: lookYaw,
       clip: 'sortir',
       clipTime: u * CLIP_EXIT_DUR,
       hopHeight: 0,
       visible: true,
+      holeWorldX: start.x,
       holeWorldY: start.y,
-      sinkOffset: -0.95 * (1 - rise),
+      pitch: -0.6 * Math.pow(1 - rise, 1.3),
+      sinkOffset: -1.05 * Math.pow(1 - rise, 1.1),
       shadowScale: rise * 0.95,
     }
   }
@@ -175,6 +185,7 @@ export function rabbitMotion(
       clipTime: t % CLIP_RUN_DUR,
       hopHeight: 0,
       visible: true,
+      pitch: 0,
       sinkOffset: 0,
       shadowScale: 1,
     }
@@ -194,6 +205,7 @@ export function rabbitMotion(
       clipTime: u * CLIP_JUMP_DUR,
       hopHeight,
       visible: true,
+      pitch: 0,
       sinkOffset: 0,
       shadowScale: Math.max(0.5, 1 - hopHeight * 0.8),
     }
@@ -211,6 +223,7 @@ export function rabbitMotion(
       clipTime: (RUN1_SEC + t) % CLIP_RUN_DUR,
       hopHeight: 0,
       visible: true,
+      pitch: 0,
       sinkOffset: 0,
       shadowScale: 1,
     }
@@ -219,17 +232,21 @@ export function rabbitMotion(
   // 6. Entrar al forat de destí (fase 1.2 s mapejada sobre el clip d’1.6 s)
   const t = local - T_RUN2_END
   const u = clamp01(t / ENTER_SEC)
-  const sink = smooth(Math.max(0, (u - 0.14) / 0.86))
+  // Es capbussa de cap pel túnel: el morro baixa primer i el cos llisca endavant dins el forat
+  const dive = Math.pow(clamp01((u - 0.1) / 0.9), 1.6)
+  const creep = 0.16 * dive
   return {
-    x: end.x,
-    y: end.y,
+    x: end.x + Math.sin(travelYaw) * creep,
+    y: end.y + Math.cos(travelYaw) * creep,
     yaw: travelYaw,
     clip: 'entrar',
     clipTime: u * CLIP_ENTER_DUR,
     hopHeight: 0,
-    visible: u < 0.98,
+    visible: u < 0.99,
+    holeWorldX: end.x,
     holeWorldY: end.y,
-    sinkOffset: -1.0 * sink,
-    shadowScale: Math.max(0, (1 - sink) * 0.95),
+    pitch: 0.75 * smooth(clamp01(u / 0.55)),
+    sinkOffset: -1.1 * dive,
+    shadowScale: Math.max(0, (1 - dive) * 0.95),
   }
 }

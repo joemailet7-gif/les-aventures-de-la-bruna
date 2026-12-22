@@ -12,6 +12,8 @@ const viewLookY = 0.36
 const viewElevation = 0.52
 const groundRatio = 0.5 + (viewLookY * Math.cos(viewElevation)) / viewSpan
 const characterScale = 1.16
+// Els conills de l'Hort es mostren a la meitat de la mida original del model
+const sizeFactor = 0.5
 
 export interface RabbitPose {
   variant: RabbitVariant
@@ -22,6 +24,8 @@ export interface RabbitPose {
   hopHeight: number
   /** Desplaçament vertical en unitats d’escala (negatiu = enfonsat dins del cau). */
   sinkOffset?: number
+  /** Inclinació del cos en radians (negatiu = morro amunt, positiu = morro avall). */
+  pitch?: number
   /** Escala de l’ombra de contacte (0–1). */
   shadowScale?: number
   /** Línia horitzontal en coordenades lògiques del llenç on es retalla la part baixa dins el forat. */
@@ -161,7 +165,8 @@ export class RabbitModel {
   render(pose: RabbitPose, size: number): HTMLCanvasElement {
     const quantizedTime = Math.floor(pose.clipTime * 24) / 24
     const quantizedYaw = Math.round(pose.yaw * 24) / 24
-    const key = `${pose.variant}|${pose.clip}|${quantizedTime}|${quantizedYaw}|${size}`
+    const quantizedPitch = Math.round((pose.pitch ?? 0) * 24) / 24
+    const key = `${pose.variant}|${pose.clip}|${quantizedTime}|${quantizedYaw}|${quantizedPitch}|${size}`
     if (key === this.lastKey) return this.canvas
 
     if (pose.variant !== this.lastVariant && this.furEntries.length > 0) {
@@ -193,7 +198,8 @@ export class RabbitModel {
     this.root.rotation.set(0, 0, 0)
     this.root.scale.set(1, 1, 1)
 
-    this.turn.rotation.set(0, quantizedYaw, 0)
+    this.turn.rotation.order = 'YXZ'
+    this.turn.rotation.set(quantizedPitch, quantizedYaw, 0)
     if (this.lastSize !== size) {
       this.renderer.setSize(size, size, false)
       this.lastSize = size
@@ -250,7 +256,7 @@ export class RabbitSprite {
 
     const hop = reduced ? 0 : pose.hopHeight
     const sink = reduced ? 0 : pose.sinkOffset ?? 0
-    const span = scale * characterScale * viewSpan * 0.98 * pop
+    const span = scale * characterScale * viewSpan * 0.98 * sizeFactor * pop
     const density = c.getTransform().a || 1
     const size = Math.min(384, Math.max(128, Math.ceil((span * density) / 32) * 32))
     const shadowScale = Math.max(0, Math.min(1, pose.shadowScale ?? 1 - hop * 0.7))
@@ -264,8 +270,8 @@ export class RabbitSprite {
       c.ellipse(
         p.x,
         p.y + scale * 0.02,
-        scale * 0.3 * pop * shadowScale,
-        scale * 0.1 * pop * shadowScale,
+        scale * 0.3 * pop * shadowScale * sizeFactor,
+        scale * 0.1 * pop * shadowScale * sizeFactor,
         0,
         0,
         Math.PI * 2,
@@ -282,7 +288,7 @@ export class RabbitSprite {
       c.clip()
     }
 
-    const drawTop = p.y - span * groundRatio - hop * scale - sink * scale * 0.85
+    const drawTop = p.y - span * groundRatio - hop * scale * sizeFactor - sink * scale * 0.85 * sizeFactor
 
     if (this.model && !this.failed) {
       const canvas = this.model.render(
@@ -292,8 +298,8 @@ export class RabbitSprite {
       c.drawImage(canvas, p.x - span / 2, drawTop, span, span)
     } else {
       // Reserva 2D neta i sense roba mentre carrega el GLB o si falla WebGL
-      const s = scale * 0.44 * pop
-      c.translate(p.x, p.y - hop * scale - sink * scale * 0.85)
+      const s = scale * 0.44 * pop * sizeFactor
+      c.translate(p.x, p.y - hop * scale * sizeFactor - sink * scale * 0.85 * sizeFactor)
       c.fillStyle = FALLBACK_COLORS[pose.variant]
       c.beginPath()
       c.ellipse(0, -s * 0.34, s * 0.34, s * 0.36, 0, 0, Math.PI * 2)

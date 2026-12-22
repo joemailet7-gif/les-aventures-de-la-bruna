@@ -459,68 +459,114 @@ export class OrchardScenery {
     c.restore()
   }
 
-  private drawBurrowHole(c: CanvasRenderingContext2D, p: Point, scale: number, seed: number) {
-    const rX = scale * 0.34
-    const rY = scale * 0.155
+  /** Part posterior del cau: ombra, buit fosc, vora de terra del darrere i herba alta que l'envolta. */
+  private drawBurrowBack(c: CanvasRenderingContext2D, p: Point, scale: number, seed: number) {
+    const rX = scale * 0.2
+    const rY = scale * 0.085
     c.save()
     c.translate(p.x, p.y)
 
-    // Monticle suau de terra càlida difuminat sobre la gespa verda fora del camí
-    const moundGrad = c.createRadialGradient(0, rY * 0.12, rX * 0.25, 0, rY * 0.12, rX * 1.48)
-    moundGrad.addColorStop(0, '#5f3e22')
-    moundGrad.addColorStop(0.58, '#6f4928')
-    moundGrad.addColorStop(0.84, 'rgba(111, 73, 40, 0.55)')
-    moundGrad.addColorStop(1, 'rgba(111, 73, 40, 0)')
-    c.fillStyle = moundGrad
+    // Ombra suau i terra remoguda que es fon amb la gespa (sense contorn dur)
+    const soil = c.createRadialGradient(0, 0, rX * 0.3, 0, 0, rX * 1.7)
+    soil.addColorStop(0, 'rgba(70, 46, 24, 0.9)')
+    soil.addColorStop(0.55, 'rgba(96, 66, 34, 0.55)')
+    soil.addColorStop(1, 'rgba(96, 66, 34, 0)')
+    c.fillStyle = soil
     c.beginPath()
-    c.ellipse(0, rY * 0.12, rX * 1.48, rY * 1.52, 0, 0, TWO_PI)
+    c.ellipse(0, rY * 0.1, rX * 1.7, rY * 1.75, 0, 0, TWO_PI)
     c.fill()
 
-    // Vora superior de terra càlida amb volum
-    c.fillStyle = '#8b5e39'
+    // Buit del cau amb profunditat
+    const hole = c.createRadialGradient(0, -rY * 0.2, rX * 0.1, 0, 0, rX * 1.0)
+    hole.addColorStop(0, '#0d0703')
+    hole.addColorStop(0.7, '#1f1109')
+    hole.addColorStop(1, '#3a2312')
+    c.fillStyle = hole
     c.beginPath()
-    c.ellipse(0, -rY * 0.22, rX * 1.04, rY * 0.82, 0, Math.PI, TWO_PI)
+    c.ellipse(0, 0, rX, rY, 0, 0, TWO_PI)
     c.fill()
 
-    // Forat ovalat fosc amb profunditat suau
-    const holeGrad = c.createRadialGradient(0, rY * 0.04, rX * 0.12, 0, 0, rX * 0.96)
-    holeGrad.addColorStop(0, '#1a0f07')
-    holeGrad.addColorStop(0.68, '#2d1a0d')
-    holeGrad.addColorStop(1, '#4a2d18')
-    c.fillStyle = holeGrad
+    // Llavi superior de terra que dóna gruix al forat
+    c.fillStyle = '#7a5230'
     c.beginPath()
-    c.ellipse(0, 0, rX * 0.95, rY * 0.9, 0, 0, TWO_PI)
+    c.ellipse(0, -rY * 0.12, rX * 1.04, rY * 0.78, 0, Math.PI * 1.04, Math.PI * 1.96)
+    c.ellipse(0, -rY * 0.02, rX * 0.9, rY * 0.64, 0, Math.PI * 1.96, Math.PI * 1.04, true)
     c.fill()
 
-    // Dues pedretes discretes a la vora
-    const pebbleOffset = seed % 2 === 0 ? 1 : -1
+    // Herba alta darrere i als costats (queda per darrere del conill)
+    this.drawBurrowGrass(c, rX, rY, scale, seed, true)
+    c.restore()
+  }
+
+  /** Part davantera: llavi de terra i flocs d'herba que tapen la base del conill en entrar o sortir. */
+  private drawBurrowFront(c: CanvasRenderingContext2D, p: Point, scale: number, seed: number) {
+    const rX = scale * 0.2
+    const rY = scale * 0.085
+    c.save()
+    c.translate(p.x, p.y)
+
+    // Llavi davanter de terra
+    const lip = c.createLinearGradient(0, 0, 0, rY * 1.5)
+    lip.addColorStop(0, '#8b6038')
+    lip.addColorStop(1, 'rgba(105, 74, 40, 0)')
+    c.fillStyle = lip
+    c.beginPath()
+    c.ellipse(0, rY * 0.15, rX * 1.08, rY * 0.95, 0, 0.05 * Math.PI, 0.95 * Math.PI)
+    c.ellipse(0, rY * 0.45, rX * 0.88, rY * 0.5, 0, 0.95 * Math.PI, 0.05 * Math.PI, true)
+    c.fill()
+
+    // Pedretes
+    const side = seed % 2 === 0 ? 1 : -1
     c.fillStyle = '#b9a892'
     c.beginPath()
-    c.ellipse(pebbleOffset * rX * 1.0, rY * 0.34, scale * 0.052, scale * 0.036, 0.2, 0, TWO_PI)
+    c.ellipse(side * rX * 0.95, rY * 0.8, scale * 0.03, scale * 0.02, 0.2, 0, TWO_PI)
     c.fill()
     c.fillStyle = '#9d8a74'
     c.beginPath()
-    c.ellipse(pebbleOffset * rX * 0.8, rY * 0.58, scale * 0.034, scale * 0.025, -0.15, 0, TWO_PI)
+    c.ellipse(side * rX * 0.7, rY * 1.05, scale * 0.02, scale * 0.014, -0.2, 0, TWO_PI)
     c.fill()
 
-    // Brins subtils d’herba verda a la vora davantera per integrar el cau amb la gespa
-    c.strokeStyle = '#4e8530'
-    c.lineWidth = Math.max(1.2, scale * 0.02)
-    c.lineCap = 'round'
-    const tufts = [
-      [-rX * 0.8, rY * 0.56, -0.32],
-      [-rX * 0.42, rY * 0.84, -0.16],
-      [rX * 0.4, rY * 0.82, 0.18],
-      [rX * 0.82, rY * 0.52, 0.34],
-    ] as const
-    for (const [tx, ty, lean] of tufts) {
-      c.beginPath()
-      c.moveTo(tx, ty)
-      c.quadraticCurveTo(tx + lean * scale * 0.07, ty - scale * 0.08, tx + lean * scale * 0.12, ty - scale * 0.14)
-      c.stroke()
-    }
-
+    this.drawBurrowGrass(c, rX, rY, scale, seed, false)
     c.restore()
+  }
+
+  /** Flocs d'herba en anell al voltant del forat; `back` dibuixa la meitat posterior, sinó l'anterior. */
+  private drawBurrowGrass(
+    c: CanvasRenderingContext2D,
+    rX: number,
+    rY: number,
+    scale: number,
+    seed: number,
+    back: boolean,
+  ) {
+    const greens = ['#3f7a2b', '#4f8e33', '#62a33e', '#7bb84a'] as const
+    const count = 26
+    c.lineCap = 'round'
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * TWO_PI
+      const isBack = Math.sin(a) < 0
+      if (isBack !== back) continue
+      const jitter = Math.sin((i + seed * 7) * 12.9898) * 0.5 + 0.5
+      const jitter2 = Math.sin((i + seed * 3) * 78.233) * 0.5 + 0.5
+      const ring = 1.12 + jitter * 0.34
+      const bx = Math.cos(a) * rX * ring
+      const by = Math.sin(a) * rY * ring
+      const h = scale * (0.05 + jitter2 * 0.07) * (back ? 1.25 : 0.9)
+      const lean = Math.cos(a) * 0.5 + (jitter - 0.5) * 0.5
+      c.strokeStyle = greens[(i + seed) % greens.length]
+      c.lineWidth = Math.max(1.1, scale * 0.014)
+      for (let b = -1; b <= 1; b++) {
+        c.beginPath()
+        c.moveTo(bx + b * scale * 0.008, by)
+        c.quadraticCurveTo(
+          bx + (lean + b * 0.35) * h * 0.5,
+          by - h * 0.6,
+          bx + (lean + b * 0.55) * h,
+          by - h * (1 - Math.abs(b) * 0.25),
+        )
+        c.stroke()
+      }
+    }
   }
 
   private addBurrowEntries(
@@ -531,13 +577,19 @@ export class OrchardScenery {
     variant: RabbitVariant,
   ) {
     const route = rabbitBurrowRoutes[variant]
-    entries.push({
-      y: route.from.y - 0.03,
-      draw: () => this.drawBurrowHole(c, point(route.from.x, route.from.y), scale, variant * 2),
-    })
-    entries.push({
-      y: route.to.y - 0.03,
-      draw: () => this.drawBurrowHole(c, point(route.to.x, route.to.y), scale, variant * 2 + 1),
+    const holes = [route.from, route.to] as const
+    holes.forEach((hole, i) => {
+      const seed = variant * 2 + i
+      // El forat i l'herba del darrere es pinten sempre sota el conill...
+      entries.push({
+        y: hole.y - 0.06,
+        draw: () => this.drawBurrowBack(c, point(hole.x, hole.y), scale, seed),
+      })
+      // ...i el llavi i l'herba del davant per sobre, de manera que el conill surt "de dins".
+      entries.push({
+        y: hole.y + 0.04,
+        draw: () => this.drawBurrowFront(c, point(hole.x, hole.y), scale, seed),
+      })
     })
   }
 
@@ -554,8 +606,8 @@ export class OrchardScenery {
     if (!motion.visible) return undefined
 
     const holeClipY =
-      motion.holeWorldY !== undefined
-        ? point(motion.x, motion.holeWorldY).y + scale * 0.12
+      motion.holeWorldX !== undefined && motion.holeWorldY !== undefined
+        ? point(motion.holeWorldX, motion.holeWorldY).y + scale * 0.03
         : undefined
 
     return {
@@ -571,6 +623,7 @@ export class OrchardScenery {
             pop,
             hopHeight: motion.hopHeight,
             sinkOffset: motion.sinkOffset,
+            pitch: motion.pitch,
             shadowScale: motion.shadowScale,
             holeClipY,
           },
