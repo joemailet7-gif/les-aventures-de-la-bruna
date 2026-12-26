@@ -190,6 +190,7 @@ export function gameMenu(page:MenuPage,progress:Progress,location:string,message
         <button type="button" class="forest-sign sign-room" data-action="menu-bedroom"><i class="forest-sign-badge" aria-hidden="true">${menuBadge('room')}</i><span>Habitació</span><i class="forest-sign-vine" aria-hidden="true">${menuVine()}</i></button>
         <button type="button" class="forest-sign sign-options" data-action="menu-options"><i class="forest-sign-badge" aria-hidden="true">${menuBadge('options')}</i><span>Opcions</span><i class="forest-sign-vine" aria-hidden="true">${menuVine()}</i></button>
         ${inAdventure?`<button type="button" class="forest-sign sign-exit" data-action="resume" aria-label="Sortir del menú"><i class="forest-sign-badge" aria-hidden="true">${menuBadge('exit')}</i><span>Sortir</span><i class="forest-sign-vine" aria-hidden="true">${menuVine()}</i></button>`:''}
+        ${new URLSearchParams(globalThis.location?.search ?? '').get('remena')==='1'?`<a class="forest-admin" style="text-decoration:none;justify-self:start;min-height:44px" href="https://moletgj.github.io/brisca/" target="_top" onclick="return window.confirm('Vols tornar a Remena? El progrés desat es conservarà.')">← Remena!</a>`:''}
         <button type="button" class="forest-admin" data-action="menu-admin"><i class="forest-admin-sprig is-left" aria-hidden="true">${menuAdminLeaves('left')}</i>${menuAdminShield()}<span>Administració</span><i class="forest-admin-sprig is-right" aria-hidden="true">${menuAdminLeaves('right')}</i></button>
       </nav>
     </div>`
