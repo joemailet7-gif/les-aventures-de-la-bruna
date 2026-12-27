@@ -60,6 +60,7 @@ import { mainStoryComplete, roadsideClues, storyClues } from './story'
 import { endingCaption, endingLength, renderEnding } from './story-film'
 import { mountTrailer } from './story-trailer'
 import { isFreshAdventure, type MenuPage } from './game-menu'
+import { requestAdminAccess } from './admin-access'
 import { RegionWorld } from './region-world'
 import { SerpentWorld } from './serpent-world'
 import { serpentShopDoor } from './serpent-terrain'
@@ -110,6 +111,7 @@ let groveEntry=0
 let groveStoryClose:(()=>void)|undefined
 let returnMode:Mode='play'
 let menuPage:MenuPage='main'
+let adminUnlocked=false
 let inAdventure=false
 let restartStartsAdventure=false
 let labReturnPage:MenuPage='games'
@@ -234,6 +236,11 @@ function toggleMute() {
   ui.progress(save.current)
 }
 function showMenu(page:MenuPage){
+  if(['admin','admin-games','admin-music','questions'].includes(page)&&!adminUnlocked){
+    requestAdminAccess(()=>{adminUnlocked=true;showMenu(page)})
+    return
+  }
+  if(page==='main')adminUnlocked=false
   labGameActive=false
   menuPage=page
   ui.pause(page,save.current,region,menuMessage,save.temporary,inAdventure)

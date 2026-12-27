@@ -1,5 +1,7 @@
 # Estat del projecte
 
+- 27/12/2026: menú d’administració amb PIN local; les pestanyes de proves, música i preguntes demanen el codi abans d’obrir-se. Es torna a bloquejar en retornar al menú principal. Build correcte i 187/188 proves (fallada coneguda de l’Hort); navegador 390×844, PIN erroni/cancel·lació/correcte/reblocatge verificats.
+
 ## Retirada de la Gla de l’Hort i primer bancal en 3 × 3
 
 - **La Gla fora de l’Hort (`src/orchard-scenery.ts`, `src/orchard-mission.ts`, `src/main.ts`)**: S’ha tret la presència de la Gla de l’escena de l’Hort dels Conills perquè pugui aparèixer més endavant en una altra pantalla. En completar el tercer bancal, la càmera se centra en el bancal 3 amb espurnes i els conillets celebren el final amb en Roc i la Bruna, dirigint-los cap a *La Clariana del Futbol*.
