@@ -355,3 +355,46 @@
 .forest-remena:active{transform:translateY(2px)}
 .forest-remena:focus-visible{outline:3px solid #ffe2a0;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.forest-remena{transition:none}}
+
+/* Remena! · confirmació de retorn comuna Medalló nocturn. */
+#forest-remena-confirm{
+  position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);margin:0;
+  box-sizing:border-box;width:min(354px,calc(100vw - 30px));max-height:90dvh;overflow:auto;
+  padding:23px 20px 20px;border:2px solid #e7c77f;border-radius:24px;
+  color:#fff3d4;background:linear-gradient(145deg,#163d51,#082a37);
+  box-shadow:0 11px 0 #03192390,0 30px 60px #061724b3;text-align:center;
+}
+#forest-remena-confirm::backdrop{background:#071c2b9c;backdrop-filter:blur(4px)}
+.forest-remena-confirm-icon{
+  display:grid;place-items:center;margin:0 auto 15px;width:74px;height:74px;
+  border-radius:50%;background:linear-gradient(#ffecb6,#d69b3d);border:3px solid #fff3cd;
+  box-shadow:0 6px #916326,0 9px 18px #011b2c77;color:#14384e;
+}
+#forest-remena-confirm svg{stroke:currentColor;fill:none;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}
+.forest-remena-confirm-icon svg{width:39px;height:39px}
+.forest-remena-confirm-eyebrow{display:block;color:#a8c9d0;font:800 11px/1.2 Nunito,system-ui,sans-serif;letter-spacing:1.4px;margin:0 0 8px;text-transform:uppercase}
+#forest-remena-confirm h2{color:#fff3d4;margin:0 0 11px;font:900 27px/1.08 Nunito,system-ui,sans-serif;letter-spacing:-.4px}
+#forest-remena-confirm p{color:#fff3d4;margin:0 0 18px;font:700 15px/1.43 Nunito,system-ui,sans-serif;opacity:.93}
+.forest-remena-confirm-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+#forest-remena-confirm .forest-remena-confirm-actions>*{
+  appearance:none;display:flex;align-items:center;justify-content:center;gap:7px;min-height:53px;padding:10px 6px;
+  color:#fff4dc;cursor:pointer;font:900 15px/1.1 Nunito,system-ui,sans-serif;border:2px solid #a6d9a8;border-radius:15px;
+  box-shadow:0 4px #0e4635;text-decoration:none;
+}
+#forest-remena-confirm .forest-remena-confirm-actions svg{flex:0 0 19px;width:19px;height:19px;stroke-width:2.6}
+#forest-remena-confirm .forest-remena-confirm-no{background:linear-gradient(#32906b,#126448)}
+#forest-remena-confirm .forest-remena-confirm-yes{
+  color:#223744;background:linear-gradient(#fae3a8,#d6a64e);border-color:#ffecc1;box-shadow:0 4px #885b26;
+}
+#forest-remena-confirm .forest-remena-confirm-actions>*:focus-visible{outline:3px solid #ffe27d;outline-offset:3px}
+@media(max-width:330px){#forest-remena-confirm{padding:17px 14px}#forest-remena-confirm .forest-remena-confirm-actions>*{font-size:13px}}
+@media(max-height:460px){
+  #forest-remena-confirm{padding:12px 16px}
+  .forest-remena-confirm-icon{width:48px;height:48px;margin-bottom:9px}
+  .forest-remena-confirm-icon svg{width:28px;height:28px}
+  #forest-remena-confirm h2{font-size:23px}#forest-remena-confirm p{margin-bottom:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #forest-remena-confirm[open]{animation:forest-remena-pop .17s ease-out both}
+  @keyframes forest-remena-pop{from{opacity:0;transform:translate(-50%,-50%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+}
