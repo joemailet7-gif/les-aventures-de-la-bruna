@@ -1,3 +1,4 @@
+import { asset } from './assets'
 import { ribbonPage } from './festival-ribbons'
 import { skatingDancePage, skatingWordPage } from './skating-puzzles'
 import { customWordPage, trialPatternPage } from './trial-serpent-puzzles'
@@ -20,9 +21,18 @@ export const chapterTitles={garden:'El jardí de les cuques de llum',workshop:'E
 export const lights=['Sol','Fulla','Lluna']
 export const shapes:Record<string,string>={triangle:'Triangle',square:'Quadrat',circle:'Cercle',rectangle:'Rectangle',pentagon:'Pentàgon'}
 
-export function piece(shape:string,angle=0) {
+export function piece(shape:string,angle=0,surface:'plain'|'slot'|'painted'='plain') {
   const path:Record<string,string>={triangle:'M50 16 85 77H15Z',square:'M25 25h50v50H25Z',rectangle:'M16 31h68v38H16Z',pentagon:'M50 15 84 40 71 80H29L16 40Z',circle:'M50 21a29 29 0 1 0 0 58 29 29 0 0 0 0-58Z'}
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${path[shape]??''}" transform="rotate(${angle} 50 50)"/></svg>`
+  const d=path[shape]??''
+  if(surface==='plain')return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${d}" transform="rotate(${angle} 50 50)"/></svg>`
+  // Both surfaces use actual puzzle geometry (and rotation). Recessed edge and
+  // bevels stay dynamic; painted wood grain is a small separately drawn texture.
+  const key=`piece-${surface}-${shape}-${(angle%360+360)%360}`
+  const texture=asset('illustrat/reptes-fusta-verda.webp')
+  const board=asset('illustrat/reptes-fusta-fosca.webp')
+  return surface==='slot'?`<svg class="shape-slot-art" viewBox="0 0 100 100" aria-hidden="true"><defs><pattern id="${key}-wood" patternUnits="userSpaceOnUse" width="100" height="100"><image href="${board}" width="100" height="100" preserveAspectRatio="xMidYMid slice"/></pattern><linearGradient id="${key}-edge" x1="0" y1="0" x2="0.2" y2="1"><stop stop-color="#61361a"/><stop offset="1" stop-color="#edc58b"/></linearGradient><linearGradient id="${key}-shade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#180e06" stop-opacity=".72"/><stop offset=".25" stop-color="#3b1a08" stop-opacity=".12"/><stop offset="1" stop-color="#4f2a13" stop-opacity=".32"/></linearGradient></defs><g transform="rotate(${angle} 50 50)"><path d="${d}" fill="#462412" stroke="url(#${key}-edge)" stroke-width="5" stroke-linejoin="round"/><path d="${d}" fill="url(#${key}-wood)" stroke="#4b2b15" stroke-width="2" stroke-linejoin="round"/><path d="${d}" fill="url(#${key}-shade)"/></g></svg>`:
+    `<svg class="shape-wood-art" viewBox="0 0 100 100" aria-hidden="true"><defs><pattern id="${key}-grain" patternUnits="userSpaceOnUse" width="100" height="100"><image href="${texture}" width="100" height="100" preserveAspectRatio="xMidYMid slice"/></pattern><linearGradient id="${key}-bevel" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#d0e99a"/><stop offset=".35" stop-color="#91bd56"/><stop offset=".72" stop-color="#436d29"/><stop offset="1" stop-color="#254c22"/></linearGradient><linearGradient id="${key}-light" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#edffad" stop-opacity=".35"/><stop offset="1" stop-color="#163b15" stop-opacity=".22"/></linearGradient></defs><g transform="rotate(${angle} 50 50)"><path d="${d}" transform="translate(0 3)" fill="#315226" stroke="#264521" stroke-width="4" stroke-linejoin="round"/><path d="${d}" fill="#75a448" stroke="#38632c" stroke-width="3" stroke-linejoin="round"/><path d="${d}" fill="url(#${key}-grain)" stroke="url(#${key}-bevel)" stroke-width="3" stroke-linejoin="round"/><path d="${d}" fill="url(#${key}-light)"/></g></svg>`
+
 }
 export function chapterPage(chapter:NewChapter,index:number,variant:number,melodyLength=4) {
   const status='<p class="chapter-feedback" role="status"></p>'
@@ -79,11 +89,11 @@ export function workshopPage(round:WorkshopRound,index:number){
   const close='<button class="chapter-exit" data-action="resume">Torna al camí</button>'
   return `<div class="chapter-scene invention-workshop">
     <div class="storybook-steps" aria-label="Model ${index%3+1} de 3">${[0,1,2].map(i=>`<span class="${index%3===i?'current':''}">${i+1}</span>`).join('')}</div>
-    <div class="storybook-inset workshop-mission"><div><strong>Fes girar la peça</strong><p>Fes-la coincidir amb la plantilla.</p></div><span class="chapter-sprite sprite-squirrel" aria-hidden="true"></span></div>
+    <div class="storybook-inset workshop-mission"><div><strong>Gira la peça perquè encaixi.</strong></div><span class="chapter-sprite sprite-squirrel" aria-hidden="true"></span></div>
     <div class="shape-workbench">
       <div class="workbench">
-        <div class="template"><span>Plantilla</span>${piece(round.shape,round.angle)}</div>
-        <div class="wood-piece"><span>La teva peça</span><button type="button" class="piece-turn" data-action="turn" aria-label="Gira la peça" aria-describedby="turn-guide" disabled><span class="piece-preview"></span><i class="turn-cue" aria-hidden="true">${icon('rotate',24)}<span>Gira</span></i></button></div>
+        <div class="template"><span>Plantilla</span>${piece(round.shape,round.angle,'slot')}</div>
+        <div class="wood-piece"><span>La teva peça</span><div class="piece-controls"><button type="button" class="piece-rotate-back" data-action="turn-back" aria-label="Gira 45 graus a l’esquerra" disabled>↶</button><button type="button" class="piece-turn" data-action="turn" aria-label="Gira la peça" aria-describedby="turn-guide" disabled><span class="piece-preview"></span><i class="turn-cue" aria-hidden="true">${icon('rotate',24)}<span>Gira</span></i></button><button type="button" class="piece-rotate-forward" data-action="turn" aria-label="Gira 45 graus a la dreta" disabled>↻</button></div></div>
       </div>
     </div>
     <div class="chapter-options">${round.options.map(s=>`<button data-action="shape" data-value="${s}" aria-pressed="false">${piece(s)} <span>${shapes[s]}</span></button>`).join('')}</div>

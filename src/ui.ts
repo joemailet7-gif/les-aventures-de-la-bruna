@@ -191,6 +191,24 @@ export class UI {
     this.fullscreen.onclick=()=>void this.toggleFullscreen()
     this.updateFullscreen()
     document.addEventListener('fullscreenchange',()=>this.updateFullscreen())
+    // A cross-origin link cannot carry browser fullscreen itself. Opt in only
+    // when the portal explicitly reports that its source document was fullscreen.
+    const launchParams=new URLSearchParams(location.search)
+    if(launchParams.get('remena')==='1'&&launchParams.get('fullscreen')==='1'){
+      // Consume the launch flag (also on reload/back); never re-enter after a voluntary exit.
+      launchParams.delete('fullscreen')
+      try{history.replaceState(history.state,'',location.pathname+(launchParams.size?'?'+launchParams.toString():'')+location.hash)}catch{}
+      const restore=(event:Event)=>{
+        if(!event.isTrusted)return
+        root.removeEventListener('click',restore,true)
+        // The explicit toggle remains in charge when it is the first click.
+        if((event.target as Element|null)?.closest('.fullscreen-corner')||document.fullscreenElement||
+          !document.fullscreenEnabled||typeof document.documentElement.requestFullscreen!=='function')return
+        // Trusted click is the required user activation on touch and desktop.
+        void document.documentElement.requestFullscreen().catch(()=>this.updateFullscreen())
+      }
+      root.addEventListener('click',restore,true)
+    }
     this.acornDrag=new AcornDrag(this.modal,actions.basketMove)
     this.marker=$<HTMLButtonElement>(root,'.marker')
     this.chestMarker=$(root,'.chest-marker')
@@ -244,6 +262,7 @@ export class UI {
         case 'share-lantern':this.chooseLantern(Number(btn.dataset.value));break
         case 'share-bug':this.placeFirefly(Number(btn.dataset.value));break
         case 'share-reset':this.sharePlacements.fill(0);this.updateShare();break
+        case 'share-hint':$(this.modal,'.chapter-feedback').textContent='Reparteix les cuques una a una: una a cada fanalet, fins buidar la safata.';break
         case 'ribbon-pick':this.ribbonPick(Number(btn.dataset.value));break
         case 'ribbon-reset':this.ribbonPicks=[];this.updateRibbons();break
         case 'pattern-pick':this.patternPick(Number(btn.dataset.value));break
@@ -268,7 +287,7 @@ export class UI {
           btn.disabled=true
           actions.chapterInput('chapter-check',btn.dataset.value??'')
           break
-        case 'shape': case 'turn': case 'shape-hint': case 'lab-repeat': case 'coin': case 'chapter-next':
+        case 'shape': case 'turn': case 'turn-back': case 'shape-hint': case 'lab-repeat': case 'coin': case 'chapter-next':
           actions.chapterInput(btn.dataset.action,btn.dataset.value??'');break
         case 'shop-catalog':case 'arcade-machine':case 'shop-exit':
           this.shopWorld?.use(btn.dataset.action)
@@ -944,8 +963,8 @@ export class UI {
   private storybookChapter(chapter:NewChapter,index:number,coins:number,heading:string,arcadeRound:number|undefined,practice:boolean,page:string,variant:number){
     const shapes=chapter==='workshop'
     const kind=shapes?'shapes':chapter==='words'?'words':chapter==='football'?'measure':chapter==='market'?'market':chapter==='garden'?(index===1||index===2?'pattern':'series'):chapter==='caves'&&index===3?'share':'music'
-    const symbols={words:'Aa',shapes:'🔶',measure:'📏',market:'🍎',pattern:'🏮',series:'🏮',share:'🏮',music:'♫'}
-    const name=shapes?'Formes i girs':kind==='measure'?'Mesura la distància':kind==='share'?'Els fanalets de les cuques':kind==='words'?'Ordena les lletres':kind==='music'?'Memòria musical':kind==='pattern'?'Completa el patró':heading
+    const symbols={words:'Aa',shapes:'🔶',measure:'📏',market:'🪙',pattern:'🏮',series:'🏮',share:'🐞',music:'♫'}
+    const name=shapes?'Formes i girs':kind==='measure'?'Mesura la distància':kind==='share'?'Reparteix per igual':kind==='market'?'Paga amb monedes':kind==='words'?'Ordena les lletres':kind==='music'?'Memòria musical':kind==='pattern'?'Completa el patró':heading
     const context=practice?'Espai de proves · '+(shapes?index+1:1):
       arcadeRound===undefined?'Parada '+(chapterStation(index)+1)+' · Repte '+(index%2+1)+' de 2':'Recreativa · Ronda '+(arcadeRound+1)
     this.panel('star',name,`<div class="native-storybook"><div>${storybookTitle(symbols[kind],name,context)}${!practice||!shapes?this.prizeRow(coins):''}</div>${page}</div>`,`chapter-panel chapter-${chapter}`,false)
@@ -967,10 +986,10 @@ export class UI {
       exit.remove()
       scene.insertAdjacentHTML('beforeend',`<footer class="lab-actions storybook-actions">${exit.outerHTML}${seal}</footer>`)
     }
-    if(kind==='words'||kind==='music'||kind==='pattern'){
+    if(kind==='words'||kind==='music'||kind==='pattern'||kind==='market'){
       const hint=document.createElement('button')
       hint.type='button';hint.className='lab-btn';hint.dataset.compactHint='';hint.textContent='Vull una pista'
-      hint.onclick=()=>{$(scene,'.chapter-feedback').textContent=kind==='words'?wordPuzzles[index].hint:kind==='pattern'?'Mira els tres primers fanalets: el mateix grup es torna a repetir.':'Torna a escoltar la melodia i fixa’t en l’ordre dels sons.'}
+      hint.onclick=()=>{$(scene,'.chapter-feedback').textContent=kind==='words'?wordPuzzles[index].hint:kind==='market'?marketHint(index,0,1):kind==='pattern'?'Mira els tres primers fanalets: el mateix grup es torna a repetir.':'Torna a escoltar la melodia i fixa’t en l’ordre dels sons.'}
       $(scene,'.storybook-actions').append(hint)
     }
     this.trialSkip()
@@ -1028,6 +1047,10 @@ export class UI {
       btn.className=`share-bug ${group===1?'in-blue':group===2?'in-pink':''}`
       btn.setAttribute('aria-label',`Cuca ${i+1}, ${group===1?'fanalet blau':group===2?'fanalet rosa':'lliure'}`)
     })
+    for(const jar of this.modal.querySelectorAll<HTMLElement>('.share-jar-lights')){
+      const count=jar.closest('.blue')?counts.blue:counts.pink
+      jar.innerHTML=Array.from({length:count},()=>'<i></i>').join('')
+    }
     $(this.modal,'.share-blue').textContent=`${counts.blue} ${counts.blue===1?'cuca':'cuques'}`
     $(this.modal,'.share-pink').textContent=`${counts.pink} ${counts.pink===1?'cuca':'cuques'}`
     $(this.modal,'.share-status').textContent=counts.free?`Queden ${counts.free} ${counts.free===1?'cuca':'cuques'} per repartir.`:'Totes les cuques estan repartides. Comprova els dos fanalets!'
@@ -1194,15 +1217,15 @@ export class UI {
   shapePreview(shape:string,angle:number) {
     const preview=$(this.modal,'.piece-preview')
     if(preview.dataset.shape!==shape){
-      preview.innerHTML=piece(shape)
+      preview.innerHTML=piece(shape,0,'painted')
       preview.dataset.shape=shape
     }
     preview.style.transform=`rotate(${angle}deg)`
-    $(this.modal,'.piece-turn').setAttribute('aria-label',`Gira la peça · ${angle%360} graus`)
+    $(this.modal,'.piece-turn').setAttribute('aria-label',`Gira la peça · ${(angle%360+360)%360} graus`)
     $(this.modal,'#turn-guide').textContent='Toca la peça per girar-la.'
     for(const button of this.modal.querySelectorAll<HTMLButtonElement>('[data-action="shape"]'))
       button.setAttribute('aria-pressed',String(button.dataset.value===shape))
-    this.modal.querySelectorAll<HTMLButtonElement>('[data-action="turn"]').forEach(button=>{button.disabled=false})
+    this.modal.querySelectorAll<HTMLButtonElement>('[data-action="turn"],[data-action="turn-back"]').forEach(button=>{button.disabled=false})
     this.setChapterSeal('ready')
     $(this.modal,'.chapter-feedback').textContent=''
   }
