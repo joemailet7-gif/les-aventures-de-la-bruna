@@ -1,5 +1,9 @@
 # Les aventures de la Bruna
 
+## Portada compacta (29/12/2026, candidat local)
+
+Aventura és el botó principal; Jocs, Catàleg, Habitació i Opcions són quatre fitxes més petites en dues columnes. Administració, retorn al Raconet i Sortir quan hi ha una aventura activa continuen disponibles. L’art original i les pàgines de conte es mantenen. El menú adapta l’alçada a la pantalla útil sense desplaçament en les mides comprovades, amb botons tàctils de mínim 44 px.
+
 ## Redisseny Conte il·lustrat i reptes (29/12/2026, candidat local)
 
 Els menús fan servir pàgines de conte, paper amb motllures verdes i tot el dibuix original dels personatges. Els minijocs comparteixen marc càlid, títol, contingut i botó «Comprova la resposta»; cada tauler conserva les seves peces, instruccions i estats. Les proves incompletes no es poden validar. La Bruna que recorre el mapa és més petita (94 px) i a la botiga fa 110 px. El retorn integrat apunta a El Raconet.

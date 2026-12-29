@@ -181,6 +181,7 @@ export function gameMenu(page:MenuPage,progress:Progress,location:string,message
     <div class="menu-footer">${back}</div>`
   const fromRemena=new URLSearchParams(globalThis.location?.search ?? '').get('remena')==='1'
   return `
+    <img class="forest-menu-art forest-menu-art-ambient" src="${asset('illustrat/menu-bosc.webp')}" alt="" aria-hidden="true">
     <img class="forest-menu-art" src="${asset('illustrat/menu-bosc.webp')}" alt="">
     <div class="forest-menu-layout">
       <h2 id="panel-title" class="forest-menu-title"><span class="forest-title-sub">Les aventures de la</span><span class="forest-title-brand">${menuTitleLeaf('left')}<strong>Bruna</strong>${menuTitleLeaf('right')}</span><i class="forest-title-flower" aria-hidden="true">${menuTitleFlower()}</i></h2>

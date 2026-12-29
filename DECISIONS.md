@@ -1,5 +1,9 @@
 # Decisions del projecte
 
+## 29/12/2026 · Portada compacta
+
+Es conserva l’art del conte i es redueix l’impacte visual dels botons amb jerarquia Aventura + quatre capítols. No s’amaguen controls ni es força una escala global del joc.
+
 ## 29/12/2026 · Un marc de conte per a totes les activitats
 
 S’apliquen les opcions visuals 1 del menú i 2 de les partides, amb una única superfície de pergamí i controls compatibles amb el contingut de cada joc. No es converteixen els taulers en imatges ni s’imposa decoració de verdures als reptes d’altres tipus. El rètol de comprovació és explícit i l’acció continua sent la mateixa que el segell API original.

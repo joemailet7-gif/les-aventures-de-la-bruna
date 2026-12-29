@@ -1,5 +1,9 @@
 # Guia tècnica
 
+## 29/12/2026 · Disposició del menú principal
+
+`src/conte-illustrat.css` limita les regles a `.forest-menu`: graella de dues columnes, alçada mínima tàctil 44 px, espai flexible per l’art i adaptació a orientació i zona segura. `src/game-menu.ts` afegeix una extensió ambiental decorativa del mateix recurs, només visible en mòbils alts. Totes les accions i el retorn existent es conserven.
+
 ## 29/12/2026 · Conte il·lustrat
 
 `src/conte-illustrat.css` s’importa al final de les capes d’estil. Conté el llibre del menú, el marc compartit i l’aspecte del botó de comprovació; `game-menu.ts` separa la navegació del peu i conserva els `data-action`. `answer-seal.ts` conserva els estats i les restriccions de validació. El Sudoku té finalment títol i regla en el marc persistent, independents del redibuix del tauler. Les proporcions dels sprites es canvien només a CSS; emplaçaments i distàncies d’interacció no es modifiquen.
