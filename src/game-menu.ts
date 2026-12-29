@@ -140,6 +140,7 @@ export function gameMenu(page:MenuPage,progress:Progress,location:string,message
       ${button('menu-book','scroll','El meu llibre d’aventures')}
       <button type="button" class="menu-button" data-action="menu-mute" aria-pressed="${!progress.muted}">${icon(progress.muted?'mute':'sound',21)}<span>So ${progress.muted?'desactivat':'activat'}</span></button>
       <button type="button" class="menu-button" data-action="menu-music-toggle" aria-pressed="${(progress.music??defaultMusic)!=='silent'}">${icon((progress.music??defaultMusic)==='silent'?'mute':'sound',21)}<span>Música ${(progress.music??defaultMusic)==='silent'?'desactivada':'activada'}</span></button>
+      ${testing?'':`<a class="menu-button" href="./trasllada.html" style="text-decoration:none" aria-label="Trasllada o recupera la partida">${icon('save',21)}<span>Trasllada la partida</span></a>`}
       ${button('menu-controls','help','Com es juga')}
       ${button('story-intro','play','Veure la introducció')}
     </div>
