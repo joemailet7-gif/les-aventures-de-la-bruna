@@ -1,7 +1,7 @@
 /* Conte il·lustrat · Reptes compactes. Accent verd/botons crema com la portada.
    No overlay de peu sobre el tauler. Totes les accions segueixen essent controls natius. */
-.game:has(.compact-challenge) .topbar{visibility:hidden!important;pointer-events:none}
-.game .overlay:has(.compact-challenge){
+.game:where(.dialog-open):has(:where(.overlay[aria-hidden="false"]) > .compact-challenge) .topbar{visibility:hidden!important;pointer-events:none}
+.game:where(.dialog-open) .overlay:where([aria-hidden="false"]):has(> .compact-challenge){
   --edge:8px;align-items:center;justify-content:center;
   padding-top:max(7px,env(safe-area-inset-top));padding-bottom:max(7px,env(safe-area-inset-bottom));
   background:linear-gradient(180deg,#193a29a0,#173e30dc),var(--storybook-woods) center/cover;
@@ -126,7 +126,7 @@
 /* Sudoku: use one fitting board, not an overlaid action bar. */
 /* Three illustrated pilot screens. The panel fills the safe viewport; the boards do not stretch.
    Natural proportions and capped dimensions preserve the artwork. */
-.game .overlay:has(.compact-challenge){padding:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));background:linear-gradient(#173a2750,#173a2770),var(--storybook-woods) center/cover}
+.game:where(.dialog-open) .overlay:where([aria-hidden="false"]):has(> .compact-challenge){padding:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));background:linear-gradient(#173a2750,#173a2770),var(--storybook-woods) center/cover}
 .game .panel.compact-challenge{--compact-bar:44px;width:min(100%,520px);height:100%;max-height:100%;padding:calc(var(--compact-bar) + 18px) 13px 15px!important;border-radius:26px;border:2px solid #9fa56a;background:radial-gradient(ellipse at 50% 32%,#fffbed,#fff1ce 73%,#f0d7a4)!important;box-shadow:inset 0 0 0 3px #fff9db,inset 0 0 0 6px #bda56a,0 5px 0 #677447,0 10px 24px #163c2a88;overflow:auto}
 .compact-challenge-bar{top:8px;left:8px;right:8px;border-color:#94af77;border-radius:20px;box-shadow:inset 0 0 0 2px #72926788,0 2px 3px #5b6d3677;gap:4px;padding-inline:5px}
 .compact-challenge-bar>strong{font:900 clamp(12px,4vw,16px)/1.1 'Nunito Variable',sans-serif;letter-spacing:0}
@@ -738,8 +738,8 @@
 }
 /* Viewport available beneath browser chrome, without shrinking clickable controls
    or hiding overflowing content. Prevent incidental long-press selection in play. */
-.game:has(.compact-challenge){height:100dvh;max-height:100dvh;min-height:0}
-.game .overlay:has(.compact-challenge){box-sizing:border-box;min-height:0;max-height:100dvh}
+.game:where(.dialog-open):has(:where(.overlay[aria-hidden="false"]) > .compact-challenge){height:100dvh;max-height:100dvh;min-height:0}
+.game:where(.dialog-open) .overlay:where([aria-hidden="false"]):has(> .compact-challenge){box-sizing:border-box;min-height:0;max-height:100dvh}
 .compact-challenge,.compact-challenge *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .compact-challenge button{touch-action:manipulation}
 .compact-challenge .spark-piece,.compact-challenge .word-tile{touch-action:none}
@@ -849,9 +849,9 @@
 .compact-third-three .storybook-market .market-product{width:100%;height:100%;max-height:100%;min-height:0;overflow:hidden}
 .compact-third-three .storybook-market .market-product-art{width:100%;height:100%;max-width:100%;max-height:100%;min-height:0;object-fit:contain}
 .compact-third-three .storybook-market .market-goods strong,.compact-third-three .storybook-market .market-goods small{position:relative;z-index:2;max-width:100%;white-space:nowrap;line-height:1.04}
-/* A compact challenge owns its header; the underlying world HUD must vanish
-   immediately rather than momentarily painting on top during transition. */
-.game:has(.compact-challenge) .topbar{opacity:0!important;visibility:hidden!important;transition:none!important}
+/* Only the visible compact challenge owns its header. The closed overlay
+   retains its previous markup, but must never hide the exploration HUD. */
+.game:where(.dialog-open):has(:where(.overlay[aria-hidden="false"]) > .compact-challenge) .topbar{opacity:0!important;visibility:hidden!important;transition:none!important}
 /* Board and toolbox occupy different, fully measured flex rows. The board
    border, shadow and old bottom margin can no longer overlap the toolbox. */
 .compact-challenge .sudoku-storybook{--sudoku-board-size:min(100%,calc(100dvh - 360px),360px)}
