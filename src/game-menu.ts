@@ -184,24 +184,26 @@ export function gameMenu(page:MenuPage,progress:Progress,location:string,message
     <img class="forest-menu-art" src="${asset('illustrat/menu-bosc.webp')}" alt="">
     <div class="forest-menu-layout">
       <h2 id="panel-title" class="forest-menu-title"><span class="forest-title-sub">Les aventures de la</span><span class="forest-title-brand">${menuTitleLeaf('left')}<strong>Bruna</strong>${menuTitleLeaf('right')}</span><i class="forest-title-flower" aria-hidden="true">${menuTitleFlower()}</i></h2>
-      <nav class="forest-menu-signs" aria-label="Menú del joc">
+      <div class="forest-book-page"><nav class="forest-menu-signs" aria-label="Menú del joc">
         <button type="button" class="forest-sign sign-play" data-action="menu-adventure"><i class="forest-sign-badge" aria-hidden="true">${menuBadge('adventure')}</i><span>Aventura</span><i class="forest-sign-vine" aria-hidden="true">${menuVine()}</i></button>
         <button type="button" class="forest-sign sign-games" data-action="menu-games"><i class="forest-sign-badge" aria-hidden="true">${menuBadge('games')}</i><span>Jocs</span><i class="forest-sign-vine" aria-hidden="true">${menuVine()}</i></button>
         <button type="button" class="forest-sign sign-catalog" data-action="menu-catalog"><i class="forest-sign-badge" aria-hidden="true">${menuBadge('catalog')}</i><span>Catàleg</span><i class="forest-sign-vine" aria-hidden="true">${menuVine()}</i></button>
         <button type="button" class="forest-sign sign-room" data-action="menu-bedroom"><i class="forest-sign-badge" aria-hidden="true">${menuBadge('room')}</i><span>Habitació</span><i class="forest-sign-vine" aria-hidden="true">${menuVine()}</i></button>
         <button type="button" class="forest-sign sign-options" data-action="menu-options"><i class="forest-sign-badge" aria-hidden="true">${menuBadge('options')}</i><span>Opcions</span><i class="forest-sign-vine" aria-hidden="true">${menuVine()}</i></button>
         ${inAdventure?`<button type="button" class="forest-sign sign-exit" data-action="resume" aria-label="Sortir del menú"><i class="forest-sign-badge" aria-hidden="true">${menuBadge('exit')}</i><span>Sortir</span><i class="forest-sign-vine" aria-hidden="true">${menuVine()}</i></button>`:''}
-        ${fromRemena?`<button type="button" class="forest-remena" aria-haspopup="dialog" aria-controls="forest-remena-confirm" onclick="document.getElementById('forest-remena-confirm').showModal()"><span class="forest-remena-medallion" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7M5.5 10v10h13V10M10 20v-6h4v6"/></svg></span><span class="forest-remena-label"><strong>Remena!</strong><small>Torna al portal</small></span></button>`:''}
+        </nav>
+      <div class="forest-menu-footer">
+        ${fromRemena?`<button type="button" class="forest-remena" aria-haspopup="dialog" aria-controls="forest-remena-confirm" onclick="document.getElementById('forest-remena-confirm').showModal()"><span class="forest-remena-medallion" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7M5.5 10v10h13V10M10 20v-6h4v6"/></svg></span><span class="forest-remena-label"><strong>El Raconet</strong><small>Torna al portal</small></span></button>`:''}
         <button type="button" class="forest-admin" data-action="menu-admin"><i class="forest-admin-sprig is-left" aria-hidden="true">${menuAdminLeaves('left')}</i>${menuAdminShield()}<span>Administració</span><i class="forest-admin-sprig is-right" aria-hidden="true">${menuAdminLeaves('right')}</i></button>
-      </nav>
+      </div></div>
       ${fromRemena?`<dialog id="forest-remena-confirm" class="forest-remena-confirm" aria-labelledby="forest-remena-confirm-title" aria-describedby="forest-remena-confirm-desc" onkeydown="if(event.key==='Escape'||event.key==='Tab')event.stopPropagation()">
         <div class="forest-remena-confirm-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M5 23 24 6 43 23M11 20v22h26V20M20 42V31h8v11"/></svg></div>
-        <div class="forest-remena-confirm-eyebrow">Remena! · Portal de jocs</div>
-        <h2 id="forest-remena-confirm-title">Tornar a Remena!?</h2>
+        <div class="forest-remena-confirm-eyebrow">El Raconet · Portal de jocs</div>
+        <h2 id="forest-remena-confirm-title">Tornar al Raconet?</h2>
         <p id="forest-remena-confirm-desc">Tornaràs a la pantalla de jocs. El progrés desat es conservarà.</p>
         <form method="dialog" class="forest-remena-confirm-actions">
           <button type="submit" class="forest-remena-confirm-no" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg>Continua jugant</button>
-          <a class="forest-remena-confirm-yes" href="https://moletgj.github.io/brisca/" target="_top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7M7 10v10h10V10"/></svg>Torna al portal</a>
+          <a class="forest-remena-confirm-yes" href="https://raconet.com.es/" target="_top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7M7 10v10h10V10"/></svg>Torna al portal</a>
         </form></dialog>`:''}
     </div>`
 }

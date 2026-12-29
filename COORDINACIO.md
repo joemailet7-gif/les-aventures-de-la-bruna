@@ -27,6 +27,8 @@ Aquest document coordina el desenvolupament simultani entre diverses IAs (`Antig
 
 ## Últimes entregues
 
+- 29/12/2026 · ChatGPT · chatgpt/conte-illustrat. Menú de conte i marc comú de proves amb validació explícita; candidat local, no publicat.
+
 - 27/12/2026 · ChatGPT · chatgpt/pin-administracio. Porta local del menú de proves amb PIN, reblocatge en tornar al menú principal i prova tàctil simulada. No és autenticació de servidor.
 
 - 21/12/2026 · ChatGPT · chatgpt/trams-roure. Clariana amb transport, nusos i rescat al roure. Validada localment amb salts de prova. Pendent de publicació.

@@ -824,7 +824,7 @@ export class UI {
     const ready=basketsReady(index,placements)
     this.setBasketSeal(ready?'ready':'waiting')
     $(this.modal,'.basket-status').classList.remove('basket-hint')
-    $(this.modal,'.basket-status').textContent=ready?'Toca «Valida» quan ho tinguis.':round.targets.length===1?
+    $(this.modal,'.basket-status').textContent=ready?'Toca «Comprova la resposta» quan ho tinguis.':round.targets.length===1?
       'Arrossega un aglà al cistell o toca’l.':'Reparteix els aglans de la reserva entre els cistells.'
   }
   private setBasketSeal(state:SealState,locked=false){
@@ -853,6 +853,7 @@ export class UI {
   sudoku(puzzle:SudokuPuzzle,draft:readonly number[],selected:number,arcade=false,coins?:number,practice=false,round=0){
     const heading='Sudoku de verdures'
     this.panel('carrot',heading,`${coins===undefined?'':this.prizeRow(coins)}<div class="sudoku-storybook">
+      <div class="sudoku-intro">${storybookTitle('🧩',heading,practice?'Repte de lògica':arcade?'Recreativa · Ronda '+(round+1):'Repte de l’aventura')}<p class="sudoku-rule">Una verdura de cada tipus a cada fila i columna.</p></div>
       <div class="sudoku-game">${sudokuPage(puzzle,draft,selected,'',-1,'playing',arcade,practice)}</div></div>`,'chapter-panel sudoku-panel',false)
     prepareStorybook($(this.modal,'.sudoku-storybook'),'sudoku')
     this.trialSkip()
@@ -1070,7 +1071,7 @@ export class UI {
   private updateMaze(){
     $(this.modal,'.maze-board').innerHTML=mazeBoard(this.mazePosition,this.mazeVariant)
     const done=this.mazePosition===mazeGoal
-    $(this.modal,'.maze-status').textContent=done?'La cuca ha trobat el fanalet! Valida el camí.':'Busca un camí entre les roques.'
+    $(this.modal,'.maze-status').textContent=done?'La cuca ha trobat el fanalet! Comprova la resposta.':'Busca un camí entre les roques.'
     this.setChapterSeal(done?'ready':'waiting',done?'arribat':'')
   }
   private wordPick(id:number){

@@ -66,7 +66,7 @@ export function mountLadder(root:HTMLElement,index:number,change:(answer:string)
       draw(`Un graó faria ${sum} en lloc de 10. Prova un altre canvi.`)
       return
     }
-    draw(targets.every((_,r)=>correct(r))?'Tots encaixen! Toca Valida.':'Toca una fusta per canviar-la de lloc.')
+    draw(targets.every((_,r)=>correct(r))?'Tots encaixen! Toca «Comprova la resposta».':'Toca una fusta per canviar-la de lloc.')
     targets.forEach((_,r)=>{if(!before[r]&&correct(r))frame.children[r].classList.add('spark')})
   }
   function tap(i:number){
@@ -82,7 +82,7 @@ export function mountLadder(root:HTMLElement,index:number,change:(answer:string)
   }
   function hint(){
     const r=targets.findIndex((_,i)=>!correct(i))
-    if(r<0)return 'Ja encaixa tot. Toca Valida!'
+    if(r<0)return 'Ja encaixa tot. Toca «Comprova la resposta»!'
     if(index===2)return 'Deixa el graó verd com està. Canvia una fusta de cada un dels altres dos.'
     const a=slots[2*r],b=slots[2*r+1],t=targets[r]
     if(a&&b)return `${a} + ${b} fan ${a+b}. Busca una fusta més ${a+b>t?'petita':'gran'}.`

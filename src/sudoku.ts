@@ -56,7 +56,7 @@ export function sudokuPage({size,givens}:SudokuPuzzle,draft:readonly number[],se
   const complete=state==='complete'
   const ready=sudokuReady(draft)
   const sealState=complete?'stamped':state==='retry'?'retry':ready?'ready':'waiting'
-  const guidance=feedback||(ready?'Toca «Valida» quan ho tinguis.':'')
+  const guidance=feedback||(ready?'Toca «Comprova la resposta» quan ho tinguis.':'')
   return `${practice?`<div class="sudoku-sizes" role="group" aria-label="Mida del bancal">${[3,4].map(n=>`<button type="button" data-action="sudoku-mode" data-index="${n-3}" aria-pressed="${n===size}">${n} × ${n}</button>`).join('')}</div>`:''}
   <div class="sudoku-stage"><div class="sudoku-bed" data-size="${size}" role="group" aria-label="Bancal de ${size} per ${size}"${complete?' data-grown':''}>
     ${draft.map((n,i)=>{

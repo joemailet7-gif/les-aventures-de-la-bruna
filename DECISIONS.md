@@ -1,5 +1,9 @@
 # Decisions del projecte
 
+## 29/12/2026 · Un marc de conte per a totes les activitats
+
+S’apliquen les opcions visuals 1 del menú i 2 de les partides, amb una única superfície de pergamí i controls compatibles amb el contingut de cada joc. No es converteixen els taulers en imatges ni s’imposa decoració de verdures als reptes d’altres tipus. El rètol de comprovació és explícit i l’acció continua sent la mateixa que el segell API original.
+
 ## 21/12/2026 · La Clariana del Futbol
 
 Cada parell de reptes completa un tram. En Marc el transporta i deixa espai per veure les unions. La Gla fa baixar la pilota. En Marc dona les gràcies vora el roure i s’evita la cursa que travessava l’arbre. Es manté el capítol football.
