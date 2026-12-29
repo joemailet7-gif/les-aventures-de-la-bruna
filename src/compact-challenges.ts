@@ -4,10 +4,10 @@ import { icon } from './icons'
 /** A single compact frame around the original challenge markup. Original action nodes stay
  * in their existing DOM scope so their own event handlers, state, validation and progress
  * keep working. The accessible toolbar proxies only navigation/support actions, not answers. */
-const challengeSelector='.valley-sparks-panel,.chapter-panel:has(.market-scale-game),.sudoku-panel:has(.sudoku-storybook)'
+const challengeSelector='.valley-sparks-panel,.chapter-panel:has(.market-scale-game),.sudoku-panel:has(.sudoku-storybook),.chapter-panel:has(.native-storybook.storybook-words),.chapter-panel:has(.native-storybook.storybook-music),.chapter-panel:has(.native-storybook.storybook-pattern)'
 const backSelector='[data-action="resume"],[data-action="arcade-room"],[data-lab="exit"],[data-special="exit"],[data-field="exit"],[data-spark-leave],[data-market-scale="exit"],[data-mill-close],[data-demo-leave],[data-leave],[data-lake="exit"],.chapter-exit,.lock-return,[data-basket="exit"]'
-const hintSelector='[data-hint],[data-spark-hint],[data-market-scale="hint"],[data-action="hint"],[data-action="shape-hint"],[data-action="sudoku-hint"],[data-field="hint"],[data-lab="hint"],[data-special="hint"],[data-hill-hint],[data-mill-hint],.hint-toggle,.ladder-hint,[data-help="hint"],[data-action$="-hint"]'
-const optionSelector='.trial-skip,[data-spark-skip],[data-hill-skip],[data-lab="reset"],[data-market-scale="reset"],[data-special="reset"],[data-field="reset"],[data-grove-reset],[data-lake="reset"],[data-action="sudoku-reset"],[data-action$="-reset"],[data-action="lab-repeat"],[data-action="sudoku-repeat"],.ladder-reset,[data-help="instructions"],[data-compact-info],[data-lab="next"],[data-special="next"],[data-field="next"],[data-action="mute"],[data-action="chapter-repeat"]'
+const hintSelector='[data-compact-hint],[data-hint],[data-spark-hint],[data-market-scale="hint"],[data-action="hint"],[data-action="shape-hint"],[data-action="sudoku-hint"],[data-field="hint"],[data-lab="hint"],[data-special="hint"],[data-hill-hint],[data-mill-hint],.hint-toggle,.ladder-hint,[data-help="hint"],[data-action$="-hint"]'
+const optionSelector='.trial-skip,[data-action="music-reset"],[data-spark-skip],[data-hill-skip],[data-lab="reset"],[data-market-scale="reset"],[data-special="reset"],[data-field="reset"],[data-grove-reset],[data-lake="reset"],[data-action="sudoku-reset"],[data-action$="-reset"],[data-action="lab-repeat"],[data-action="sudoku-repeat"],.ladder-reset,[data-help="instructions"],[data-compact-info],[data-lab="next"],[data-special="next"],[data-field="next"],[data-action="mute"],[data-action="chapter-repeat"]'
 const primarySelector='.answer-seal,.market-check-btn,.lock-submit:not([hidden]),[data-mill-tap]:not([hidden]),.table-next,[data-field="next"]:not([hidden])'
 const controlClass='compact-original-control'
 const progressSelectors=['.spark-heading span','.market-scale-game .storybook-header small','.trivial-status span','.field-page .storybook-header small','.storybook-header small','.lab-header small','.chapter-counter','.ladder-head','.mill-station strong','.lock-progress','.story-progress']
@@ -53,7 +53,7 @@ export function installCompactChallenges(panel:HTMLElement,root:HTMLElement){
     panel.prepend(bar)
   }
   function remove(){
-    panel.classList.remove('compact-challenge','compact-native-hint-present')
+    panel.classList.remove('compact-challenge','compact-native-hint-present','compact-next-three')
     for(const source of sources)source.classList.remove(controlClass)
     sources=[];originBack=originHint=undefined;optionSources=[];optionSignature='';progressRaw=''
     bar?.remove();bar=undefined;hintProxy?.remove();hintProxy=undefined
@@ -82,10 +82,13 @@ export function installCompactChallenges(panel:HTMLElement,root:HTMLElement){
       if(!panel.matches(challengeSelector)||panel.matches('.reward-panel,.small-panel')){remove();return}
       if(!panel.querySelector(primarySelector+',.storybook-game,.lab-board,.lake-puzzle,.valley-sparks,.grove-board,.mill-puzzle,.mill-hill-panel,.field-stage,.chapter-scene,.basket-game,.sudoku-game')){remove();return}
       panel.classList.add('compact-challenge')
+      const nextThree=!!panel.querySelector('.native-storybook:is(.storybook-words,.storybook-music,.storybook-pattern)')
+      panel.classList.toggle('compact-next-three',nextThree)
+      if(nextThree){panel.style.setProperty('--challenge-lantern',`url('${asset('illustrat/vall-fanalet-magic.webp')}')`);panel.style.setProperty('--challenge-crystal',`url('${asset('illustrat/shop-llum-cristall.webp')}')`)}
       if(panel.matches('.valley-sparks-panel')){panel.style.setProperty('--storybook-art',`url('${asset('illustrat/jocs-ornaments.png')}')`);panel.closest<HTMLElement>('.overlay')?.style.setProperty('--storybook-woods',`url('${asset('illustrat/menu-bosc.webp')}')`)}
       const headerTitle=panel.matches('.valley-sparks-panel')?'Espurnes màgiques':panel.matches('.sudoku-panel')?'Sudoku de verdures':'Comanda de fruita'
       if(!bar?.isConnected){bar=undefined;hintProxy?.remove();hintProxy=undefined;optionSignature='';progressRaw='';setupBar()}
-      bar!.querySelector('strong')!.textContent=panel.querySelector('.market-scale-game')&&!panel.querySelector('.market-scale-game h2')?.textContent?.toLowerCase().includes('fruita')?'Comanda del mercat':headerTitle
+      bar!.querySelector('strong')!.textContent=nextThree?'Les aventures de la Bruna':panel.querySelector('.market-scale-game')&&!panel.querySelector('.market-scale-game h2')?.textContent?.toLowerCase().includes('fruita')?'Comanda del mercat':headerTitle
       const elements=(s:string)=>Array.from(panel.querySelectorAll<HTMLElement>(s)).filter(visibleSource)
       const back=elements(backSelector).find(el=>!el.classList.contains('primary'))
       const hint=elements(hintSelector).find(el=>!el.closest('.hint,.market-hint-box'))
@@ -104,6 +107,8 @@ export function installCompactChallenges(panel:HTMLElement,root:HTMLElement){
       if(back){const label=cleanLabel(back)||'Torna';backControl.setAttribute('aria-label',label);backControl.title=label}
       const raw=progressSelectors.flatMap(selector=>{const el=panel.querySelector<HTMLElement>(selector),value=el?.textContent?.trim();return value?[{el,value}]:[]})[0]
       if(raw&&raw.value!==progressRaw){progressRaw=raw.value;const p=bar!.querySelector<HTMLElement>('.compact-progress')!;p.textContent=labelProgress(progressRaw);p.setAttribute('aria-label',progressRaw);p.title=progressRaw}
+      const fraction=raw?.value.match(/(\d+)\s*de\s*(\d+)/gu)?.at(-1)?.match(/(\d+)\s*de\s*(\d+)/u)
+      if(nextThree){const p=bar!.querySelector<HTMLElement>('.compact-progress')!;p.classList.toggle('compact-real-fraction',!!fraction);if(fraction)p.style.setProperty('--compact-fraction',String(Math.min(1,Number(fraction[1])/Math.max(1,Number(fraction[2])))*100)+'%')} 
       else if(!raw){progressRaw='';bar!.querySelector<HTMLElement>('.compact-progress')!.textContent='Repte'}
       panel.querySelectorAll('.compact-context-relocated').forEach(el=>{if(el!==raw?.el)el.classList.remove('compact-context-relocated')})
       // Only hide duplicated compact header context, not live puzzle counts or coin rewards.

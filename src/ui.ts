@@ -944,8 +944,8 @@ export class UI {
   private storybookChapter(chapter:NewChapter,index:number,coins:number,heading:string,arcadeRound:number|undefined,practice:boolean,page:string,variant:number){
     const shapes=chapter==='workshop'
     const kind=shapes?'shapes':chapter==='words'?'words':chapter==='football'?'measure':chapter==='market'?'market':chapter==='garden'?(index===1||index===2?'pattern':'series'):chapter==='caves'&&index===3?'share':'music'
-    const symbols={words:'📖',shapes:'🔶',measure:'📏',market:'🍎',pattern:'🏮',series:'🏮',share:'🏮',music:'💎'}
-    const name=shapes?'Formes i girs':kind==='measure'?'Mesura la distància':kind==='share'?'Els fanalets de les cuques':heading
+    const symbols={words:'Aa',shapes:'🔶',measure:'📏',market:'🍎',pattern:'🏮',series:'🏮',share:'🏮',music:'♫'}
+    const name=shapes?'Formes i girs':kind==='measure'?'Mesura la distància':kind==='share'?'Els fanalets de les cuques':kind==='words'?'Ordena les lletres':kind==='music'?'Memòria musical':kind==='pattern'?'Completa el patró':heading
     const context=practice?'Espai de proves · '+(shapes?index+1:1):
       arcadeRound===undefined?'Parada '+(chapterStation(index)+1)+' · Repte '+(index%2+1)+' de 2':'Recreativa · Ronda '+(arcadeRound+1)
     this.panel('star',name,`<div class="native-storybook"><div>${storybookTitle(symbols[kind],name,context)}${!practice||!shapes?this.prizeRow(coins):''}</div>${page}</div>`,`chapter-panel chapter-${chapter}`,false)
@@ -966,6 +966,12 @@ export class UI {
       exit.classList.add('lab-btn')
       exit.remove()
       scene.insertAdjacentHTML('beforeend',`<footer class="lab-actions storybook-actions">${exit.outerHTML}${seal}</footer>`)
+    }
+    if(kind==='words'||kind==='music'||kind==='pattern'){
+      const hint=document.createElement('button')
+      hint.type='button';hint.className='lab-btn';hint.dataset.compactHint='';hint.textContent='Vull una pista'
+      hint.onclick=()=>{$(scene,'.chapter-feedback').textContent=kind==='words'?wordPuzzles[index].hint:kind==='pattern'?'Mira els tres primers fanalets: el mateix grup es torna a repetir.':'Torna a escoltar la melodia i fixa’t en l’ordre dels sons.'}
+      $(scene,'.storybook-actions').append(hint)
     }
     this.trialSkip()
     if(kind==='measure'){
