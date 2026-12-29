@@ -1,5 +1,9 @@
 # Full de ruta
 
+## 29/12/2026 · Estil compartit de conte
+
+Candidat local preparat: menús i marc comú dels minijocs, confirmació explícita, ajust de la mida de la Bruna per al viatge i retorn al portal Raconet. Pendent autorització de publicació i comprovació amb el dispositiu Android real.
+
 ## 21/12/2026 · La Clariana del Futbol
 
 Tres trams de fusta, transport, nusos i rescat al roure. Pendent de revisar en Android físic.

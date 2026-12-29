@@ -173,14 +173,14 @@ export function mountSpecial(host:HTMLElement,id:SpecialId,onExit:()=>void,adven
   feedback=''
   if(action==='move'){
    const current=trail[trail.length-1]
-   if(current.pos===heading.goal)feedback='Has arribat al cofre! Toca Valida.'
+   if(current.pos===heading.goal)feedback='Has arribat al cofre! Toca «Comprova la resposta».'
    else if(route.length>=heading.limit)feedback='T’has quedat sense passes. Desfés les últimes o reinicia.'
    else if(Object.hasOwn(compassSteps,value)){
     const next=compassMove(heading,current,value as Cardinal)
     if(!next)feedback='Per aquí no es pot passar. Revisa el mapa i les parades que et falten.'
     else{
      trail.push(next);route+=value
-     if(next.pos===heading.goal)feedback='Has arribat al cofre! Toca Valida.'
+     if(next.pos===heading.goal)feedback='Has arribat al cofre! Toca «Comprova la resposta».'
      else if(route.length===heading.limit)feedback='T’has quedat sense passes. Desfés les últimes o reinicia.'
      else if(next.reached>current.reached)feedback='Parada feta! Ara ves al lloc següent.'
     }

@@ -108,7 +108,7 @@ export function mountGameLab(host:HTMLElement,id:NewGameId,onExit:()=>void,adven
    if(selected<0){if(tubes[i].length)selected=i;else feedback='Tria una ampolla que tingui líquid.'}
    else if(selected===i)selected=-1
    else {const source=selected,result=liquidPour(tubes,source,i,liquidPuzzle(round).capacity)
-    if(result){tubes=result.tubes;selected=-1;poured=i;pourSource=source;pourColor=result.color;feedback='';if(liquidSolved(tubes,liquidPuzzle(round).capacity))feedback='Colors separats! Toca Valida.'}
+    if(result){tubes=result.tubes;selected=-1;poured=i;pourSource=source;pourColor=result.color;feedback='';if(liquidSolved(tubes,liquidPuzzle(round).capacity))feedback='Colors separats! Toca «Comprova la resposta».'}
     else{selected=-1;feedback='Aquesta ampolla és plena. Tria’n una que tingui espai.'}
    }
   }

@@ -64,7 +64,7 @@ export function jumpsBoard(round:Jumps,level:number):FieldBoard{
   const left=()=>round.limit-path.length+1
   return {
     task:'Porta en Roc de la pedra '+round.start+' a la '+round.target+'. '+(level===1?'Tria la llargada de cada salt.':'Tens fins a '+round.limit+' salts.'),
-    hint:()=>at()===round.target?'Ja sou a l’altra riba. Toca Valida.':'Mira si l’objectiu és més gran o més petit. Quantes pedres hi ha de diferència?',
+    hint:()=>at()===round.target?'Ja sou a l’altra riba. Toca «Comprova la resposta».':'Mira si l’objectiu és més gran o més petit. Quantes pedres hi ha de diferència?',
     success:'En Roc ha travessat el rierol!',
     ready:()=>path.length>1,valid:()=>at()===round.target,
     html:()=>{

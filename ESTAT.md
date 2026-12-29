@@ -1,5 +1,9 @@
 # Estat del projecte
 
+## 29/12/2026 · Conte il·lustrat i marc comú dels minijocs
+
+Candidat local a partir de 0.101.0, sense publicar. Disseny de menú Conte il·lustrat i pantalla de repte basada en l’opció Hort encantat però amb decoració forestal neutra, sense imposar un hort a altres activitats. Segell reformat com a botó verd amb text explícit; es mantenen els estats i la lògica. Títol i regla del Sudoku recuperats. La mida dels sprites de mapa i botiga baixa de 120→94 i 150→110 px, respectivament, sense tocar el moviment ni la posició dels peus. Compilació correcta. 187/188 proves de nucli, amb l’únic error conegut i documentat del voral a l’Hort (orchard 0.13,0.58). Proves visuals del menú i cinc jocs a 320×568, 390×844, 844×390 i cinc reptes addicionals a 390×844; entrada de catàleg, retorn i preservació de progrés de pràctica. No s’ha provat en un Android físic.
+
 - 27/12/2026: menú d’administració amb PIN local; les pestanyes de proves, música i preguntes demanen el codi abans d’obrir-se. Es torna a bloquejar en retornar al menú principal. Build correcte i 187/188 proves (fallada coneguda de l’Hort); navegador 390×844, PIN erroni/cancel·lació/correcte/reblocatge verificats.
 
 ## Retirada de la Gla de l’Hort i primer bancal en 3 × 3

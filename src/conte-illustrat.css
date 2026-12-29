@@ -1,0 +1,317 @@
+/* Conte il·lustrat: book pages made with native controls, keeping the original hand-painted forest.
+   Each challenge keeps its own board; only the outer paper, typography and actions are shared. */
+.panel.game-menu.forest-menu{
+  background:#243c25;
+  color:#243c25;
+}
+.forest-menu::after{
+  background:linear-gradient(90deg,#152b1a40 0%,transparent 55%,#13291988 100%);
+}
+.forest-menu-layout{
+  padding:clamp(13px,3vw,34px) clamp(22px,4vw,60px);
+  align-items:center;
+  gap:20px;
+}
+.forest-menu .forest-menu-title{
+  position:relative;align-self:start;justify-self:center;max-width:100%;
+  color:#58341d;border:2px solid #ba8747;
+  border-radius:38% 38% 26% 26% / 27% 27% 25% 25%;
+  background:radial-gradient(ellipse at 50% 20%,#fff8df,#f6dfae 68%,#eac58c);
+  box-shadow:inset 0 0 0 3px #fff3d4,inset 0 0 0 5px #c79d64,0 3px 0 #925b31,0 0 0 1px #6d481e,0 8px 18px #41241469;
+}
+.forest-title-sub{color:#5d341b;text-shadow:0 1px #fff9e4}
+.forest-menu-title strong{color:#633616;text-shadow:0 2px #fff3cf,0 3px 0 #b7874b45}
+.forest-book-page{
+  position:relative;min-width:0;width:100%;isolation:isolate;
+  border:2px solid #bc9258;border-radius:26px 28px 32px 32px;
+  padding:clamp(12px,2.4vw,24px) clamp(10px,2.2vw,20px) 12px;
+  background:
+    repeating-linear-gradient(3deg,#a8753410 0 1px,transparent 1px 5px),
+    radial-gradient(ellipse at 55% 0%,#fff8dd,#f3e0b3 70%,#dfb97b);
+  box-shadow:inset 0 0 0 4px #fff0cf,inset 0 0 0 6px #d1ab71,
+    -4px 4px 0 #a06d38,4px 5px 0 #dfbb82,0 9px 0 #b67a46,0 14px 0 #6e4028,0 17px 30px #152b1c99;
+}
+.forest-book-page::before,.forest-book-page::after{
+  content:'';position:absolute;z-index:-1;pointer-events:none;
+}
+.forest-book-page::before{
+  inset:10px auto 10px 6px;width:7px;border-radius:50%;
+  background:linear-gradient(90deg,#9a682e55,transparent);
+}
+.forest-book-page::after{
+  left:10%;right:10%;bottom:4px;height:4px;border-radius:0 0 50% 50%;
+  border-bottom:1px solid #a87c4799;
+}
+.forest-menu-signs{gap:clamp(6px,1.3dvh,12px);padding:0}
+.forest-sign,.forest-sign.sign-play{
+  --badge:clamp(50px,7.5dvh,68px);
+  gap:clamp(7px,1.3vw,14px);
+  min-height:clamp(52px,8.2dvh,75px);
+  padding:5px clamp(36px,5vw,56px) 5px 18px;
+  border:2px solid #677b41;
+  color:#233d24;
+  background:radial-gradient(ellipse at top,#fffbee 0%,#fff2d6 58%,#ead2a0 100%);
+  box-shadow:inset 0 0 0 2px #fff7db,inset 0 0 0 4px #9ca463,0 3px 0 #a2a263,0 5px 7px #7961383d;
+  font:700 clamp(23px,3vw,32px)/1.05 Fraunces,Georgia,serif;text-shadow:0 1px #fffae4;
+}
+.forest-sign::before,.forest-sign::after{display:none}
+.forest-sign .forest-sign-badge{filter:drop-shadow(0 3px 3px #70491e65);margin:-8px 0 -8px -2px}
+.forest-sign-vine{right:11px;width:clamp(34px,4.5vw,58px);opacity:1}
+.forest-vine-svg path{stroke:#47682d}
+.forest-vine-svg path:last-child{fill:#789940;stroke:#47682d;stroke-opacity:1}
+.forest-sign:focus-visible{outline:3px solid #396944!important;outline-offset:3px}
+.forest-menu-footer{
+  display:flex;align-items:stretch;justify-content:center;flex-wrap:wrap;
+  gap:8px;margin-top:12px;padding-top:8px;border-top:1px solid #b98b5269;
+}
+.forest-menu-footer .forest-admin,.forest-menu-footer .forest-remena{
+  min-height:44px;min-width:0;flex:1 1 124px;justify-content:center;margin:0;
+  padding:5px 9px;border:2px solid #d5aa5c;border-radius:999px;
+  font:800 13px/1.1 'Nunito Variable',sans-serif;
+  white-space:normal;text-align:center;
+}
+.forest-menu-footer .forest-admin{font-family:Fraunces,Georgia,serif;font-size:clamp(12px,2.7vw,15px)}
+.forest-menu-footer .forest-admin-sprig{display:none}
+.forest-menu-footer .forest-remena-medallion{flex-basis:26px;width:26px;height:26px}
+.forest-menu-footer .forest-remena-medallion svg{width:17px}
+.forest-menu-footer .forest-remena-label{gap:1px}
+.forest-menu-footer .forest-remena-label strong{font-size:clamp(12px,3.3vw,15px)}
+.forest-menu-footer .forest-remena-label small{font-size:10px}
+@media(max-width:700px) and (orientation:portrait){
+  .forest-menu-art{height:clamp(222px,43dvh,405px);object-position:13% 48%}
+  .forest-menu::after{background:linear-gradient(180deg,transparent 28%,#4a4b2670 42%,#183522 65%)}
+  .forest-menu-layout{gap:0;min-height:100dvh;padding:8px 11px max(16px,env(safe-area-inset-bottom))}
+  .forest-menu .forest-menu-title{
+    padding:8px 22px 10px;margin-bottom:clamp(105px,19dvh,188px);max-width:calc(100% - 44px);
+  }
+  .forest-title-sub{font-size:clamp(13px,4vw,20px)}
+  .forest-menu-title strong{font-size:clamp(32px,10.5vw,57px)}
+  .forest-title-flower{width:39px;bottom:-12px}
+  .forest-book-page{width:min(100%,440px);padding:11px 11px 10px;border-radius:23px}
+  .forest-menu-signs{width:100%;gap:clamp(5px,1.2dvh,9px)}
+  .forest-sign,.forest-sign.sign-play{
+    --badge:clamp(47px,7.8dvh,65px);min-height:clamp(46px,7.7dvh,66px);
+    padding:4px 37px 4px 14px;gap:8px;font-size:clamp(22px,6.45vw,30px)
+  }
+  .forest-menu-footer{margin-top:9px;padding-top:7px}
+}
+@media(max-height:650px) and (orientation:portrait){
+  .forest-menu-art{height:224px}
+  .forest-menu .forest-menu-title{margin-bottom:93px;padding:6px 21px 8px}
+  .forest-menu-title strong{font-size:37px}
+  .forest-book-page{padding:9px 9px 8px}
+  .forest-sign,.forest-sign.sign-play{--badge:45px;min-height:45px;font-size:22px}
+  .forest-menu-footer{gap:6px}
+}
+@media(max-height:490px) and (orientation:landscape){
+  .forest-menu-layout{grid-template-columns:minmax(0,1fr) clamp(290px,42vw,390px);padding:10px 18px 17px;gap:14px}
+  .forest-menu .forest-menu-title{padding:5px 24px 12px}
+  .forest-title-sub{font-size:clamp(14px,2.4vw,20px)}
+  .forest-menu-title strong{font-size:clamp(36px,6vw,50px)}
+  .forest-book-page{padding:9px 10px 8px}
+  .forest-menu-signs{gap:5px}
+  .forest-sign,.forest-sign.sign-play{--badge:43px;min-height:44px;font-size:24px;padding:3px 38px 3px 13px}
+  .forest-menu-footer{margin-top:8px;padding-top:6px}
+}
+/* Secondary menus carry the same book-paper and botanical rule, rather than a separate web-form look. */
+.panel.game-menu:not(.forest-menu):not(.lab-game),
+.panel.field-catalog-panel,.panel.route-panel,.panel.journal-panel{
+  color:#3e462b;
+  background:radial-gradient(ellipse at 50% 0%,#fffdf0,#fff0d0 76%,#eecf9c);
+  border:2px solid #c29a62;
+  box-shadow:inset 0 0 0 4px #fff4d8,inset 0 0 0 6px #d5ba8490,0 5px 0 #987044,0 12px 30px #12271590;
+}
+.game-menu:not(.forest-menu):not(.lab-game) .menu-header{
+  padding:10px;border-radius:16px;border:1px solid #a8ad75;
+  background:linear-gradient(#fff9e4,#f6e5bc);
+}
+.game-menu:not(.forest-menu):not(.lab-game) .menu-header h2{color:#513b20}
+.game-menu:not(.forest-menu):not(.lab-game) .menu-button:not(.featured):not(.caution),
+.panel.game-menu .lab-card{
+  color:#2e4c2b;border:1px solid #87995d;
+  background:linear-gradient(#fffdee,#f5edcb);box-shadow:inset 0 0 0 2px #fff8df,0 2px 0 #acb085;
+}
+.menu-button span,.lab-card span{min-width:0;overflow-wrap:anywhere}
+.panel.game-menu .lab-card>span:first-child{background:#e5e9c2;border:1px solid #9fa86e}
+.game-menu:not(.forest-menu):not(.lab-game) .menu-button.featured{
+  background:linear-gradient(#527d48,#315a35);border-color:#31542f;box-shadow:inset 0 0 0 2px #a0bc7052,0 3px 0 #27482d;
+}
+.game-menu:not(.forest-menu):not(.lab-game) .menu-button:disabled{opacity:.55}
+.menu-footer{border-top:1px solid #b9945d78}
+/* Common challenge frame. No garden/farm imagery is used in this shell. Board content stays game-specific. */
+.panel.storybook-panel,.panel.field-game-panel,.panel.challenge-panel{
+  color:#30482e;
+  border:2px solid #c39b60;
+  background:radial-gradient(ellipse at 50% 0%,#fffdf1,#fff5db 64%,#eed4a3)!important;
+  box-shadow:inset 0 0 0 4px #fff8e4,inset 0 0 0 6px #d4b686,0 5px 0 #996c42,0 10px 25px #14271e90;
+}
+.storybook-game .storybook-header{
+  border-bottom:1px solid #d5b57899;
+  padding:0 0 5px;
+}
+.storybook-header h2{color:#3f4427}
+.storybook-header small{color:#5d6e42}
+.storybook-icon{
+  background:radial-gradient(#fff9de,#edddb1);
+  border-color:#c49b58;box-shadow:inset 0 0 0 2px #fff8de,0 2px 0 #b28b4d;
+}
+.storybook-inset{
+  border-color:#b9bf8d;background:linear-gradient(140deg,#f7f5de,#e5ecc9);
+  color:#2b4c32;
+}
+.storybook-feedback,.sudoku-status,.basket-status{
+  color:#2f693e!important;font-weight:850;
+}
+.storybook-actions,.field-footer{
+  border-top:1px solid #c6a67490;
+}
+.storybook-actions .lab-btn,.storybook-actions .lab-btn:nth-child(2),
+.field-footer [data-field]:not(.answer-seal){
+  border-color:#a6af78;color:#304e33;
+  background:linear-gradient(#fffbed,#f2edcc);
+  box-shadow:inset 0 0 0 2px #fff8e0,0 2px 0 #a5b07c;
+  text-wrap:balance;
+}
+/* Real shared CTA: visible words, not only an icon. Preserve seal state, action and feedback. */
+.answer-seal,.storybook-actions .answer-seal,.field-footer .answer-seal{
+  display:inline-grid;
+  grid-template-rows:auto auto;
+  justify-items:center;align-content:center;
+  min-width:85px;min-height:62px;gap:1px;padding:0 2px;
+}
+.answer-seal .seal-face,.storybook-actions .seal-face,.field-footer .seal-face{
+  width:clamp(40px,6.9dvh,63px);
+}
+.answer-seal .seal-label,.storybook-actions .seal-label{
+  width:100%;max-width:126px;min-width:0;
+  white-space:normal;text-align:center;text-wrap:balance;
+  padding:4px 7px;
+  border:1px solid #456a3a;border-radius:9px;
+  background:linear-gradient(#669b55,#386e40);
+  color:#fff9dd;text-shadow:0 1px #284d2c;
+  font:900 clamp(11px,3vw,14px)/1.08 'Nunito Variable',sans-serif;
+  box-shadow:inset 0 1px #a8c588,0 2px #2c5434;
+}
+.answer-seal .seal-label:before,.answer-seal .seal-label:after{display:none}
+.answer-seal[data-seal-state=waiting] .seal-label{
+  border-color:#a6ad8d;background:#e4e6d0;color:#586345;box-shadow:0 2px #c5c6ad;text-shadow:none;
+}
+.answer-seal[data-seal-state=retry] .seal-label{border-color:#987338;background:linear-gradient(#a37e44,#825d2b)}
+.answer-seal[data-seal-state=stamped] .seal-label{background:#3e754b}
+.storybook-actions,.field-footer{grid-template-columns:minmax(0,1fr) minmax(85px,120px) minmax(0,1fr)}
+.storybook-actions .answer-seal,.field-footer .answer-seal{width:100%;max-width:126px}
+.lab-actions:not(.storybook-actions) .answer-seal{flex:0 1 115px}
+@media(max-height:490px) and (orientation:landscape){
+  .answer-seal,.storybook-actions .answer-seal,.field-footer .answer-seal{min-height:52px}
+  .answer-seal .seal-face,.storybook-actions .seal-face,.field-footer .seal-face{width:36px}
+  .answer-seal .seal-label,.storybook-actions .seal-label{font-size:11px;padding:2px 6px}
+}
+/* The selected challenge design has the warmth of a forest arch, with a large green
+   horizontal confirmation button. The decoration and button are independent of game type. */
+.panel.storybook-panel,.panel.field-game-panel,.panel.challenge-panel{
+  border-color:#a6ac70;
+  box-shadow:inset 0 0 0 4px #fff8df,inset 0 0 0 6px #c7b67e,0 0 0 2px #668450aa,0 5px 0 #84633a,0 10px 24px #14271e90;
+}
+.storybook-game .storybook-header{
+  padding:4px 6px 6px;border:1px solid #d5bd85;border-radius:12px;
+  background:linear-gradient(#fff9e3,#fbefd0);
+}
+.storybook-actions,.field-footer{
+  grid-template-columns:minmax(0,1fr) minmax(112px,150px) minmax(0,1fr);
+}
+.answer-seal,.storybook-actions .answer-seal,.field-footer .answer-seal{
+  display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;
+  padding:6px 8px;min-width:100px;min-height:52px;width:auto;max-width:none;
+  border:2px solid #30683f;border-radius:13px;
+  color:#fff9de;background:linear-gradient(#4c8b49,#1e5d35);
+  box-shadow:inset 0 0 0 2px #a5c77964,0 3px 0 #244b2d,0 4px 7px #29442d37;
+}
+.storybook-actions .answer-seal,.field-footer .answer-seal{width:100%;max-width:160px}
+.answer-seal .seal-face,.storybook-actions .seal-face,.field-footer .seal-face{
+  flex:0 0 clamp(22px,6.3vw,30px);width:clamp(22px,6.3vw,30px);aspect-ratio:1;
+  border:0;background:none;color:inherit;box-shadow:none!important;
+}
+.answer-seal .seal-face::before,.answer-seal .seal-face::after{display:none!important}
+.answer-seal .seal-face svg{width:100%;height:100%;stroke-width:3.2;filter:none}
+.answer-seal .seal-label,.storybook-actions .seal-label{
+  flex:1 1 auto;width:auto;min-width:0;max-width:none;
+  margin:0;padding:0;border:none;border-radius:0;background:none!important;
+  color:inherit!important;text-shadow:0 1px #173c26;box-shadow:none!important;
+  font:900 clamp(11px,3.3vw,15px)/1.07 'Nunito Variable',sans-serif;
+}
+.answer-seal[data-seal-state=waiting],.answer-seal:disabled:not([data-seal-state=stamped]){
+  background:linear-gradient(#e4e6d1,#ced6b5);border-color:#a9b392;color:#596b48;
+  box-shadow:inset 0 0 0 2px #f4f4e3,0 2px 0 #b0b99a;opacity:1;
+}
+.answer-seal[data-seal-state=waiting] .seal-label,.answer-seal:disabled:not([data-seal-state=stamped]) .seal-label{text-shadow:none}
+.answer-seal[data-seal-state=retry]{background:linear-gradient(#649341,#3c7135)}
+.answer-seal[data-seal-state=stamped]{background:linear-gradient(#6f9955,#447b46)}
+.answer-seal[data-seal-state=stamped] .seal-face{background:none;border:none;color:inherit}
+.answer-seal:not(:disabled):hover{filter:brightness(1.09)}
+.answer-seal:not(:disabled):active{transform:translateY(2px);box-shadow:inset 0 0 0 2px #a5c77964,0 1px 0 #244b2d}
+.storybook-sudoku.storybook-game{grid-template-rows:auto minmax(0,1fr)}
+.sudoku-intro .storybook-header h2{font-size:clamp(16px,5vw,27px)}
+.sudoku-intro .storybook-header{padding:3px 5px}
+.sudoku-intro .storybook-icon{width:clamp(32px,5.6dvh,46px);font-size:clamp(20px,4dvh,27px)}
+.sudoku-intro .storybook-leaves{width:clamp(28px,10vw,50px)}
+.sudoku-intro .sudoku-rule{
+  margin:4px 0 0;padding:2px 5px;
+  border-radius:8px;
+  background:#f6ebc5;color:#435338;
+  font-weight:850;font-size:clamp(11px,2.1dvh,15px);line-height:1.12;text-align:center;
+}
+.storybook-sudoku .sudoku-stage{min-height:146px}
+.storybook-sudoku .sudoku-tools button{min-height:36px}
+@media(min-height:651px) and (max-width:700px) and (orientation:portrait){
+  .forest-menu .forest-menu-title{margin-bottom:clamp(130px,23dvh,214px)}
+  .forest-book-page{display:flex;flex-direction:column;justify-content:center;flex:1 0 auto;max-height:520px}
+  .forest-menu-signs{flex:1;align-content:space-evenly}
+  .forest-sign,.forest-sign.sign-play{min-height:clamp(52px,8.4dvh,71px)}
+}
+@media(max-height:650px) and (orientation:portrait){
+  .forest-menu .forest-menu-title{margin-bottom:103px}
+  .forest-sign,.forest-sign.sign-play{min-height:47px}
+  .storybook-sudoku .sudoku-actions .answer-seal{min-height:49px}
+  .storybook-sudoku .sudoku-tools button{min-height:32px}
+}
+@media(max-height:490px) and (orientation:landscape){
+  .answer-seal,.storybook-actions .answer-seal,.field-footer .answer-seal{min-height:46px;padding:4px 7px}
+  .answer-seal .seal-face,.storybook-actions .seal-face,.field-footer .seal-face{width:24px;flex-basis:24px}
+  .storybook-sudoku .sudoku-actions .answer-seal{min-height:46px}
+  .sudoku-intro .storybook-header{grid-template-columns:30px minmax(0,1fr) 32px;padding:2px 6px;max-width:100%}
+  .sudoku-intro .storybook-header h2{font-size:18px}
+  .sudoku-intro .storybook-icon{width:30px;font-size:19px}
+  .sudoku-intro .sudoku-rule{font-size:10px;margin-top:2px}
+  .storybook-sudoku .sudoku-stage{min-height:120px}
+}
+/* Native older challenge variants (e.g. multiple choice and valley sparks) use
+   the same paper and confirmation controls without changing their specialized boards. */
+.panel:has(.answer-seal):not(.storybook-panel),.panel.game-menu.lab-game:not(.storybook-panel){
+  color:#30482e;
+  border:2px solid #a6ac70;
+  background:radial-gradient(ellipse at 50% 0%,#fffdf1,#fff5db 64%,#eed4a3)!important;
+  box-shadow:inset 0 0 0 4px #fff8df,inset 0 0 0 6px #c7b67e,0 0 0 2px #668450aa,0 5px 0 #84633a,0 10px 24px #14271e90;
+}
+.panel:has(.answer-seal):not(.storybook-panel) .panel-content>h2,.panel.game-menu.lab-game:not(.storybook-panel) .lab-header h2{color:#3f4427}
+.storybook-game .storybook-header .storybook-leaves{margin-inline:0;transform:none}
+@media(max-height:540px) and (orientation:landscape){
+  .native-storybook .word-game{
+    grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);
+    grid-template-rows:auto auto minmax(0,1fr) auto;
+    align-items:center;gap:4px;padding:0;
+  }
+  .native-storybook .word-game .word-riddle{grid-column:1;grid-row:1/3;padding:6px;gap:6px;min-height:0}
+  .native-storybook .word-game .word-picture{width:63px;height:63px}
+  .native-storybook .word-game .word-clue{font-size:clamp(13px,2.1vw,17px)}
+  .native-storybook .word-game .word-instruction{grid-column:1;grid-row:3;align-self:start;font-size:12px;line-height:1.15;margin:1px 5px}
+  .native-storybook .word-game .word-slots{grid-column:2;grid-row:1}
+  .native-storybook .word-game .word-tiles{grid-column:2;grid-row:2}
+  .native-storybook .word-game .word-slots,.native-storybook .word-game .word-tiles{margin:1px auto;width:100%;gap:3px}
+  .native-storybook .word-game .word-slot,.native-storybook .word-game .word-tile{min-height:39px;font-size:17px}
+  .native-storybook .word-game .chapter-feedback{grid-column:2;grid-row:3}
+  .native-storybook .word-game .storybook-actions{grid-column:1/-1;grid-row:4}
+}
+@media(max-height:490px) and (orientation:landscape){
+  /* Reserve the physical fullscreen control outside the book's first button. */
+  .forest-menu-layout{padding-right:60px}
+}

@@ -153,8 +153,8 @@
   z-index:2;
   left:var(--x);
   top:var(--y);
-  width:120px;
-  height:120px;
+  width:94px;
+  height:94px;
   transform:translate(-50%,-86%);
   filter:drop-shadow(0 3px 3px #2a1d1090);
   pointer-events:none;

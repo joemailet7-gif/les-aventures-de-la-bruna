@@ -1,5 +1,9 @@
 # Les aventures de la Bruna
 
+## Redisseny Conte il·lustrat i reptes (29/12/2026, candidat local)
+
+Els menús fan servir pàgines de conte, paper amb motllures verdes i tot el dibuix original dels personatges. Els minijocs comparteixen marc càlid, títol, contingut i botó «Comprova la resposta»; cada tauler conserva les seves peces, instruccions i estats. Les proves incompletes no es poden validar. La Bruna que recorre el mapa és més petita (94 px) i a la botiga fa 110 px. El retorn integrat apunta a El Raconet.
+
 ## Provar l’escala d’en Marc
 
 A Administració → Pantalles → La clariana del futbol → Reptes pendents, segueix les cuques fins al primer tram d’escala. Arrossega les fustes o toca una fusta i després el seu destí. Les peces fosques són fixes. El botó ↶ reinicia només el repte actual.

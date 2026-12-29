@@ -1,5 +1,9 @@
 # Guia tècnica
 
+## 29/12/2026 · Conte il·lustrat
+
+`src/conte-illustrat.css` s’importa al final de les capes d’estil. Conté el llibre del menú, el marc compartit i l’aspecte del botó de comprovació; `game-menu.ts` separa la navegació del peu i conserva els `data-action`. `answer-seal.ts` conserva els estats i les restriccions de validació. El Sudoku té finalment títol i regla en el marc persistent, independents del redibuix del tauler. Les proporcions dels sprites es canvien només a CSS; emplaçaments i distàncies d’interacció no es modifiquen.
+
 ## 21/12/2026 · La Clariana del Futbol
 
 A football-scene.ts, deliveryFrame calcula recollida, transport i lligam. joint comparteix extrems entre trams i manté el peu fix en aixecar l’escala. footballRescueFrame sincronitza la Gla, la branca i la pilota. Les animacions són transitòries i no concedeixen premis. RegionWorld reconstrueix els trams a partir dels sis encerts existents.
