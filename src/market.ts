@@ -1,3 +1,4 @@
+import { asset } from './assets'
 // Preus i denominacions en cèntims per sumar els imports exactament.
 export const market=[
   {goods:[{name:'Poma',symbol:'apple',price:450}],wallet:[10,20,50,200,200,500]},
@@ -20,7 +21,7 @@ export function marketTarget(index:number) {
 export function marketInstruction(index:number){
   if(index===4)return 'Tens 10 euros i vols comprar aquests productes. Posa al platet les monedes que et falten.'
   if(index===5)return 'Pagues aquests productes amb 20 euros. Posa al platet les monedes que t’han de tornar.'
-  return 'Posa al platet l’import exacte per pagar.'
+  return 'Paga l’import exacte: '+marketAmount(marketTarget(index))+'.'
 }
 export function marketPayment(index:number,selected:ReadonlySet<number>) {
   const paid=market[index].wallet.filter((_,id)=>selected.has(id))
@@ -67,10 +68,10 @@ export function marketPage(index:number) {
   return `<div class="chapter-scene forest-market">
     <div class="market-awning" aria-hidden="true"></div>
     <p>${marketInstruction(index)}</p>
-    <ul class="market-goods">${market[index].goods.map(item=>`<li>
-      <span class="market-product ${item.symbol}" aria-hidden="true">${item.name==='Pera'?'🍐':item.symbol==='apple'?'🍎':item.symbol==='bread'?'🍞':'🍯'}</span>
+    <ul class="market-goods" data-products="${market[index].goods.length}">${market[index].goods.map(item=>`<li>
+      <span class="market-product ${item.symbol}" aria-hidden="true"><img class="market-product-art" src="${asset('illustrat/'+(item.name==='Pera'?'field-pera.webp':item.symbol==='apple'?'field-poma.webp':item.symbol==='bread'?'field-pa.webp':'field-mel.webp'))}" alt="" draggable="false"></span>
       <strong>${item.name}</strong><small>${marketAmount(item.price/100)}</small></li>`).join('')}</ul>
-    <div class="market-tray"><span>Al platet</span><strong class="market-total" aria-live="polite">${marketAmount(0)}</strong><small class="market-breakdown" aria-hidden="true" hidden></small></div>
+    <div class="market-tray"><span>A la bossa</span><strong class="market-total" aria-live="polite">${marketAmount(0)}</strong><small class="market-breakdown" aria-hidden="true" hidden></small></div>
     <div class="market-coins" aria-label="Diners per pagar">${marketCoins(index)}</div>
     <p class="chapter-feedback" role="status"></p>
     <button class="chapter-exit" data-action="resume">Torna al camí</button>

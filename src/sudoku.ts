@@ -70,7 +70,7 @@ export function sudokuPage({size,givens}:SudokuPuzzle,draft:readonly number[],se
     }).join('')}
   </div></div>
   <div class="sudoku-tools" data-size="${size}" role="group" aria-label="Verdures per plantar">
-    ${vegetables.slice(0,size).map((v,i)=>`<button type="button" data-action="sudoku-seed" data-index="${i}"${complete?' disabled':''} aria-pressed="${selected===i}"><span aria-hidden="true">${vegetableImage(i)}</span>${v.name}</button>`).join('')}
+    ${vegetables.slice(0,size).map((v,i)=>`<button type="button" data-action="sudoku-seed" data-index="${i}"${complete?' disabled':''} aria-pressed="${selected===i}" aria-label="${v.name}"><span aria-hidden="true">${vegetableImage(i)}</span></button>`).join('')}
     <button type="button" data-action="sudoku-seed" data-index="-1"${complete?' disabled':''} aria-pressed="${selected===-1}"><span aria-hidden="true"><span class="sudoku-eraser" aria-hidden="true"></span></span>Treu</button>
   </div>
   <p class="sudoku-status" role="status" tabindex="-1">${guidance}</p>

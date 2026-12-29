@@ -1995,8 +1995,8 @@ function chapterInput(action:string,value:string,skipped=false) {
     return
   }
   if(action==='shape-hint'&&game==='workshop'){ui.showShapeHint();return}
-  if(action==='turn'){
-    if(shape){angle+=45;ui.shapePreview(shape,angle);audio.play('step')}
+  if(action==='turn'||action==='turn-back'){
+    if(shape){angle+=action==='turn-back'?-45:45;ui.shapePreview(shape,angle);audio.play('step')}
     return
   }
   if(action==='coin' && game==='market'){

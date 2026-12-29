@@ -547,3 +547,513 @@
  .compact-next-three .word-game:has(.word-slot:nth-child(6)) .word-riddle .word-picture{width:125px!important}
 }
 .compact-next-three .storybook-pattern .pattern-line .lantern:not(.lantern-gap)::before,.compact-next-three .storybook-pattern .pattern-line .lantern:not(.lantern-gap)::after{background-size:120% auto}
+
+/* Pilot 3 — only equitable sharing, native market payment and shape workshop. */
+.game .panel.compact-challenge.compact-third-three{--compact-bar:45px;padding:calc(var(--compact-bar) + 18px) 13px 15px!important}
+.compact-third-three.compact-next-three{--compact-bar:54px!important;padding-top:calc(var(--compact-bar) + 21px)!important}
+.compact-third-three .native-storybook{display:flex!important;flex-direction:column;justify-content:flex-start;min-height:0;gap:7px!important;flex:1}
+.compact-third-three .native-storybook>.chapter-scene{flex:1;min-height:0;min-width:0;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0;color:#284a32;text-align:center;overflow:visible}
+.compact-third-three .native-storybook .storybook-header{margin:0;padding:0;gap:7px;min-height:44px}
+.compact-third-three .native-storybook .storybook-header h2{font-size:clamp(20px,5.75vw,29px)!important}
+.compact-third-three .native-storybook .storybook-icon{font:900 clamp(22px,6.6vw,32px)/1 'Nunito Variable',sans-serif!important;width:44px!important;color:#285132}
+.compact-third-three .native-storybook.storybook-market .storybook-icon::after,.compact-third-three .native-storybook.storybook-share .storybook-icon::after,.compact-third-three .native-storybook.storybook-shapes .storybook-icon::after{display:none!important}
+.compact-third-three .native-storybook .challenge-prize{margin:3px auto 0!important;max-height:23px}
+.compact-third-three .native-storybook .chapter-feedback:not(:empty){border-radius:11px;background:#ffedc3;padding:4px 8px;color:#516043;font-size:clamp(11px,3.1vw,14px)!important;font-weight:800;line-height:1.13}
+.compact-third-three .native-storybook .chapter-feedback:empty{display:none!important}
+.compact-third-three .native-storybook .storybook-actions{flex:none!important;margin-top:auto!important}
+.compact-third-three .native-storybook .answer-seal{max-width:330px!important;min-height:51px!important}
+.compact-third-three .native-storybook .answer-seal .seal-label{text-shadow:none!important}
+.compact-third-three:not(.compact-next-three) .compact-challenge-bar>strong{font:700 clamp(16px,5vw,24px)/1 Fraunces,Georgia,serif}
+.compact-third-three:not(.compact-next-three) .compact-challenge-bar .compact-back{border-radius:999px;background:#52804d;border:1px solid #88a675;min-width:34px;width:34px;height:34px;min-height:0;box-shadow:inset 0 1px #98b47d}
+.compact-third-three:not(.compact-next-three) .compact-progress{background:#1b4232;border:1px solid #789067;color:#fff4d5}
+.compact-third-three:not(.compact-next-three) .compact-progress.compact-real-fraction::after{content:'';display:block;height:4px;border-radius:9px;margin-top:3px;background:linear-gradient(90deg,#fbdca0 var(--compact-fraction),#ffffff36 var(--compact-fraction))}
+.compact-third-three .native-storybook .share-title,.compact-third-three .native-storybook .market-awning{display:none!important}
+/* Repartiment: two real destinations, original lantern illustrations and all 6–10 fireflies. */
+.compact-third-three .storybook-share .storybook-header{position:relative;width:auto;height:auto;overflow:visible;clip-path:none}
+.compact-third-three .storybook-share .cave-share{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px}
+.compact-third-three .storybook-share .cave-share>p:not(.share-guide,.share-status,.chapter-feedback){width:100%;margin:0;padding:6px 8px;border:1px solid #bfd2a7;background:#e4ebcb;color:#244b30;border-radius:14px;font-size:clamp(13px,3.8vw,18px)!important;font-weight:900;line-height:1.15}
+.compact-third-three .storybook-share .share-guide{color:#4d6241;font-size:clamp(10px,2.8vw,13px)!important;margin:0!important;line-height:1.1}
+.compact-third-three .storybook-share .share-lanterns{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:0;align-items:center;padding:0 6px 6px;border-radius:15px;background:linear-gradient(transparent 84%,#d89a51 85% 91%,#ab6a35 92%);flex:none}
+.compact-third-three .storybook-share .share-lantern{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;isolation:isolate;position:relative;min-width:0;width:100%;min-height:0!important;aspect-ratio:.86;padding:4px 6px;border:2px solid transparent;border-radius:15px;background:none!important;box-shadow:none!important;color:#354b30;font-weight:950;gap:2px}
+.compact-third-three .storybook-share .share-lantern::before,.compact-third-three .storybook-share .share-lantern::after{content:'';position:absolute;inset:1px 5px 24px;z-index:-1;background:var(--challenge-share-lantern) center/contain no-repeat;pointer-events:none}
+.compact-third-three .storybook-share .share-lantern::after{clip-path:polygon(24% 40%,76% 40%,73% 80%,27% 80%)}
+.compact-third-three .storybook-share .share-lantern.blue::after{filter:hue-rotate(160deg) saturate(1.45)}
+.compact-third-three .storybook-share .share-lantern.pink::after{filter:hue-rotate(275deg) saturate(1.4)}
+.compact-third-three .storybook-share .share-lantern span{display:none}
+.compact-third-three .storybook-share .share-lantern strong{font:900 clamp(11px,3.1vw,14px)/1 'Nunito Variable',sans-serif;padding:3px 6px;border-radius:999px;background:#fff2c6;border:1px solid #bda56c;white-space:nowrap;z-index:2}
+.compact-third-three .storybook-share .share-lantern b{display:block;font:950 clamp(16px,4.7vw,22px)/1 'Nunito Variable',sans-serif;padding:4px 13px;border:2px solid #c79748;border-radius:999px;background:linear-gradient(#fff8d8,#f0d496);box-shadow:inset 0 0 0 2px #fff3cc,0 2px #a67b45;color:#294a30;z-index:2}
+.compact-third-three .storybook-share .share-lantern[aria-pressed=true]{border:2px solid #79a05d;outline:0;background:radial-gradient(ellipse,#d9e7ad9c,transparent 71%)!important;box-shadow:inset 0 0 0 2px #cbd9a2!important}
+.compact-third-three .storybook-share .share-bugs{display:grid;grid-template-columns:repeat(var(--share-columns),minmax(0,1fr));width:100%;max-width:410px;gap:5px;padding:8px 7px;margin:0;border:4px double #f4c779;border-radius:17px;background:repeating-linear-gradient(5deg,#4b29191f 0 1px,transparent 1px 5px),linear-gradient(#925731,#61341c);box-shadow:inset 0 0 5px #472710,0 3px #8f592d;flex:none}
+.compact-third-three .storybook-share .share-bug{height:auto;min-height:0;aspect-ratio:1;border:2px solid transparent;background:none;border-radius:14px;padding:3px;box-shadow:none}
+.compact-third-three .storybook-share .share-bug .firefly{width:100%;height:100%;max-width:65px;max-height:65px;filter:drop-shadow(0 1px 4px #ffdf6590)}
+.compact-third-three .storybook-share .share-bug.in-blue{border:2px solid #9edcf7;background:#348ac27a}
+.compact-third-three .storybook-share .share-bug.in-pink{border:2px solid #fad1f0;background:#b75a9b70}
+.compact-third-three .storybook-share .share-bug:focus-visible{outline:2px solid #fff0ab}
+.compact-third-three .storybook-share .share-status{font-size:clamp(11px,3.1vw,14px)!important;color:#3c5635;line-height:1.05;margin:0!important;font-weight:900}
+.compact-third-three .storybook-share .share-actions{order:15;align-self:stretch}
+.compact-third-three .storybook-share .share-status+.share-actions{margin-top:auto!important}
+/* Paga: true euro prices and denominations, existing product photos over illustrated stall. */
+.compact-third-three .storybook-market .forest-market{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:9px}
+.compact-third-three .storybook-market .forest-market>p:not(.chapter-feedback){width:100%;padding:7px 8px;margin:0!important;border:1px solid #bfd2a7;background:#e4ebcb;color:#244b30;border-radius:14px;font-size:clamp(13px,3.8vw,19px)!important;line-height:1.15;font-weight:950}
+.compact-third-three .storybook-market .market-goods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;justify-content:center;flex:none;width:100%;margin:0;padding:5px 8px 6px;min-height:0;aspect-ratio:1.58;border:1px solid #d5c695;border-radius:16px;background:linear-gradient(transparent 80%,#ca8b48 80% 92%,#a06430 92%),var(--storybook-landscape) center/cover;gap:5px;overflow:hidden}
+.compact-third-three .storybook-market .market-goods::before,.compact-third-three .storybook-market .market-goods::after{display:none}
+.compact-third-three .storybook-market .market-goods[data-products="1"]{grid-template-columns:minmax(0,1fr)}
+.compact-third-three .storybook-market .market-goods[data-products="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.compact-third-three .storybook-market .market-goods li{width:100%;height:100%;max-width:none;min-height:0;padding:1px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;box-shadow:none;border-radius:0}
+.compact-third-three .storybook-market .market-product{width:95%;height:65%;min-height:0;display:grid;place-items:center;filter:none;background:none!important}
+.compact-third-three .storybook-market .market-product-art{width:100%;height:100%;max-height:160px;object-fit:contain;filter:drop-shadow(0 3px 4px #69432170)}
+.compact-third-three .storybook-market .market-goods strong{font:950 clamp(12px,3.4vw,16px)/1 'Nunito Variable',sans-serif;background:#fff2c7;color:#335137;padding:3px 7px;border-radius:8px}
+.compact-third-three .storybook-market .market-goods small{font:950 clamp(15px,4.5vw,24px)/1 'Nunito Variable',sans-serif;padding:4px 8px;color:#583819;border:2px solid #c59a57;border-radius:10px;background:linear-gradient(#fff4c9,#f2d89d);box-shadow:inset 0 0 0 2px #fff7dc,0 2px #a77a3f}
+.compact-third-three .storybook-market .market-coins{order:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row;grid-auto-columns:auto;gap:7px 10px;width:100%;max-width:395px;padding:0;align-items:center;justify-content:center}
+.compact-third-three .storybook-market .market-coin{width:100%;height:auto;max-width:none;min-height:0;aspect-ratio:1.45;display:grid;place-items:center;border:2px solid #c5b07a;border-radius:12px;background:linear-gradient(#fffbe4,#f1e0af);box-shadow:inset 0 0 0 2px #fff7da,0 3px #b19d67}
+.compact-third-three .storybook-market .market-coin[aria-pressed=true]{border:2px solid #5b965a;background:linear-gradient(#e9f1c8,#cfe2a3);box-shadow:inset 0 0 0 2px #f4fad6,0 3px #789956}
+.compact-third-three .storybook-market .market-coin .market-money-face{max-width:62px;width:65%;aspect-ratio:1;min-width:0;font-size:clamp(16px,4.5vw,24px);line-height:1}
+.compact-third-three .storybook-market .market-coin.market-banknote .market-money-face{width:88%;max-width:none;aspect-ratio:1.8}
+.compact-third-three .storybook-market .market-coin.market-cents .market-money-face{width:55%;max-width:58px}
+.compact-third-three .storybook-market .market-tray{order:3;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:73px;width:min(78%,310px);margin:7px auto 0!important;padding:13px 10px 8px;border:4px double #f2bf6e;border-radius:26px 26px 37px 37px;color:#fff2cf;background:repeating-linear-gradient(3deg,#3b21130b 0 1px,transparent 1px 5px),radial-gradient(ellipse at 42% 25%,#8d5030,#4c2819);box-shadow:inset 0 0 0 2px #8f542b,inset 0 0 9px #2c160e,0 3px #965b2c}
+.compact-third-three .storybook-market .market-tray::before{content:'';position:absolute;width:18px;height:12px;top:-15px;left:calc(50% - 9px);background:radial-gradient(circle at 30% 35%,#fff5b2,#c89934 65%);border:1px solid #a17326;border-radius:50%;box-shadow:11px 0 #b88c32,-11px 0 #b88c32}
+.compact-third-three .storybook-market .market-tray>span{font-size:13px;font-weight:900;color:#ffe9b7}
+.compact-third-three .storybook-market .market-total{font:950 clamp(21px,6vw,29px)/1 'Nunito Variable',sans-serif;color:#fff6d4}
+.compact-third-three .storybook-market .market-breakdown:not([hidden]){font-size:clamp(10px,2.8vw,12px);max-width:100%;line-height:1.1;color:#ffdd9c}
+.compact-third-three .storybook-market .chapter-feedback{order:4;align-self:stretch}
+.compact-third-three .storybook-market .storybook-actions{order:5;align-self:stretch}
+.compact-third-three .storybook-market .market-coin:active{transform:translateY(2px)}
+/* Formes: real template and selected piece, both independent and proportionate; turn either way. */
+.compact-third-three .storybook-shapes .invention-workshop{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px}
+.compact-third-three .storybook-shapes .storybook-steps{margin:0!important;padding:0!important;height:auto;min-height:0;gap:5px}
+.compact-third-three .storybook-shapes .storybook-steps span{width:23px;height:23px;min-width:0;min-height:0;font-size:12px;line-height:1}
+.compact-third-three .storybook-shapes .workshop-mission{display:block;width:100%;text-align:center;min-height:0;background:#e4ebcb!important;border-color:#bfd2a7;padding:6px 8px;margin:0}
+.compact-third-three .storybook-shapes .workshop-mission .chapter-sprite{display:none}
+.compact-third-three .storybook-shapes .workshop-mission strong{font:950 clamp(13px,3.8vw,18px)/1.13 'Nunito Variable',sans-serif;color:#244c31}
+.compact-third-three .storybook-shapes .workshop-mission p{margin:2px 0 0;font:800 clamp(11px,3.1vw,14px)/1.1 'Nunito Variable',sans-serif;color:#3f5b39}
+.compact-third-three .storybook-shapes .shape-workbench{display:block;flex:none;width:100%;min-height:0;padding:0;border:0;background:none;box-shadow:none}
+.compact-third-three .storybook-shapes .workbench{display:flex!important;flex-direction:column;align-items:center;gap:7px;width:100%;min-height:0;container-type:normal;margin:0}
+.compact-third-three .storybook-shapes .workbench>div{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;padding:0;gap:2px;border:0;background:none;box-shadow:none}
+.compact-third-three .storybook-shapes .workbench>div>span{font:900 12px/1 'Nunito Variable',sans-serif;color:#4f6440;background:none;margin:0;padding:1px 5px}
+.compact-third-three .storybook-shapes .workbench .template{width:100%;max-width:410px;aspect-ratio:1.66;border:5px double #f0bf77;border-radius:17px;padding:7px;background:repeating-linear-gradient(2deg,#ab76261c 0 1px,transparent 1px 6px),linear-gradient(145deg,#edb676,#ba7640);box-shadow:inset 0 0 0 2px #9f602f,0 3px #956137,0 5px 6px #8c62345a}
+.compact-third-three .storybook-shapes .workbench .template>span{color:#583716;background:#f8dca6bb;border-radius:999px;padding:3px 8px}
+.compact-third-three .storybook-shapes .workbench .template svg{display:block;height:82%;width:auto;max-width:85%;max-height:155px;fill:#5a351d;stroke:#e6b16b;stroke-width:2.5;filter:drop-shadow(1px 2px 1px #7f4922)}
+.compact-third-three .storybook-shapes .workbench .wood-piece{width:100%;min-height:0}
+.compact-third-three .storybook-shapes .piece-controls{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;justify-items:center;gap:8px;width:100%;max-width:300px;min-height:0}
+.compact-third-three .storybook-shapes .piece-turn{display:grid;place-items:center;min-height:0;width:100%;height:auto;aspect-ratio:1.55;border:0;background:none;box-shadow:none;padding:0;overflow:visible}
+.compact-third-three .storybook-shapes .piece-turn .turn-cue{display:none!important}
+.compact-third-three .storybook-shapes .piece-preview{display:grid;place-items:center;width:100%;height:auto;max-width:120px;aspect-ratio:1;border:0}
+.compact-third-three .storybook-shapes .piece-preview:empty{aspect-ratio:1;max-width:78px;background:#eee3bc;border:2px dashed #b7ad80;border-radius:14px}
+.compact-third-three .storybook-shapes .workbench .piece-preview svg{width:100%;height:auto;max-width:118px;fill:#7bb342;stroke:#376c36;stroke-width:3;filter:drop-shadow(0 3px 1px #3775306e)}
+.compact-third-three .storybook-shapes .piece-rotate-back,.compact-third-three .storybook-shapes .piece-rotate-forward{display:grid;place-items:center;width:44px;height:44px;min-height:0;padding:0;border:2px solid #beaa69;border-radius:999px;background:linear-gradient(#fff8d8,#ead6a1);box-shadow:inset 0 0 0 2px #fff1cc,0 3px #a88d4f;color:#285437;font:950 30px/1 'Nunito Variable',sans-serif}
+.compact-third-three .storybook-shapes .piece-rotate-back:disabled,.compact-third-three .storybook-shapes .piece-rotate-forward:disabled{opacity:.5}
+.compact-third-three .storybook-shapes .chapter-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;flex:none;width:100%;margin:0}
+.compact-third-three .storybook-shapes .chapter-options button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;padding:3px 2px;border:2px solid #c9b277;border-radius:12px;background:linear-gradient(#fffbe4,#f2e3b2);box-shadow:inset 0 0 0 2px #fff6db,0 2px #af9a63;color:#345333;font-weight:900;font-size:clamp(10px,3vw,13px)}
+.compact-third-three .storybook-shapes .chapter-options button[aria-pressed=true]{background:linear-gradient(#e5f1c7,#cbe2a2);border-color:#5a9655;box-shadow:inset 0 0 0 2px #f3fad8,0 2px #648c50}
+.compact-third-three .storybook-shapes .chapter-options svg{width:38px;height:38px;fill:#95c75d;stroke:#426d2d;stroke-width:3}
+.compact-third-three .storybook-shapes .shape-help{justify-content:center;width:100%;margin:0;padding:0}
+.compact-third-three .storybook-shapes .turn-guide{font-size:clamp(11px,3vw,14px);line-height:1.08;text-align:center;color:#435b3a}
+.compact-third-three .storybook-shapes .storybook-actions{align-self:stretch}
+@media(min-height:651px) and (orientation:portrait){
+ .compact-third-three .storybook-share .cave-share{justify-content:space-between}
+ .compact-third-three .storybook-share .share-lanterns{margin:auto 0;max-width:390px}
+ .compact-third-three .storybook-share .share-actions{margin-top:0!important}
+ .compact-third-three .storybook-market .forest-market{justify-content:space-between;gap:8px}
+ .compact-third-three .storybook-market .storybook-actions{margin-top:0!important}
+ .compact-third-three .storybook-shapes .invention-workshop{justify-content:space-between}
+}
+@media(max-height:650px) and (orientation:portrait){
+ .game .panel.compact-challenge.compact-third-three{--compact-bar:35px;padding:calc(var(--compact-bar) + 15px) 9px 8px!important}
+ .game .panel.compact-challenge.compact-third-three.compact-next-three{--compact-bar:42px!important}
+ .compact-third-three .native-storybook .storybook-header{min-height:34px}
+ .compact-third-three .native-storybook .storybook-icon{width:34px!important;font-size:20px!important}
+ .compact-third-three .native-storybook .storybook-header h2{font-size:19px!important}
+ .compact-third-three .native-storybook .challenge-prize{margin:2px auto 0!important}
+ .compact-third-three .native-storybook .answer-seal{min-height:44px!important}
+ .compact-third-three .storybook-share .cave-share{gap:5px}
+ .compact-third-three .storybook-share .share-lanterns{gap:12px}
+ .compact-third-three .storybook-share .share-lantern{aspect-ratio:1.05}
+ .compact-third-three .storybook-share .share-lantern strong{font-size:10px}
+ .compact-third-three .storybook-share .share-lantern b{font-size:15px;padding:3px 8px}
+ .compact-third-three .storybook-share .share-bugs{gap:3px;padding:4px 5px}
+ .compact-third-three .storybook-share .share-bug{max-height:48px}
+ .compact-third-three .storybook-market .forest-market{gap:5px}
+ .compact-third-three .storybook-market .market-goods{aspect-ratio:1.85}
+ .compact-third-three .storybook-market .market-product-art{max-height:87px}
+ .compact-third-three .storybook-market .market-coins{gap:5px 6px}
+ .compact-third-three .storybook-market .market-coin{aspect-ratio:1.75}
+ .compact-third-three .storybook-market .market-coin .market-money-face{max-width:45px;font-size:16px}
+ .compact-third-three .storybook-market .market-tray{min-height:54px;margin-top:5px!important;padding:5px 8px}
+ .compact-third-three .storybook-market .market-total{font-size:20px}
+ .compact-third-three .storybook-market .market-goods strong{font-size:11px;padding:2px 4px}
+ .compact-third-three .storybook-market .market-goods small{font-size:15px;padding:3px 5px}
+ .compact-third-three .storybook-shapes .invention-workshop{gap:4px}
+ .compact-third-three .storybook-shapes .workbench .template{aspect-ratio:2.08}
+ .compact-third-three .storybook-shapes .workbench .template svg{max-height:92px}
+ .compact-third-three .storybook-shapes .piece-controls{grid-template-columns:36px minmax(0,1fr) 36px;max-width:220px;gap:5px}
+ .compact-third-three .storybook-shapes .piece-turn{aspect-ratio:1.85}
+ .compact-third-three .storybook-shapes .piece-preview{max-width:75px}
+ .compact-third-three .storybook-shapes .piece-preview svg{max-width:75px}
+ .compact-third-three .storybook-shapes .piece-rotate-back,.compact-third-three .storybook-shapes .piece-rotate-forward{width:36px;height:36px;font-size:24px}
+ .compact-third-three .storybook-shapes .chapter-options button{min-height:42px;font-size:10px;padding:1px}
+ .compact-third-three .storybook-shapes .chapter-options svg{width:25px;height:25px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .game .panel.compact-challenge.compact-third-three,.game .panel.compact-challenge.compact-third-three.compact-next-three{--compact-bar:35px!important;padding:calc(var(--compact-bar) + 13px) 10px 7px!important}
+ .compact-third-three .native-storybook .storybook-header h2{font-size:20px!important}
+ .compact-third-three .native-storybook .storybook-icon{width:31px!important;font-size:20px!important}
+ .compact-third-three .native-storybook .storybook-header{min-height:34px}
+ .compact-third-three .native-storybook .answer-seal{min-height:44px!important}
+ .compact-third-three .storybook-share .cave-share,.compact-third-three .storybook-market .forest-market,.compact-third-three .storybook-shapes .invention-workshop{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;gap:4px}
+ .compact-third-three .storybook-share .cave-share>p:not(.share-guide,.share-status,.chapter-feedback),.compact-third-three .storybook-market .forest-market>p:not(.chapter-feedback){grid-column:1/-1;grid-row:1;font-size:13px!important}
+ .compact-third-three .storybook-share .share-guide{grid-column:1;grid-row:3}
+ .compact-third-three .storybook-share .share-lanterns{grid-column:1;grid-row:2;max-height:150px;aspect-ratio:2.15}
+ .compact-third-three .storybook-share .share-lantern{aspect-ratio:1.15;max-height:146px}
+ .compact-third-three .storybook-share .share-bugs{grid-column:2;grid-row:2;max-width:360px;max-height:145px;margin:0 auto}
+ .compact-third-three .storybook-share .share-bug{max-height:57px}
+ .compact-third-three .storybook-share .share-status{grid-column:2;grid-row:3}
+ .compact-third-three .storybook-share .share-actions,.compact-third-three .storybook-market .storybook-actions,.compact-third-three .storybook-shapes .storybook-actions{grid-column:1/-1;grid-row:4}
+ .compact-third-three .storybook-market .market-goods{grid-column:1;grid-row:2/4;max-height:180px;aspect-ratio:1.8}
+ .compact-third-three .storybook-market .market-product-art{max-height:105px}
+ .compact-third-three .storybook-market .market-coins{grid-column:2;grid-row:2;gap:4px;max-width:330px}
+ .compact-third-three .storybook-market .market-coin{aspect-ratio:1.85}
+ .compact-third-three .storybook-market .market-coin .market-money-face{max-width:43px;font-size:15px}
+ .compact-third-three .storybook-market .market-tray{grid-column:2;grid-row:3;min-height:48px;margin:2px auto!important;padding:5px}
+ .compact-third-three .storybook-shapes .storybook-steps{grid-column:1;grid-row:1}
+ .compact-third-three .storybook-shapes .workshop-mission{grid-column:2;grid-row:1}
+ .compact-third-three .storybook-shapes .shape-workbench{grid-column:1;grid-row:2/4}
+ .compact-third-three .storybook-shapes .workbench{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+ .compact-third-three .storybook-shapes .workbench .template{aspect-ratio:1;padding:3px;max-height:150px}
+ .compact-third-three .storybook-shapes .workbench .template svg{max-height:105px}
+ .compact-third-three .storybook-shapes .piece-controls{grid-template-columns:31px minmax(0,1fr) 31px;gap:3px}
+ .compact-third-three .storybook-shapes .piece-preview{max-width:68px}
+ .compact-third-three .storybook-shapes .piece-rotate-forward,.compact-third-three .storybook-shapes .piece-rotate-back{width:31px;height:31px;font-size:23px}
+ .compact-third-three .storybook-shapes .chapter-options{grid-column:2;grid-row:2;gap:5px}
+ .compact-third-three .storybook-shapes .shape-help{grid-column:2;grid-row:3}
+}
+/* Requested correction to the published Sudoku: complete pictures, no visible vegetable labels. */
+.compact-challenge .sudoku-tools button:not([data-index="-1"])>span{display:grid!important;place-items:center!important;flex:0 1 auto;width:100%!important;height:100%!important;min-height:0;max-height:100%;margin:0!important;overflow:visible!important;font-size:clamp(28px,9vw,54px);line-height:1}
+.compact-challenge .sudoku-tools button:not([data-index="-1"])>span>.sudoku-vegetable{width:min(97%,75px)!important;height:auto!important;max-height:100%!important;aspect-ratio:1;object-fit:contain!important;object-position:center!important}
+@media(max-height:650px) and (orientation:portrait){
+ .compact-challenge .sudoku-tools button:not([data-index="-1"])>span>.sudoku-vegetable{width:min(95%,47px)!important;height:auto!important;max-height:100%!important}
+ .compact-challenge .sudoku-tools button:not([data-index="-1"])>span{font-size:clamp(25px,8vw,40px)}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .compact-challenge .sudoku-tools button:not([data-index="-1"])>span>.sudoku-vegetable{width:min(95%,65px)!important}
+}
+/* Viewport available beneath browser chrome, without shrinking clickable controls
+   or hiding overflowing content. Prevent incidental long-press selection in play. */
+.game:has(.compact-challenge){height:100dvh;max-height:100dvh;min-height:0}
+.game .overlay:has(.compact-challenge){box-sizing:border-box;min-height:0;max-height:100dvh}
+.compact-challenge,.compact-challenge *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.compact-challenge button{touch-action:manipulation}
+.compact-challenge .spark-piece,.compact-challenge .word-tile{touch-action:none}
+.compact-challenge .sudoku-tools button:not([data-index="-1"])>span{height:clamp(35px,8.5dvh,64px)!important;width:100%!important}
+.compact-challenge .sudoku-tools button:not([data-index="-1"])>span>.sudoku-vegetable{max-width:100%!important;height:100%!important;max-height:100%!important}
+.compact-challenge .sudoku-game,.compact-challenge .sudoku-game:has(.sudoku-sizes){gap:clamp(5px,1.05dvh,10px)}
+.compact-challenge .sudoku-tools button{aspect-ratio:1.13}
+@media(min-height:651px) and (max-height:760px) and (orientation:portrait){
+ .compact-challenge.valley-sparks-panel .panel-content>h2{font-size:20px!important;min-height:38px;margin-bottom:3px}
+ .compact-challenge .valley-sparks{gap:4px}
+ .compact-challenge .spark-equation{font-size:31px;padding:3px 14px}
+ .compact-challenge .spark-prompt{font-size:13px!important;padding:4px 7px}
+ .compact-challenge .spark-lantern{height:75px}
+ .compact-challenge .spark-plaque{font-size:13px;padding:3px 8px}
+ .compact-challenge .spark-reserve,.compact-challenge .spark-tray,.compact-challenge .spark-baskets{--spark-piece-size:39px}
+ .compact-challenge .spark-reserve{padding:5px 4px}
+ .compact-challenge .spark-tray-well{aspect-ratio:3.3}
+ .compact-challenge .spark-tray-well .spark-piece{height:31px}
+ .compact-challenge .spark-tray-well .spark-fire{width:26px}
+ .compact-challenge .spark-help{font-size:11px!important}
+ .compact-challenge .sudoku-stage{max-height:calc(100dvh - 300px)}
+ .compact-challenge .sudoku-bed{width:min(100%,calc(100dvh - 300px),425px)!important}
+}
+@media(max-height:650px) and (orientation:portrait){
+ .compact-challenge .sudoku-tools button{aspect-ratio:1.42}
+ .compact-challenge .sudoku-tools button:not([data-index="-1"])>span{height:34px!important}
+ .compact-challenge .sudoku-stage{max-height:calc(100dvh - 295px)}
+ .compact-challenge .sudoku-bed{width:min(100%,calc(100dvh - 295px))!important}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .compact-third-three .storybook-shapes .shape-workbench{min-height:0}
+ .compact-third-three .storybook-shapes .workbench{max-height:155px;align-items:center}
+ .compact-third-three .storybook-shapes .piece-controls{max-height:100px;align-items:center}
+ .compact-third-three .storybook-shapes .piece-turn{aspect-ratio:auto;height:82px!important;max-height:82px;min-height:0!important}
+ .compact-third-three .storybook-shapes .piece-preview{max-height:70px}
+ .compact-challenge .sudoku-tools button{aspect-ratio:1.35}
+ .compact-challenge .sudoku-tools button:not([data-index="-1"])>span{height:38px!important}
+}
+/* A mechanical needle shows balance, never the numerical answer. */
+.compact-challenge .market-scale-game .balance-gauge{position:absolute;z-index:5;left:50%;top:1%;width:21%;max-width:84px;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 2px 2px #5a351d85)}
+.compact-challenge .market-scale-game .balance-gauge svg{width:100%;height:auto;overflow:visible}
+.compact-challenge .market-scale-game .balance-gauge .gauge-face{fill:#fff0bf;stroke:#ad7330;stroke-width:4}
+.compact-challenge .market-scale-game .balance-gauge .gauge-mark{fill:none;stroke:#805829;stroke-width:4;stroke-linecap:round}
+.compact-challenge .market-scale-game .gauge-needle{transform-origin:50px 63px;transform:rotate(var(--gauge-after));fill:#a83c31;stroke:#702b23;stroke-width:1}
+.compact-challenge .market-scale-game .is-moving .gauge-needle{animation:gauge-swing .35s ease-out both}
+@keyframes gauge-swing{from{transform:rotate(var(--gauge-before))}to{transform:rotate(var(--gauge-after))}}
+.compact-challenge .market-scale-game .balance-badge{top:0;left:3%;transform:none;max-width:36%;font-size:10px!important;white-space:normal;text-align:center;padding:2px 4px}
+@media(min-height:651px) and (max-height:760px) and (orientation:portrait){
+ .compact-challenge .sudoku-stage{max-height:calc(100dvh - 365px)}
+ .compact-challenge .sudoku-bed{width:min(100%,calc(100dvh - 365px))!important}
+ .compact-challenge .sudoku-tools button{aspect-ratio:1.32}
+ .compact-challenge .sudoku-tools button:not([data-index="-1"])>span{height:44px!important}
+ .compact-next-three .storybook-music .music-instruments{max-width:246px;gap:4px 15px}
+ .compact-next-three .storybook-music .music-instrument{aspect-ratio:1.18!important;max-height:102px!important}
+ .compact-next-three .storybook-music .music-instrument:last-child{width:calc((100% - 15px)/2)}
+ .compact-third-three .storybook-market .market-goods{aspect-ratio:1.9;max-height:185px}
+ .compact-third-three .storybook-market .market-coins{gap:4px 7px}
+ .compact-third-three .storybook-market .market-coin{aspect-ratio:1.7}
+ .compact-third-three .storybook-market .market-tray{min-height:53px;padding:5px 8px;margin-top:3px!important}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .compact-third-three .storybook-shapes .workbench{display:grid!important;grid-template-columns:1fr 1fr;align-items:center}
+ .compact-challenge .market-scale-game .balance-gauge{width:18%;max-width:65px}
+}
+@media(min-height:651px) and (max-height:760px) and (orientation:portrait){
+ .compact-challenge .sudoku-stage{max-height:calc(100dvh - 415px)}
+ .compact-challenge .sudoku-bed{width:min(100%,calc(100dvh - 415px))!important}
+ .compact-challenge .sudoku-intro,.compact-challenge .sudoku-storybook{gap:4px}
+ .compact-third-three .storybook-share .share-lanterns{aspect-ratio:2.05;max-height:178px}
+ .compact-third-three .storybook-share .share-lantern{max-height:168px}
+ .compact-third-three .storybook-share .share-bug{max-height:58px}
+ .compact-third-three .storybook-share .cave-share{gap:5px}
+}
+/* Reserve a little breathing room for a hint/feedback line even in full view. */
+.compact-third-three .storybook-share .share-lanterns{max-height:190px}
+.compact-third-three .storybook-share .share-lantern{max-height:182px}
+.compact-third-three .storybook-share .share-bug{max-height:59px}
+.compact-third-three .storybook-market .market-product{height:56%}
+.compact-third-three .storybook-market .market-product-art{max-height:122px}
+.compact-third-three .storybook-market .market-goods strong{position:relative;z-index:2}
+@media(min-height:651px) and (max-height:760px) and (orientation:portrait){
+ .compact-third-three .storybook-share .share-lanterns{max-height:150px}
+ .compact-third-three .storybook-share .share-lantern{max-height:143px}
+ .compact-third-three .storybook-share .share-bug{max-height:49px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .compact-third-three .storybook-share .share-lanterns{max-height:140px}
+ .compact-third-three .storybook-share .share-lantern{max-height:135px}
+ .compact-third-three .storybook-market .market-product-art{max-height:86px}
+}
+/* A word is read left to right as one unit. The bank retains generous,
+   multi-row targets; only the answer strip follows its true letter count. */
+.compact-next-three .word-game .word-slots{
+  grid-template-columns:repeat(var(--word-columns),minmax(0,1fr))!important;
+  grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(2px,.75vw,4px)!important;
+  max-width:100%;padding:5px!important;align-items:center
+}
+.compact-next-three .word-game .word-slots .word-slot{width:100%;min-width:0;border-radius:6px;min-height:44px!important;padding:2px 0!important;font-size:clamp(15px,4.7vw,23px)!important}
+.compact-next-three .word-game:has(.word-slot:nth-child(8)) .word-slots .word-slot{font-size:clamp(14px,4.1vw,21px)!important;border-width:1.5px}
+@media(max-height:540px) and (orientation:landscape){
+ .compact-next-three .word-game .word-slots .word-slot{min-height:40px!important}
+}
+/* Image, name and price have separate measured rows; the artwork must
+   never paint over either label on a short phone. */
+.compact-third-three .storybook-market .market-goods{align-items:stretch}
+.compact-third-three .storybook-market .market-goods li{display:grid;grid-template-rows:minmax(0,1fr) auto auto;justify-items:center;align-items:center;align-content:stretch;min-height:0;gap:3px}
+.compact-third-three .storybook-market .market-product{width:100%;height:100%;max-height:100%;min-height:0;overflow:hidden}
+.compact-third-three .storybook-market .market-product-art{width:100%;height:100%;max-width:100%;max-height:100%;min-height:0;object-fit:contain}
+.compact-third-three .storybook-market .market-goods strong,.compact-third-three .storybook-market .market-goods small{position:relative;z-index:2;max-width:100%;white-space:nowrap;line-height:1.04}
+/* A compact challenge owns its header; the underlying world HUD must vanish
+   immediately rather than momentarily painting on top during transition. */
+.game:has(.compact-challenge) .topbar{opacity:0!important;visibility:hidden!important;transition:none!important}
+/* Board and toolbox occupy different, fully measured flex rows. The board
+   border, shadow and old bottom margin can no longer overlap the toolbox. */
+.compact-challenge .sudoku-storybook{--sudoku-board-size:min(100%,calc(100dvh - 360px),360px)}
+.compact-challenge .sudoku-stage{display:flex!important;align-items:center;justify-content:center;aspect-ratio:auto!important;height:auto!important;max-height:none!important;min-height:0;padding:0 0 8px;box-sizing:border-box}
+.compact-challenge .sudoku-bed,.compact-challenge .sudoku-bed[data-size="4"]{box-sizing:border-box;width:var(--sudoku-board-size)!important;height:auto!important;aspect-ratio:1;max-width:100%;margin:0!important;flex:none;min-height:0}
+.compact-challenge .sudoku-tools{display:grid!important;grid-auto-rows:minmax(0,1fr);align-items:stretch;flex:none;min-height:0;gap:5px}
+.compact-challenge .sudoku-tools button{box-sizing:border-box;display:grid!important;grid-template-rows:minmax(0,1fr);width:100%;height:clamp(47px,7.8dvh,62px)!important;min-height:0!important;aspect-ratio:auto!important;padding:4px!important;overflow:hidden!important;align-items:center;justify-items:center;gap:0}
+.compact-challenge .sudoku-tools button:not([data-index="-1"])>span{box-sizing:border-box;display:grid!important;place-items:center;min-height:0!important;height:100%!important;width:100%!important;max-height:100%!important;margin:0!important;padding:0!important;overflow:hidden!important}
+.compact-challenge .sudoku-tools button:not([data-index="-1"])>span>.sudoku-vegetable{box-sizing:border-box;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;min-height:0!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;filter:none}
+.compact-challenge .sudoku-tools button[data-index="-1"]{grid-template-rows:minmax(0,1fr) auto;font-size:10px}
+.compact-challenge .sudoku-tools button[data-index="-1"]>span{height:100%!important;min-height:0!important}
+@media(max-height:650px) and (orientation:portrait){
+ .compact-challenge .sudoku-storybook{--sudoku-board-size:min(100%,calc(100dvh - 335px),300px)}
+ .compact-challenge .sudoku-tools button{height:47px!important}
+}
+@media(min-height:651px) and (max-height:760px) and (orientation:portrait){
+ .compact-challenge .sudoku-storybook{--sudoku-board-size:min(100%,calc(100dvh - 405px),320px)}
+ .compact-challenge .sudoku-tools button{height:52px!important}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .compact-challenge .sudoku-storybook{--sudoku-board-size:min(100%,calc(100dvh - 154px),300px)}
+ .compact-challenge .sudoku-stage{padding-bottom:4px}
+ .compact-challenge .sudoku-tools button{height:47px!important}
+}
+@media(min-height:761px) and (orientation:portrait){
+ .compact-challenge .sudoku-storybook{--sudoku-board-size:min(100%,calc(100dvh - 360px),335px)}
+}
+
+/* Enhanced original storybook art: assets are independent WebP illustrations,
+   not baked UI. Every label, selectable piece, target, total and button stays live. */
+.compact-third-three .native-storybook{gap:5px!important}
+.compact-third-three .native-storybook .challenge-prize{max-height:19px;margin:1px auto 0!important}
+.compact-third-three .native-storybook .storybook-header{background:linear-gradient(180deg,#fff9e6,#f9edcd);border:0;border-bottom:1px solid #dac38b;border-radius:12px;padding:3px 4px}
+.compact-third-three .native-storybook .compact-hint{border:2px solid #d0aa5f;border-radius:12px;background:linear-gradient(#fff9dd,#ecd7a2);box-shadow:inset 0 1px 2px #fff7d9,0 1px 2px #caa05c;color:#244a2a}
+.compact-third-three .native-storybook .answer-seal{border:2px solid #d3b46d!important;background:linear-gradient(180deg,#3b805e,#1c503b 58%,#123b2c)!important;box-shadow:inset 0 0 0 1.5px #b5c492,0 3px 0 #8e6d3e,0 4px 5px #674a2c39!important}
+.compact-third-three .native-storybook .answer-seal:disabled{background:linear-gradient(#9fb398,#729274)!important;color:#fff9de!important;opacity:1!important;filter:none!important}
+.compact-third-three .native-storybook .answer-seal .seal-label{font-size:clamp(16px,5vw,24px)!important}
+/* Share: rounded, lightly tinted glass lanterns, hot golden firefly bodies
+   and a wooden shelf. Count stays separate from the art and is never obscured. */
+.compact-third-three .storybook-share .share-lanterns{position:relative;isolation:isolate;gap:8px;padding:0 6px 6px;border-radius:13px;background:none!important;max-height:208px;margin:0 auto}
+.compact-third-three .storybook-share .share-lanterns::before{content:'';position:absolute;inset:auto 0 0;height:26px;z-index:-1;background:linear-gradient(0deg,#ad713756,#f1bd76a0 60%,transparent),var(--reptes-wood) center/cover;border-radius:4px 4px 10px 10px;box-shadow:0 2px 3px #8f6338}
+.compact-third-three .storybook-share .share-lantern{max-height:203px;aspect-ratio:.86;border:2px solid transparent!important;outline:none!important;box-shadow:none!important;padding:2px 2px 0;justify-content:flex-end;gap:1px}
+.compact-third-three .storybook-share .share-lantern::before{inset:0 0 18px;background:var(--reptes-jar-blue) center bottom/contain no-repeat;z-index:-1;filter:drop-shadow(0 3px 3px #6c4a2770)}
+.compact-third-three .storybook-share .share-lantern.pink::before{background-image:var(--reptes-jar-pink)}
+.compact-third-three .storybook-share .share-lantern::after{display:none!important}
+.compact-third-three .storybook-share .share-lantern[aria-pressed=true]{background:radial-gradient(ellipse,#d8e6b07d,transparent 71%)!important;border-color:#789d67!important;box-shadow:inset 0 0 0 1px #e1efc9!important}
+.compact-third-three .storybook-share .share-lantern strong{font-size:11px;font-weight:900;background:#fff2ceee;padding:2px 5px;line-height:1;border:1px solid #cdae6d;z-index:3}
+.compact-third-three .storybook-share .share-lantern b{font-size:clamp(17px,5.2vw,24px);padding:3px 13px;border:2px solid #d9b359;background:linear-gradient(#fffadf,#efd08a);min-width:76px;box-shadow:inset 0 0 0 1px #fff7d0,0 2px 2px #94682e90;border-radius:18px}
+.compact-third-three .storybook-share .share-jar-lights{position:absolute!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));place-items:center;gap:0;inset:auto 27% 28% 27%;height:28%;z-index:1;pointer-events:none}
+.compact-third-three .storybook-share .share-jar-lights i{display:block;width:100%;aspect-ratio:1;background:var(--reptes-firefly) center/contain no-repeat;filter:drop-shadow(0 0 5px #ffbd24)}
+.compact-third-three .storybook-share .share-bugs{padding:9px 8px;gap:5px;border:4px double #f2c56f;border-radius:19px;background:linear-gradient(#60351322,#2c130958),var(--reptes-dark-wood) center/cover;box-shadow:inset 0 0 9px #2c1109aa,0 3px 3px #926032ae}
+.compact-third-three .storybook-share .share-bug{background:var(--reptes-firefly) center/89% 89% no-repeat;border-radius:10px;padding:0;max-height:65px;filter:drop-shadow(0 0 5px #ffba2455)}
+.compact-third-three .storybook-share .share-bug .firefly{visibility:hidden}
+.compact-third-three .storybook-share .share-bug.in-blue,.compact-third-three .storybook-share .share-bug.in-pink{background-image:var(--reptes-firefly);background-position:center;background-size:75% 75%;background-repeat:no-repeat;filter:none;opacity:.65}
+.compact-third-three .storybook-share .share-bug.in-blue{border:2px solid #b5d5df;background-color:#549ebc5c}
+.compact-third-three .storybook-share .share-bug.in-pink{border:2px solid #ffd1ed;background-color:#ad6d9862}
+.compact-third-three .storybook-share .share-status{font-size:clamp(11px,3vw,13px)!important}
+/* Coin insets use engraved artwork under live numbers. Banknotes keep their
+   distinct rectangular affordance, not falsely rendered as coins. */
+.compact-third-three .storybook-market .market-goods{background:var(--reptes-stall) center 63%/cover no-repeat;aspect-ratio:1.55;border:1px solid #c6ab70;padding:10px 9px 9px;box-shadow:inset 0 0 0 1px #f7e7b6,0 2px 3px #9a6d3d45}
+.compact-third-three .storybook-market .market-product-art{filter:drop-shadow(0 4px 2px #5634128c)}
+.compact-third-three .storybook-market .market-goods strong{background:#fff4d8de;border:1px solid #c9a96f;padding:3px 7px;line-height:1}
+.compact-third-three .storybook-market .market-goods small{border:2px solid #b78342;background:linear-gradient(#fff6d2,#f4d791);box-shadow:0 2px 2px #70401c55;font-weight:950}
+.compact-third-three .storybook-market .market-coin{border:1.5px solid #c5b07a;box-shadow:inset 0 0 0 2px #fff7dc,0 2px 2px #ad945a80;aspect-ratio:1.7;border-radius:11px}
+.compact-third-three .storybook-market .market-coin:not(.market-banknote) .market-money-face{display:grid;place-items:center;background:var(--reptes-coin) center/contain no-repeat!important;border:0!important;box-shadow:none!important;filter:drop-shadow(0 3px 2px #885c2a70);width:80%;max-width:65px;aspect-ratio:1;overflow:visible}
+.compact-third-three .storybook-market .market-coin:not(.market-banknote) .market-money-face>span{font:950 clamp(16px,4.7vw,23px)/1 'Nunito Variable',sans-serif;color:#50290f;text-shadow:0 1px #fbd48d}
+.compact-third-three .storybook-market .market-cents[data-amount="10"] .market-money-face{filter:sepia(.4) saturate(.8) hue-rotate(-18deg) drop-shadow(0 3px 2px #885c2a70)}
+.compact-third-three .storybook-market .market-euros .market-money-face{filter:saturate(.7) drop-shadow(0 3px 2px #885c2a70)}
+.compact-third-three .storybook-market .market-euros .market-money-face>span{background:radial-gradient(#fff3c8,#bfc3ad);border:1px solid #d9d8bb;border-radius:50%;width:43%;aspect-ratio:1;display:grid;place-items:center;line-height:.9;box-shadow:inset 0 1px 2px #fffbe6;font-size:clamp(13px,3.8vw,20px)}
+.compact-third-three .storybook-market .market-euros .market-money-face small{display:inline;font-size:.55em}
+.compact-third-three .storybook-market .market-coin[aria-pressed=true]{border:2px solid #64975a;background:linear-gradient(#e9f1c8,#cfe2a3)}
+.compact-third-three .storybook-market .market-tray{position:relative;background:var(--reptes-purse) center/100% 100% no-repeat!important;box-shadow:none!important;border:0!important;width:min(78%,255px);min-height:0;aspect-ratio:2.55;padding:22% 10px 7px;justify-content:center;isolation:isolate;margin:2px auto 0!important}
+.compact-third-three .storybook-market .market-tray::before{display:none}
+.compact-third-three .storybook-market .market-tray>span{font-size:11px;line-height:1;color:#ffe9b7;text-shadow:0 1px #4e2913}
+.compact-third-three .storybook-market .market-total{font-size:clamp(20px,5.8vw,30px);color:#fff4d1;text-shadow:0 2px #321507;line-height:1}
+.compact-third-three .storybook-market .market-breakdown:not([hidden]){font-size:10px;line-height:1.05;color:#fff0bd;max-width:82%}
+/* Actual geometries, made of wood: board is separately illustrated; SVG hole
+   and bevel material rotate with the puzzle state rather than a static image. */
+.compact-third-three .storybook-shapes .workbench .template{border:none;background:var(--reptes-bench) center/100% 100% no-repeat;box-shadow:none;aspect-ratio:1.44;padding:11px 20px;position:relative;filter:drop-shadow(0 3px 3px #78441466)}
+.compact-third-three .storybook-shapes .workbench .template>span{font-size:11px;background:#ffe4b2b0;position:relative;padding:2px 7px}
+.compact-third-three .storybook-shapes .workbench .template svg.shape-slot-art{height:88%;width:auto;max-height:180px;max-width:82%;fill:initial;stroke:none;filter:none}
+.compact-third-three .storybook-shapes .workbench .piece-preview svg.shape-wood-art{fill:initial;stroke:none;max-width:140px;filter:drop-shadow(0 3px 2px #4b47259c)}
+.compact-third-three .storybook-shapes .piece-preview{max-width:135px}
+.compact-third-three .storybook-shapes .piece-rotate-back,.compact-third-three .storybook-shapes .piece-rotate-forward{border:2px solid #d0b779;background:linear-gradient(#fffae5,#f0d7a1);box-shadow:inset 0 0 0 2px #fff4d7,0 3px 2px #bc9a60;filter:drop-shadow(0 1px 1px #a3814f55)}
+@media(max-height:760px) and (orientation:portrait){
+ .compact-third-three .storybook-share .share-lanterns{max-height:163px}
+ .compact-third-three .storybook-share .share-lantern{max-height:155px}
+ .compact-third-three .storybook-share .share-bug{max-height:51px}
+ .compact-third-three .storybook-market .market-goods{aspect-ratio:1.86;padding:5px 8px 7px}
+ .compact-third-three .storybook-market .market-tray{width:min(70%,215px);aspect-ratio:2.65;padding:17% 8px 5px}
+ .compact-third-three .storybook-market .market-coin:not(.market-banknote) .market-money-face{max-width:45px}
+ .compact-third-three .storybook-shapes .workbench .template{aspect-ratio:1.9;padding:6px 14px}
+ .compact-third-three .storybook-shapes .workbench .template svg.shape-slot-art{max-height:110px}
+ .compact-third-three .storybook-shapes .piece-preview{max-width:95px}
+}
+@media(max-height:650px) and (orientation:portrait){
+ .compact-third-three .storybook-share .share-lanterns{max-height:141px}
+ .compact-third-three .storybook-share .share-lantern{max-height:135px}
+ .compact-third-three .storybook-share .share-bug{max-height:42px}
+ .compact-third-three .storybook-market .market-tray{width:min(65%,188px);padding:15% 7px 4px}
+ .compact-third-three .storybook-market .market-coin:not(.market-banknote) .market-money-face{max-width:40px}
+ .compact-third-three .storybook-shapes .workbench .template{aspect-ratio:2.1}
+ .compact-third-three .storybook-shapes .workbench .template svg.shape-slot-art{max-height:90px}
+ .compact-third-three .storybook-shapes .piece-preview{max-width:83px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .compact-third-three .storybook-share .share-lanterns{max-height:140px}
+ .compact-third-three .storybook-share .share-lantern{max-height:133px}
+ .compact-third-three .storybook-share .share-bug{max-height:53px}
+ .compact-third-three .storybook-market .market-tray{width:min(70%,195px);aspect-ratio:2.85;padding:11% 8px 4px}
+ .compact-third-three .storybook-market .market-goods{aspect-ratio:1.9;max-height:177px;padding:5px}
+ .compact-third-three .storybook-shapes .workbench .template{aspect-ratio:1.12;max-height:149px;padding:5px}
+ .compact-third-three .storybook-shapes .workbench .template svg.shape-slot-art{max-height:100px}
+ .compact-third-three .storybook-shapes .piece-preview{max-width:73px}
+}
+.compact-third-three .storybook-market .market-tray{padding:clamp(23px,3.8dvh,35px) 9px 5px}
+@media(max-height:760px) and (orientation:portrait){.compact-third-three .storybook-market .market-tray{padding:23px 7px 4px}}
+@media(max-height:650px) and (orientation:portrait){.compact-third-three .storybook-market .market-tray{padding:18px 6px 3px}}
+@media(max-height:540px) and (orientation:landscape){.compact-third-three .storybook-market .market-tray{padding:18px 6px 3px}}
+/* Avoid warping the actual art in narrow viewports. The board corners retain
+   their painted motifs via a nine-slice frame while the center wood can grow. */
+.compact-third-three .storybook-shapes .workbench .template{background:none;position:relative;box-sizing:border-box;border:32px solid transparent;border-image:var(--reptes-bench) 28% fill stretch;padding:0;aspect-ratio:1.42;max-width:360px}
+.compact-third-three .storybook-shapes .workbench .template>span{position:absolute;top:-19px;left:50%;transform:translateX(-50%);z-index:2}
+.compact-third-three .storybook-shapes .workbench .template svg.shape-slot-art{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:calc(100% + 28px);width:auto;max-height:200px;max-width:83%;overflow:visible}
+.compact-third-three .storybook-market .market-goods{aspect-ratio:1.75}
+.compact-third-three .storybook-market .market-coin{aspect-ratio:1.85}
+.compact-third-three .storybook-market .market-tray{width:min(55%,196px);aspect-ratio:1.55;background-size:contain!important;padding:clamp(23px,3.8dvh,35px) 7px 5px}
+@media(min-height:651px) and (max-height:760px) and (orientation:portrait){
+ .compact-third-three .storybook-market .market-goods{aspect-ratio:2}
+ .compact-third-three .storybook-market .market-tray{width:min(47%,164px);aspect-ratio:1.6;padding:25px 6px 6px}
+ .compact-third-three .storybook-shapes .workbench .template{aspect-ratio:1.75;border-width:28px}
+}
+@media(max-height:650px) and (orientation:portrait){
+ .compact-third-three .storybook-market .market-goods{aspect-ratio:2.1}
+ .compact-third-three .storybook-market .market-tray{width:min(46%,142px);aspect-ratio:1.6;padding:20px 6px 6px}
+ .compact-third-three .storybook-market .market-total{font-size:18px}
+ .compact-third-three .storybook-market .market-breakdown:not([hidden]){font-size:9px}
+ .compact-third-three .storybook-shapes .workbench .template{aspect-ratio:2;border-width:25px}
+ .compact-third-three .storybook-shapes .workbench .template>span{top:-15px}
+ .compact-third-three .storybook-shapes .workbench .template svg.shape-slot-art{height:calc(100% + 25px);max-height:105px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .compact-third-three .storybook-market .market-goods{aspect-ratio:1.85}
+ .compact-third-three .storybook-market .market-tray{width:min(55%,143px);aspect-ratio:1.65;padding:20px 6px 5px}
+ .compact-third-three .storybook-shapes .workbench .template{aspect-ratio:1.18;border-width:22px}
+ .compact-third-three .storybook-shapes .workbench .template>span{top:-15px}
+ .compact-third-three .storybook-shapes .workbench .template svg.shape-slot-art{max-height:107px}
+}
+/* Natural sprite ratios, with generous tap boxes independent of illustration shape. */
+.compact-third-three .storybook-share .storybook-header h2{font-size:clamp(17px,5.05vw,23px)!important;white-space:nowrap}
+.compact-third-three .storybook-share .share-bug{justify-self:center;width:min(100%,65px);height:clamp(44px,7.1dvh,65px);max-height:none;aspect-ratio:1;background-size:contain!important}
+.compact-third-three .storybook-share .share-bug.in-blue,.compact-third-three .storybook-share .share-bug.in-pink{background-size:contain!important}
+.compact-third-three .storybook-market .market-euros .market-money-face>span{display:flex;align-items:center;justify-content:center;gap:0;white-space:nowrap;width:48%;aspect-ratio:1;font-size:clamp(13px,3.8vw,20px)}
+.compact-third-three .storybook-market .market-euros .market-money-face>span>small{font-size:.55em;display:inline}
+.compact-third-three .storybook-shapes .storybook-icon{font-size:0!important;position:relative}
+.compact-third-three .storybook-shapes .storybook-icon::before{content:'↻';display:grid;place-items:center;position:absolute;inset:0;color:#6b9b48;font:950 clamp(28px,8vw,37px)/1 'Nunito Variable',sans-serif}
+.compact-third-three .storybook-shapes .invention-workshop{gap:5px!important;justify-content:space-between}
+.compact-third-three .storybook-shapes .storybook-header,.compact-third-three .storybook-shapes .storybook-steps,.compact-third-three .storybook-shapes .workshop-mission,.compact-third-three .storybook-shapes .shape-workbench,.compact-third-three .storybook-shapes .chapter-options,.compact-third-three .storybook-shapes .shape-help{flex:none!important;min-height:max-content}
+.compact-third-three .storybook-shapes .storybook-steps{min-height:23px}
+.compact-third-three .storybook-shapes .workshop-mission{min-height:31px;padding:5px 8px;display:grid;place-items:center}
+.compact-third-three .storybook-shapes .workbench .template{aspect-ratio:1.55}
+.compact-third-three .storybook-shapes .workbench .template svg.shape-slot-art{height:calc(100% + 33px);max-height:200px}
+@media(min-height:651px) and (max-height:760px) and (orientation:portrait){
+ .compact-third-three .storybook-shapes .workbench .template{aspect-ratio:1.85}
+ .compact-third-three .storybook-share .share-bug{height:48px;width:min(100%,48px)}
+}
+@media(max-height:650px) and (orientation:portrait){
+ .compact-third-three .storybook-share .share-bug{height:44px;width:min(100%,44px)}
+ .compact-third-three .storybook-shapes .workbench .template{aspect-ratio:2}
+ .compact-third-three .storybook-shapes .workshop-mission{min-height:28px;padding:4px 5px}
+ .compact-third-three .storybook-shapes .workbench .template svg.shape-slot-art{max-height:105px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .compact-third-three .storybook-share .share-bug{height:44px;width:min(100%,44px)}
+ .compact-third-three .storybook-shapes .workbench .template{aspect-ratio:1.18}
+ .compact-third-three .storybook-shapes .workbench .template svg.shape-slot-art{max-height:107px}
+}
+.compact-third-three .storybook-shapes .workbench .template .shape-slot-art path{stroke-dasharray:none!important;stroke-linecap:round;stroke-linejoin:round}
+.compact-third-three .storybook-shapes .workshop-mission strong{text-align:center;width:100%}
+@media(min-height:761px) and (orientation:portrait){
+ .compact-third-three .storybook-share .share-bug{height:74px;width:min(100%,74px)}
+ .compact-third-three .storybook-share .share-bugs{padding:10px 11px;gap:7px}
+}
+@media(min-height:651px) and (max-height:760px) and (orientation:portrait){
+ .compact-third-three .storybook-shapes .workbench .template{aspect-ratio:2.06}
+}
+/* The wooden counter actually meets the fruit, with a warm contact shadow.
+   Make the illustrated purse slightly more prominent while keeping its native ratio. */
+.compact-third-three .storybook-market .market-goods{background-position:center bottom}
+.compact-third-three .storybook-market .market-product{position:relative;place-items:end center;overflow:visible}
+.compact-third-three .storybook-market .market-product::before{content:'';position:absolute;z-index:0;left:28%;right:28%;bottom:0;height:9px;pointer-events:none;background:radial-gradient(ellipse,#55301480 0,#5530142e 46%,transparent 73%)}
+.compact-third-three .storybook-market .market-product-art{position:relative;z-index:1;transform:translateY(3px)}
+@media(orientation:portrait){
+ .compact-third-three .storybook-market .market-tray{width:min(65%,225px);aspect-ratio:1.55;padding:clamp(25px,4.2dvh,38px) 7px 5px}
+}
+@media(min-height:651px) and (max-height:760px) and (orientation:portrait){
+ .compact-third-three .storybook-market .market-goods{aspect-ratio:2.1}
+ .compact-third-three .storybook-market .market-coin{aspect-ratio:1.92}
+ .compact-third-three .storybook-market .market-tray{width:min(54%,186px);aspect-ratio:1.6;padding:27px 6px 6px}
+}
+@media(max-height:650px) and (orientation:portrait){
+ .compact-third-three .storybook-market .market-goods{aspect-ratio:2.2}
+ .compact-third-three .storybook-market .market-coin{aspect-ratio:1.92}
+ .compact-third-three .storybook-market .market-tray{width:min(53%,161px);aspect-ratio:1.6;padding:24px 6px 6px}
+}

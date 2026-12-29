@@ -15,6 +15,8 @@ import './market-mission.css'
 const scaleTilt = (target: number, total: number) =>
   Math.max(-13, Math.min(13, (total - target) * 2.1))
 
+const gaugeTilt = (tilt: number) => tilt===0?0:Math.sign(tilt)*Math.max(14,Math.abs(tilt)*3)
+
 const esc = (s: string) =>
   s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 
@@ -91,10 +93,6 @@ export function mountMarketScale(
       })
       .join('')
 
-    const countSummary = order.rightFixed
-      ? `${order.rightFixed} + ${picks.reduce((a, b) => a + b, 0)} = ${rightTotal} kg`
-      : `${rightTotal} kg`
-
     host.innerHTML = `
       ${storybookTitle(order.product.icon, step===0?'Comanda de fruita':order.title, `${stage.title} · Comanda ${order.round + 1} de 3`)}
       <section class="storybook-board">
@@ -118,10 +116,13 @@ export function mountMarketScale(
         </div>
 
         <div class="balance-illustration"><div class="balance-scene ${scaleChanged ? 'is-moving' : ''} ${balanced ? 'is-balanced' : ''}" role="img"
-          aria-label="${esc(order.product.name)}: ${order.mysteryNote ? 'pes misteriós' : `${order.target} quilos`}. Plat dret: ${rightTotal} quilos. ${reading}">
+          aria-label="${esc(order.product.name)}: ${order.mysteryNote ? 'pes misteriós' : `${order.target} quilos`}. ${reading}">
           ${balanced || picks.length > 0 ? `<div class="balance-badge">${reading}</div>` : ''}
           <div class="balance-base"></div>
           <div class="balance-column"></div>
+          <div class="balance-gauge" aria-hidden="true">
+            <svg viewBox="0 0 100 76"><path class="gauge-face" d="M7 64 A44 44 0 0 1 93 64 L93 70 H7Z"/><path class="gauge-mark" d="M50 20 V32 M24 34 L32 43 M76 34 L68 43"/><g class="gauge-needle" style="--gauge-before:${gaugeTilt(previousTilt)}deg;--gauge-after:${gaugeTilt(tilt)}deg"><path d="M50 25 L55 63 H45Z"/><circle cx="50" cy="63" r="5"/></g></svg>
+          </div>
           <div class="balance-beam" style="--tilt-before:${previousTilt}deg;--tilt-after:${tilt}deg">
             <div class="balance-arm"></div>
             <div class="balance-pivot">${pivotLeafSvg}</div>
@@ -139,7 +140,7 @@ export function mountMarketScale(
         </div>
 
         <div class="balance-reading" aria-live="polite">
-          <strong>${countSummary}</strong> <span>·</span> ${picks.length}/${order.count} pesos
+          <strong>${picks.length}/${order.count} pesos</strong>
         </div></div>
 
         <div class="scale-tools">

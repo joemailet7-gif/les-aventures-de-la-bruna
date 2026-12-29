@@ -405,18 +405,20 @@
   .forest-menu .forest-sign.sign-play{--badge:34px;min-height:48px;padding:4px 12px}
   .forest-menu .forest-menu-footer{margin-top:7px;padding-top:6px}
 }
-/* En mòbils molt alts, l'art original conserva les seves proporcions i es
-   fon amb una extensió ambiental del mateix bosc, sense una franja buida ni
-   un retall dur entre la il·lustració i el pergamí. */
+/* The illustrated book joins the menu with crisp forest behind it.
+   No ambient blur: the right side of the original painting fills the margin. */
 .forest-menu .forest-menu-art-ambient{display:none}
-@media(min-height:740px) and (max-width:700px) and (orientation:portrait){
-  .forest-menu .forest-menu-layout{padding-bottom:clamp(20px,5.2dvh,46px)}
-  .forest-menu .forest-menu-art:not(.forest-menu-art-ambient){
-    height:clamp(390px,56dvh,440px);object-position:18% 48%;mask-image:linear-gradient(#000 0 78%,transparent 100%);
-  }
+@media(max-width:700px) and (orientation:portrait){
   .forest-menu .forest-menu-art-ambient{
-    display:block;z-index:-3;height:100%;object-position:18% center;
-    filter:blur(9px);opacity:.42;
+    display:block;z-index:-3;height:100%;object-position:90% center;opacity:1;filter:none;
   }
-  .forest-menu::after{background:linear-gradient(180deg,transparent 35%,#18352238 50%,#1835228c 76%,#1835228c 100%)}
+  .forest-menu .forest-menu-art:not(.forest-menu-art-ambient){
+    height:clamp(242px,59dvh,440px);object-position:18% 48%;
+    mask-image:linear-gradient(#000 0 94%,transparent 100%);
+  }
+  .forest-menu::after{background:linear-gradient(180deg,transparent 58%,#18352218 82%,#18352230 100%)}
+}
+@media(min-height:740px) and (max-width:700px) and (orientation:portrait){
+  .forest-menu .forest-menu-layout{padding-bottom:clamp(28px,calc(100dvh - 740px),95px)}
+  .forest-menu .forest-menu-art:not(.forest-menu-art-ambient){height:clamp(390px,56dvh,440px)}
 }
