@@ -21,7 +21,7 @@ export function musicPage(variant:number,length=4){
   const sequence=musicPattern(variant,length)
   return `<div class="chapter-scene cave-music"><div class="music-heading">🎵 LA COVA DELS SONS 🎵</div>
     <p>Escolta la melodia i repeteix-la tocant els cristalls en el mateix ordre.</p>
-    <button class="music-listen" type="button" data-action="music-play">▶ Escolta la melodia</button>
+    <button class="music-listen" type="button" data-action="music-play" aria-label="Escolta la melodia"><span class="music-play-icon" aria-hidden="true">▶</span><small>Escolta la melodia</small></button>
     <p class="music-instruction">Pots tornar a escoltar-la tantes vegades com vulguis.</p>
     <div class="music-instruments" role="group" aria-label="Cristalls musicals">${musicNotes.map((note,i)=>`<button type="button" class="music-instrument ${note.color}" data-action="music-note" data-value="${i}" aria-label="${note.name}"><span>${note.symbol}</span><small>${note.name}</small></button>`).join('')}</div>
     <div class="music-answer" aria-live="polite">${sequence.map(()=>'<span>·</span>').join('')}</div>

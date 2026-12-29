@@ -371,3 +371,179 @@
  .compact-challenge .market-scale-game .weight-tray{padding-inline:6%!important}
  .compact-challenge .market-scale-game .weight-button{aspect-ratio:1.38}
 }
+
+/* Pilot 2 — three native adventure templates; previously published pilots remain unaffected.
+   Actual mechanics have up to ten letter tiles, three notes, and two missing lanterns. */
+.game .panel.compact-challenge.compact-next-three{--compact-bar:54px;padding:calc(var(--compact-bar) + 21px) 13px 15px!important}
+.compact-next-three .compact-challenge-bar{background:linear-gradient(#fff9e0,#f6e3af);border:0;border-bottom:1px solid #d6bc7e;box-shadow:none;border-radius:20px 20px 0 0;grid-template-columns:40px minmax(0,1fr) auto 29px;gap:7px;top:8px;left:8px;right:8px}
+.compact-next-three .compact-challenge-bar>strong{font:700 clamp(13px,3.8vw,20px)/1.01 Fraunces,Georgia,serif;letter-spacing:-.02em;color:#303c25;white-space:normal;overflow:visible}
+.compact-next-three .compact-challenge-bar .compact-back{border:2px solid #bdab72;border-radius:11px;background:linear-gradient(#fff6d8,#ead9a6);color:#244b30;min-width:36px;width:36px;min-height:36px}
+.compact-next-three .compact-challenge-bar .compact-more{background:none;color:#214b34;min-width:27px;font-size:26px}
+.compact-next-three .compact-progress{background:linear-gradient(#3c7048,#234e36);color:#fff7d5;border:1px solid #879d64;min-width:58px;font-size:13px;padding:6px 9px;white-space:nowrap;box-shadow:inset 0 0 0 1px #b4c18c}
+.compact-next-three .compact-progress.compact-real-fraction::after{content:'';display:block;height:4px;width:100%;margin-top:4px;border-radius:9px;background:linear-gradient(90deg,#fbdca0 var(--compact-fraction),#ffffff36 var(--compact-fraction))}
+.compact-next-three .native-storybook{display:flex!important;flex-direction:column;justify-content:flex-start;min-height:0;gap:7px!important;flex:1}
+.compact-next-three .native-storybook>.chapter-scene{flex:1;min-height:0;min-width:0;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0;text-align:center;color:#284a32}
+.compact-next-three .native-storybook .storybook-header{margin:0;padding:0;gap:6px;min-height:44px}
+.compact-next-three .native-storybook .storybook-header h2{font-size:clamp(20px,5.75vw,29px)!important}
+.compact-next-three .native-storybook .storybook-icon{font:900 clamp(22px,6.6vw,31px)/1 'Nunito Variable',sans-serif!important;width:44px!important;color:#285132}
+.compact-next-three .native-storybook.storybook-pattern .storybook-icon{font-size:0!important}
+.compact-next-three .native-storybook.storybook-pattern .storybook-icon::after{background:var(--challenge-lantern) center/contain no-repeat;width:100%}
+.compact-next-three .native-storybook .challenge-prize{margin:3px auto 0!important;max-height:23px}
+.compact-next-three .native-storybook .chapter-feedback:not(:empty){border-radius:11px;background:#ffedc3;padding:4px 8px;color:#516043;font-size:clamp(11px,3.1vw,14px)!important;font-weight:800;line-height:1.13}
+.compact-next-three .native-storybook .chapter-feedback:empty{display:none!important}
+.compact-next-three .native-storybook .storybook-actions{flex:none!important;margin-top:auto!important}
+.compact-next-three .native-storybook .answer-seal{max-width:330px!important;min-height:51px!important}
+.compact-next-three .native-storybook .answer-seal .seal-label{text-shadow:none!important}
+/* Lletres — grow the actual sprite, preserve clue, order/repeated-letter identity and every tile. */
+.compact-next-three .native-storybook .word-game{display:flex!important;flex-direction:column;align-items:center;gap:12px;justify-content:flex-start}
+.compact-next-three .word-game .word-instruction{order:-2;width:100%;padding:6px 9px;margin:0!important;border:1px solid #bfd2a7;background:#e4ebcb;color:#234c31;border-radius:14px;font-weight:900;font-size:clamp(12px,3.65vw,18px);line-height:1.14}
+.compact-next-three .word-game .word-riddle{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0!important;width:100%;margin:0;background:radial-gradient(ellipse,#ffeeb3 0%,#fff2ca88 45%,transparent 73%)!important;border:0!important;box-shadow:none!important}
+.compact-next-three .word-game .word-riddle .word-picture{width:clamp(112px,56vw,225px)!important;height:auto!important;aspect-ratio:1;background-size:300% 200%;margin:0;border:0!important;box-shadow:none!important;filter:drop-shadow(0 5px 5px #71503c36)}
+.compact-next-three .word-game .word-clue{font:900 clamp(12px,3.6vw,17px)/1.13 'Nunito Variable',sans-serif;text-align:center;color:#3b4c2b;margin:0!important}
+.compact-next-three .word-game .word-slots,.compact-next-three .word-game .word-tiles{display:grid!important;grid-template-columns:repeat(var(--word-display-columns),minmax(0,1fr))!important;gap:7px;width:100%!important;max-width:420px;margin:0!important;justify-content:center}
+.compact-next-three .word-game .word-slots{padding:9px;border:3px double #f4c779;border-radius:17px;background:repeating-linear-gradient(5deg,#4b29191f 0 1px,transparent 1px 5px),linear-gradient(#925731,#61341c);box-shadow:inset 0 0 5px #472710,0 3px #8f592d}
+.compact-next-three .word-game .word-slot,.compact-next-three .word-game .word-tile{min-height:clamp(40px,7dvh,57px)!important;min-width:0;padding:3px 1px;border:2px solid #cfa660;border-radius:11px;background:linear-gradient(#fffbdf,#f3daa1);box-shadow:inset 0 0 0 2px #fff3cc,0 3px #ae7f43;color:#255333;font-size:clamp(18px,5.7vw,29px)!important;line-height:1;font-weight:1000}
+.compact-next-three .word-game .word-slot:empty{border-style:solid;background:linear-gradient(#fff8d8,#ead09b);box-shadow:inset 0 0 0 2px #fff2ca,0 2px #b28043}
+.compact-next-three .word-game .word-slot:not(:empty){background:linear-gradient(#fff8ce,#f3ce86);border-color:#ad8245}
+.compact-next-three .word-game .word-tile:disabled{opacity:.16;box-shadow:none}
+.compact-next-three .word-game .word-tile:focus-visible,.compact-next-three .word-game .word-slot:focus-visible{outline:3px solid #7bb757;outline-offset:1px}
+.compact-next-three .word-game .storybook-actions{align-self:stretch}
+/* Música — original three-note sequence, natural illustrated crystal controls. */
+.compact-next-three .storybook-music .cave-music{display:flex!important;flex-direction:column;align-items:center;gap:8px;justify-content:flex-start}
+.compact-next-three .storybook-music .cave-music::before{display:none}
+.compact-next-three .storybook-music .music-heading{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
+.compact-next-three .storybook-music .cave-music>p:not(.music-instruction,.chapter-feedback){width:100%;margin:0!important;padding:6px 8px;border:1px solid #bfd2a7;background:#e4ebcb;color:#244b30;border-radius:14px;font-size:clamp(12px,3.6vw,17px)!important;font-weight:900;line-height:1.15}
+.compact-next-three .storybook-music .music-listen{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:0;padding:0!important;border:0;background:none;box-shadow:none;color:#395435;font:900 clamp(11px,3vw,14px)/1 'Nunito Variable',sans-serif}
+.compact-next-three .storybook-music .music-listen .music-play-icon{display:grid;place-items:center;width:clamp(52px,18vw,82px);aspect-ratio:1;padding-left:4px;border:3px solid #c29a50;border-radius:50%;background:linear-gradient(#4c8953,#224e34);box-shadow:inset 0 0 0 3px #b6c980,0 3px #906437,0 7px 12px #9b723555;color:#fff4ce;font-size:clamp(29px,9vw,45px);line-height:1}
+.compact-next-three .storybook-music .music-listen:active .music-play-icon{transform:translateY(2px);box-shadow:inset 0 0 0 3px #b6c980,0 1px #906437}
+.compact-next-three .storybook-music .music-instruction{font-size:clamp(10px,2.7vw,13px)!important;margin:0!important;color:#566540!important;line-height:1.05}
+.compact-next-three .storybook-music .music-instruments{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 22px;width:100%;max-width:330px;padding:0;justify-content:center;align-items:center;margin:auto!important}
+.compact-next-three .storybook-music .music-instrument{box-sizing:border-box;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:0!important;width:100%;height:auto;aspect-ratio:1.18;padding:3px!important;border:0!important;border-radius:12px;background:radial-gradient(ellipse at 50% 45%,#fff4c4 0%,#ffe8a755 36%,transparent 72%)!important;box-shadow:none!important;overflow:visible;color:#214b34;font-weight:950}
+.compact-next-three .storybook-music .music-instrument:last-child{grid-column:1/-1;width:calc((100% - 22px)/2);justify-self:center}
+.compact-next-three .storybook-music .music-instrument::before,.compact-next-three .storybook-music .music-instrument::after{content:'';position:absolute;inset:2px 8% 15px;background:var(--challenge-crystal) center/contain no-repeat;pointer-events:none}
+.compact-next-three .storybook-music .music-instrument::after{clip-path:inset(0 0 38% 0)}
+.compact-next-three .storybook-music .music-instrument.blue::after{filter:hue-rotate(15deg) saturate(1.35)}
+.compact-next-three .storybook-music .music-instrument.purple::after{filter:hue-rotate(83deg) saturate(1.45)}
+.compact-next-three .storybook-music .music-instrument.gold::after{filter:hue-rotate(205deg) saturate(1.45)}
+.compact-next-three .storybook-music .music-instrument span{font-size:clamp(16px,5vw,25px)!important;line-height:1;position:absolute;bottom:15%;right:13%;z-index:1;filter:drop-shadow(0 2px 1px #fff7c0);opacity:.94}
+.compact-next-three .storybook-music .music-instrument small{position:relative;margin-top:auto;z-index:2;display:block;padding:2px 8px;border-radius:999px;background:#fff2c6;border:1px solid #d3b678;color:#29492c;font-weight:900;font-size:12px}
+.compact-next-three .storybook-music .music-instrument:active{transform:scale(.96);filter:brightness(1.12)}
+.compact-next-three .storybook-music .music-instrument:focus-visible{outline:2px solid #6f9c50}
+.compact-next-three .storybook-music .music-answer{width:100%;display:flex;justify-content:center;gap:5px;margin:0!important;padding:5px!important;border:1px solid #cda86d;border-radius:12px;background:#f0d7a4}
+.compact-next-three .storybook-music .music-answer span{display:grid;place-items:center;width:clamp(29px,9vw,45px);aspect-ratio:1;border:1px solid #caa36a;background:#fff7d8;border-radius:8px;font-size:clamp(16px,4.4vw,25px)}
+.compact-next-three .storybook-music .music-actions{width:100%;align-self:stretch;order:15}
+/* Patró — actual sequence has four illustrated lanterns + two empty slots, no fake answers. */
+.compact-next-three .storybook-pattern .pattern-game{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;text-align:center;color:#254b35}
+.compact-next-three .storybook-pattern .pattern-intro{width:100%;margin:0;padding:6px 8px;border:1px solid #bfd2a7;background:#e4ebcb!important;border-radius:14px;box-shadow:none}
+.compact-next-three .storybook-pattern .pattern-intro h3{display:none}
+.compact-next-three .storybook-pattern .pattern-intro p{font-size:clamp(13px,4vw,18px)!important;line-height:1.15;font-weight:950;color:#244c31;margin:0}
+.compact-next-three .storybook-pattern .pattern-line{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));width:100%;gap:3px;padding:10px 6px;margin:auto 0 4px;flex:none;min-height:0;aspect-ratio:3.0;border:4px double #f0c478;border-radius:17px;background:repeating-linear-gradient(5deg,#4b29191f 0 1px,transparent 1px 5px),linear-gradient(#925731,#61341c);box-shadow:inset 0 0 5px #472710,0 3px #8f592d}
+.compact-next-three .storybook-pattern .pattern-line .lantern,.compact-next-three .storybook-pattern .pattern-choice{position:relative;isolation:isolate;display:grid;place-items:center;align-content:center;min-width:0;width:100%;height:auto;aspect-ratio:.86;border:0;border-radius:8px;background:none!important;box-shadow:none!important;line-height:1;color:#fff1b7;overflow:hidden}
+.compact-next-three .storybook-pattern .lantern:not(.lantern-gap)::before,.compact-next-three .storybook-pattern .lantern:not(.lantern-gap)::after,.compact-next-three .storybook-pattern .pattern-choice::before,.compact-next-three .storybook-pattern .pattern-choice::after{content:'';position:absolute;inset:0;background:var(--challenge-lantern) center/contain no-repeat;z-index:-1;pointer-events:none}
+.compact-next-three .storybook-pattern :is(.lantern,.pattern-choice)::after{clip-path:polygon(25% 44%,75% 44%,69% 77%,31% 77%)}
+.compact-next-three .storybook-pattern .glow-1::after{filter:hue-rotate(57deg) saturate(1.3)}
+.compact-next-three .storybook-pattern .glow-2::after{filter:hue-rotate(160deg) saturate(1.3)}
+.compact-next-three .storybook-pattern .pattern-line .lantern svg,.compact-next-three .storybook-pattern .pattern-choice svg{position:relative;width:45%;height:auto;margin-top:24%;color:#fffbe1;stroke-width:2.6;filter:drop-shadow(0 1px 1px #37230b);z-index:1}
+.compact-next-three .storybook-pattern .pattern-line .lantern-gap{border:2px dashed #e6ba71;border-radius:10px;color:#fff3bd;background:#70431f!important;font-size:clamp(25px,6.5vw,40px);font-weight:1000;min-height:54px}
+.compact-next-three .storybook-pattern .pattern-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;width:100%;max-width:390px;margin:3px auto auto;flex:none}
+.compact-next-three .storybook-pattern .pattern-choice{border:2px solid #c7ab71;background:linear-gradient(#fffce3,#f1dba8)!important;box-shadow:inset 0 0 0 2px #fff8df,0 3px #b09a62!important;border-radius:14px;aspect-ratio:.91;min-height:0;padding:2px}
+.compact-next-three .storybook-pattern .pattern-choice::before,.compact-next-three .storybook-pattern .pattern-choice::after{inset:3% 3% 18%}
+.compact-next-three .storybook-pattern .pattern-choice svg{width:35%;margin-top:13%}
+.compact-next-three .storybook-pattern .pattern-choice span{position:absolute;bottom:5%;left:0;right:0;text-align:center;color:#315434;font:950 clamp(12px,3.4vw,16px)/1 'Nunito Variable',sans-serif}
+.compact-next-three .storybook-pattern .pattern-tip{font-size:clamp(11px,3vw,14px)!important;color:#42593a;line-height:1.15;margin:0}
+.compact-next-three .storybook-pattern .pattern-choice:active{transform:scale(.97)}
+.compact-next-three .storybook-pattern .storybook-actions{align-self:stretch}
+@media(min-height:651px) and (orientation:portrait){
+ .compact-next-three .native-storybook .word-game{justify-content:space-between;gap:9px}
+ .compact-next-three .native-storybook .word-game .storybook-actions{margin-top:0!important}
+ .compact-next-three .native-storybook .cave-music{justify-content:space-between}
+ .compact-next-three .native-storybook .pattern-game{justify-content:space-around;gap:10px}
+ .compact-next-three .native-storybook .pattern-line{margin:4px 0}
+ .compact-next-three .native-storybook .pattern-choices{margin:4px auto}
+}
+@media(max-height:650px) and (orientation:portrait){
+ .game .panel.compact-challenge.compact-next-three{--compact-bar:42px;padding:calc(var(--compact-bar) + 16px) 9px 8px!important}
+ .compact-next-three .compact-challenge-bar{top:6px;gap:5px;grid-template-columns:33px minmax(0,1fr) auto 25px}
+ .compact-next-three .compact-challenge-bar>strong{font-size:13px}
+ .compact-next-three .compact-challenge-bar .compact-back{width:31px;min-width:31px;min-height:31px}
+ .compact-next-three .compact-progress{min-width:48px;font-size:11px;padding:4px 5px}
+ .compact-next-three .native-storybook .storybook-header{min-height:34px}
+ .compact-next-three .native-storybook .storybook-icon{width:34px!important;font-size:20px!important}
+ .compact-next-three .native-storybook .storybook-header h2{font-size:19px!important}
+ .compact-next-three .native-storybook .challenge-prize{margin:2px auto 0!important}
+ .compact-next-three .native-storybook .answer-seal{min-height:44px!important}
+ .compact-next-three .native-storybook .word-game{gap:5px}
+ .compact-next-three .word-game .word-riddle .word-picture{width:clamp(100px,41vw,135px)!important}
+ .compact-next-three .word-game .word-instruction{padding:4px 5px;font-size:12px}
+ .compact-next-three .word-game .word-clue{font-size:12px}
+ .compact-next-three .word-game .word-slots,.compact-next-three .word-game .word-tiles{gap:5px}
+ .compact-next-three .word-game .word-slots{padding:5px}
+ .compact-next-three .word-game .word-slot,.compact-next-three .word-game .word-tile{min-height:40px!important;font-size:19px!important}
+ .compact-next-three .storybook-music .cave-music{gap:4px}
+ .compact-next-three .storybook-music .music-listen .music-play-icon{width:54px}
+ .compact-next-three .storybook-music .music-instruments{max-width:235px;gap:3px 15px}
+ .compact-next-three .storybook-music .music-instrument{aspect-ratio:1.18}
+ .compact-next-three .storybook-music .music-instrument:last-child{width:calc((100% - 15px)/2)}
+ .compact-next-three .storybook-music .music-instrument small{font-size:11px}
+ .compact-next-three .storybook-music .music-answer{padding:3px!important}
+ .compact-next-three .storybook-pattern .pattern-game{gap:8px}
+ .compact-next-three .storybook-pattern .pattern-line{aspect-ratio:3.0;padding:5px 3px}
+ .compact-next-three .storybook-pattern .pattern-choices{gap:7px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .game .panel.compact-challenge.compact-next-three{--compact-bar:36px;padding:calc(var(--compact-bar) + 15px) 10px 7px!important}
+ .compact-next-three .compact-challenge-bar>strong{font-size:15px;white-space:nowrap}
+ .compact-next-three .native-storybook .word-game,.compact-next-three .native-storybook .pattern-game{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;gap:5px}
+ .compact-next-three .word-game .word-instruction,.compact-next-three .storybook-pattern .pattern-intro{grid-column:1/-1;grid-row:1}
+ .compact-next-three .word-game .word-riddle,.compact-next-three .storybook-pattern .pattern-line{grid-column:1;grid-row:2/4;margin:0}
+ .compact-next-three .word-game .word-riddle .word-picture{width:clamp(84px,28dvh,110px)!important}
+ .compact-next-three .word-game .word-slots,.compact-next-three .storybook-pattern .pattern-choices{grid-column:2;grid-row:2;margin:0}
+ .compact-next-three .word-game .word-tiles,.compact-next-three .storybook-pattern .pattern-tip{grid-column:2;grid-row:3;margin:0}
+ .compact-next-three .word-game .word-slot,.compact-next-three .word-game .word-tile{min-height:35px!important;font-size:18px!important}
+ .compact-next-three .word-game .storybook-actions,.compact-next-three .storybook-pattern .storybook-actions{grid-column:1/-1;grid-row:4}
+ .compact-next-three .storybook-pattern .pattern-line{aspect-ratio:3.2}
+ .compact-next-three .storybook-pattern .pattern-choice{aspect-ratio:1}
+ .compact-next-three .storybook-music .cave-music{display:grid!important;grid-template-columns:1fr 1.5fr;grid-template-rows:auto auto 1fr auto;gap:5px}
+ .compact-next-three .storybook-music .cave-music>p:not(.music-instruction,.chapter-feedback){grid-column:1/-1;grid-row:1}
+ .compact-next-three .storybook-music .music-listen{grid-column:1;grid-row:2}
+ .compact-next-three .storybook-music .music-instruction{grid-column:1;grid-row:3}
+ .compact-next-three .storybook-music .music-instruments{grid-column:2;grid-row:2/4;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:none;padding:0}
+ .compact-next-three .storybook-music .music-instrument:last-child{grid-column:auto;width:100%}
+ .compact-next-three .storybook-music .music-instrument{aspect-ratio:1.16;max-height:110px}
+ .compact-next-three .storybook-music .music-answer{grid-column:1;grid-row:4}
+ .compact-next-three .storybook-music .music-actions{grid-column:2;grid-row:4}
+}
+/* Final proportion corrections: eight/ten letters need two rows, not a cropped footer.
+   The original lantern pseudo-handle is replaced by the full illustrated asset. */
+.compact-next-three .word-game:has(.word-slot:nth-child(6)) .word-riddle .word-picture{width:clamp(115px,43vw,170px)!important}
+.compact-next-three .word-game:has(.word-slot:nth-child(6)) :is(.word-slot,.word-tile){min-height:clamp(39px,5.6dvh,48px)!important}
+.compact-next-three .word-game:has(.word-slot:nth-child(6)){gap:7px!important}
+.compact-next-three .storybook-music .music-listen .music-play-icon{font-size:0!important;padding:0!important}
+.compact-next-three .storybook-music .music-listen .music-play-icon::after{content:'';display:block;width:0;height:0;margin-left:6px;border-top:clamp(12px,4.2vw,18px) solid transparent;border-bottom:clamp(12px,4.2vw,18px) solid transparent;border-left:clamp(19px,6.4vw,27px) solid #fff3cc;filter:drop-shadow(0 2px 2px #1a522e88)}
+.compact-next-three .storybook-music .music-instrument::before,.compact-next-three .storybook-music .music-instrument::after{background-size:auto 109%;background-position:center top}
+.compact-next-three .storybook-pattern .pattern-line .lantern:not(.lantern-gap)::before,.compact-next-three .storybook-pattern .pattern-line .lantern:not(.lantern-gap)::after{width:100%;height:100%;top:0;left:0;right:0;bottom:0;border:0;border-radius:0;margin:0;background-size:contain;background-position:center}
+.compact-next-three .storybook-pattern .pattern-line .lantern-gap::before{display:none!important}
+.compact-next-three .storybook-pattern .pattern-game{justify-content:space-between}
+.compact-next-three .storybook-pattern .pattern-line,.compact-next-three .storybook-pattern .pattern-choices{margin:0 auto}
+.compact-next-three .storybook-pattern .pattern-game .storybook-actions{margin-top:0!important}
+@media(min-height:651px) and (orientation:portrait){
+ .game .panel.compact-challenge.compact-next-three:has(.storybook-pattern){height:min(100%,calc((100vw - 8px)*1.84),900px)}
+ .compact-next-three .storybook-music .music-instrument{aspect-ratio:1.04;max-height:150px}
+}
+@media(max-height:650px) and (orientation:portrait){
+ .compact-next-three .word-game:has(.word-slot:nth-child(6)) .word-riddle .word-picture{width:100px!important}
+ .compact-next-three .word-game:has(.word-slot:nth-child(6)){gap:4px!important}
+ .compact-next-three .word-game:has(.word-slot:nth-child(6)) :is(.word-slot,.word-tile){min-height:37px!important}
+ .compact-next-three .word-game:has(.word-slot:nth-child(6)) .word-slots,.compact-next-three .word-game:has(.word-slot:nth-child(6)) .word-tiles{gap:4px}
+ .compact-next-three .word-game:has(.word-slot:nth-child(6)) .word-slots{padding:4px}
+ .compact-next-three .storybook-music .music-instrument::before,.compact-next-three .storybook-music .music-instrument::after{background-size:auto 105%}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .compact-next-three .word-game:has(.word-slot:nth-child(6)) .word-riddle .word-picture{width:clamp(84px,28dvh,110px)!important}
+ .compact-next-three .word-game:has(.word-slot:nth-child(6)) :is(.word-slot,.word-tile){min-height:35px!important}
+ .compact-next-three .storybook-pattern .pattern-line,.compact-next-three .storybook-pattern .pattern-choices{margin:0}
+}
+@media(max-height:650px) and (orientation:portrait){
+ .compact-next-three .word-game:has(.word-slot:nth-child(6)) .word-riddle .word-picture{width:125px!important}
+}
+.compact-next-three .storybook-pattern .pattern-line .lantern:not(.lantern-gap)::before,.compact-next-three .storybook-pattern .pattern-line .lantern:not(.lantern-gap)::after{background-size:120% auto}

@@ -24,9 +24,9 @@ export function wordValue(index:number,picks:readonly number[]):string {
 }
 export function wordPage(index:number) {
   const puzzle=wordPuzzles[index], letters=wordLetters(index)
-  return `<div class="chapter-scene word-game" data-word-index="${index}" style="--word-columns:${letters.length}">
+  return `<div class="chapter-scene word-game" data-word-index="${index}" style="--word-columns:${letters.length};--word-display-columns:${letters.length>5?Math.ceil(letters.length/2):letters.length}">
     <div class="word-riddle storybook-inset"><div class="word-picture word-picture-${index}" style="background-image:url(${asset('illustrat/paraules-objectes.webp')})" role="img" aria-label="${puzzle.clue}"></div>
-    <p class="word-clue">${puzzle.clue}</p></div><p class="word-instruction">${'parts' in puzzle?(puzzle.word.includes(' ')?'Ordena les paraules per formar la frase.':'Ordena les síl·labes per formar la paraula.'):'Ordena les lletres per formar la paraula.'} Toca-les o arrossega-les al quadern.</p>
+    <p class="word-clue">${puzzle.clue}</p></div><p class="word-instruction">${'parts' in puzzle?(puzzle.word.includes(' ')?'Ordena les paraules per formar la frase.':'Ordena les síl·labes per formar la paraula.'):'Forma la paraula.'} Toca o arrossega les fitxes.</p>
     <div class="word-slots" role="group" aria-label="Paraula que estàs formant">${letters.map((_,i)=>`<button type="button" class="word-slot" data-action="word-remove" data-value="${i}" aria-label="Casella ${i+1}"></button>`).join('')}</div>
     <div class="word-tiles" role="group" aria-label="Lletres barrejades">${letters.map((letter,i)=>`<button type="button" class="word-tile" data-action="word-pick" data-value="${i}" aria-label="Fitxa ${letter}">${letter}</button>`).join('')}</div>
     <p class="chapter-feedback" role="status"></p><button class="chapter-exit" data-action="resume">Torna al camí</button></div>`
