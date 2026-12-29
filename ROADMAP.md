@@ -1,5 +1,9 @@
 # Full de ruta
 
+## 29/12/2026 · Portada compacta
+
+Candidat preparat per validar l’estètica i el menú sense desplaçament al mòbil físic; després, publicar amb autorització.
+
 ## 29/12/2026 · Estil compartit de conte
 
 Candidat local preparat: menús i marc comú dels minijocs, confirmació explícita, ajust de la mida de la Bruna per al viatge i retorn al portal Raconet. Pendent autorització de publicació i comprovació amb el dispositiu Android real.
