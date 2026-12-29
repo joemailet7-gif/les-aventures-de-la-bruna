@@ -1,5 +1,9 @@
 # Les aventures de la Bruna
 
+## 29/12/2026 · Tres reptes il·lustrats · candidat
+
+Candidat de tres pantalles (no publicat): composició del mockup de les espurnes, el mercat i el Sudoku. Marc proporcionat a la pantalla útil, il·lustracions originals, botons de peces/pesos i llavors intactes, comprovació única, pista, menú secundari i recompenses. Es mantenen les altres pantalles i l'estat de les partides. Proves de Chromium en 320×568, 390×844 i 844×390; no s'ha provat un dispositiu físic.
+
 ## Portada compacta (29/12/2026, candidat local)
 
 Aventura és el botó principal; Jocs, Catàleg, Habitació i Opcions són quatre fitxes més petites en dues columnes. Administració, retorn al Raconet i Sortir quan hi ha una aventura activa continuen disponibles. L’art original i les pàgines de conte es mantenen. El menú adapta l’alçada a la pantalla útil sense desplaçament en les mides comprovades, amb botons tàctils de mínim 44 px.

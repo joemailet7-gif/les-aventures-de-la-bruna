@@ -1,3 +1,4 @@
+import { installCompactChallenges } from './compact-challenges'
 import { shopRoomMarkup } from './shop-room-markup'
 import { glaArtPath, rocArtPath } from './companion-images'
 import { mountMillRepair } from './mill-repair-panel'
@@ -185,6 +186,7 @@ export class UI {
     this.regionMarkers={stop:marker('stop'),north:marker('north'),south:marker('south'),house:marker('house')}
     $<HTMLButtonElement>(root,'.atlas').onclick=()=>actions.journal(true)
     this.modal=$(root,'.panel')
+    installCompactChallenges(this.modal,root)
     this.fullscreen=$(root,'.fullscreen-corner')
     this.fullscreen.onclick=()=>void this.toggleFullscreen()
     this.updateFullscreen()
@@ -853,7 +855,7 @@ export class UI {
   sudoku(puzzle:SudokuPuzzle,draft:readonly number[],selected:number,arcade=false,coins?:number,practice=false,round=0){
     const heading='Sudoku de verdures'
     this.panel('carrot',heading,`${coins===undefined?'':this.prizeRow(coins)}<div class="sudoku-storybook">
-      <div class="sudoku-intro">${storybookTitle('🧩',heading,practice?'Repte de lògica':arcade?'Recreativa · Ronda '+(round+1):'Repte de l’aventura')}<p class="sudoku-rule">Una verdura de cada tipus a cada fila i columna.</p></div>
+      <div class="sudoku-intro">${storybookTitle('🧩',heading,practice?'Repte de lògica':arcade?'Recreativa · Ronda '+(round+1):'Repte '+(puzzle.size===3?1:2)+' de '+sudokuCount)}<p class="sudoku-rule">Una verdura de cada tipus a cada fila i columna.</p></div>
       <div class="sudoku-game">${sudokuPage(puzzle,draft,selected,'',-1,'playing',arcade,practice)}</div></div>`,'chapter-panel sudoku-panel',false)
     prepareStorybook($(this.modal,'.sudoku-storybook'),'sudoku')
     this.trialSkip()

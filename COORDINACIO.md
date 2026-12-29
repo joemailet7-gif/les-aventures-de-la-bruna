@@ -1,5 +1,9 @@
 # Coordinació multi-IA · Les aventures de la Bruna
 
+## 29/12/2026 · Tres reptes il·lustrats · candidat
+
+Candidat de tres pantalles (no publicat): composició del mockup de les espurnes, el mercat i el Sudoku. Marc proporcionat a la pantalla útil, il·lustracions originals, botons de peces/pesos i llavors intactes, comprovació única, pista, menú secundari i recompenses. Es mantenen les altres pantalles i l'estat de les partides. Proves de Chromium en 320×568, 390×844 i 844×390; no s'ha provat un dispositiu físic.
+
 Aquest document coordina el desenvolupament simultani entre diverses IAs (`Antigravity` i `ChatGPT`) sobre el repositori de **«Les aventures de la Bruna»**, per evitar conflictes i tenir sempre clar què està tocant cadascú.
 
 ## Regles de convivència Git i coordinació

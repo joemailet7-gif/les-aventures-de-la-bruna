@@ -16,7 +16,7 @@ export function mountValleySparks(host:HTMLElement,step:number,variant:number,fi
   host.innerHTML=`
     <header class="spark-heading"><b>${valleyStages[stage].title}</b><span>Etapa ${stage+1} de 3 · ${step%3+1} de 3</span></header>
     <div class="spark-equation" aria-label="${task.equation}">${equation}</div>
-    <p class="spark-prompt">${task.prompt}</p>
+    <p class="spark-prompt" aria-label="${task.prompt}">${step===0?"Prepara el total d’espurnes.":task.prompt}</p>
     <div class="spark-scene${partition?' spark-scene-compact':''}">
       <img class="spark-lantern" src="${asset('illustrat/vall-fanalet-magic.webp')}" alt="Fanalet màgic de la Bruna" draggable="false">
       ${partition?'':`<strong class="spark-plaque" data-spark-lantern>${task.start===0?'Llum per al fanalet':`Al fanalet: ${task.start}`}</strong>`}
@@ -37,7 +37,7 @@ export function mountValleySparks(host:HTMLElement,step:number,variant:number,fi
       <div class="spark-tray-well">
         <div class="spark-pieces" data-spark-tray role="group" aria-label="Espurnes preparades"></div>
       </div>
-      <div class="spark-tray-label"><strong class="spark-plaque">Espurnes preparades <span data-spark-count aria-live="polite">0</span></strong></div>
+      <div class="spark-tray-label"><strong class="spark-plaque">Preparades: <span data-spark-count aria-live="polite">0</span></strong></div>
     </div>`}
     <p class="spark-help" role="status">${answerHelp}</p>
     <footer class="spark-actions storybook-actions">
