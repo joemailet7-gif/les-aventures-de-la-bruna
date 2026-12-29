@@ -1,7 +1,7 @@
 /* Fitxes de joc amb tauler, controls i validació dins de la mateixa vista. */
-.game:has(.storybook-panel) .topbar{z-index:5}
-.game:has(.storybook-panel) .location{visibility:hidden}
-.overlay:has(.storybook-panel){
+.game:where(.dialog-open):has(:where(.overlay[aria-hidden="false"]) .storybook-panel) .topbar{z-index:5}
+.game:where(.dialog-open):has(:where(.overlay[aria-hidden="false"]) .storybook-panel) .location{visibility:hidden}
+.overlay:where([aria-hidden="false"]):has(.storybook-panel){
   align-items:center;justify-content:center;
   padding:max(60px,calc(env(safe-area-inset-top) + 52px)) 9px max(9px,env(safe-area-inset-bottom));
   background:linear-gradient(180deg,#173e2960,#143d34d8),var(--storybook-woods) 70% center/cover;
@@ -256,8 +256,8 @@
   .clock-help details>summary{min-height:37px}
 }
 @media (max-height:540px) and (orientation:landscape){
-  .game:has(.storybook-panel) .topbar{visibility:hidden}
-  .overlay:has(.storybook-panel){padding:5px}
+  .game:where(.dialog-open):has(:where(.overlay[aria-hidden="false"]) .storybook-panel) .topbar{visibility:hidden}
+  .overlay:where([aria-hidden="false"]):has(.storybook-panel){padding:5px}
   .panel.storybook-panel{width:min(100%,710px);--story-frame:9px;--story-gap:4px}
   .storybook-header h2{font-size:24px}
   .storybook-icon{width:35px}
@@ -408,13 +408,13 @@
   .storybook-actions .lab-btn,.storybook-actions .lab-btn:nth-child(2){min-height:43px}
 }
 
-.game .overlay:has(.storybook-panel){
+.game .overlay:where([aria-hidden="false"]):has(.storybook-panel){
   --edge:9px;
   padding-top:max(60px,calc(env(safe-area-inset-top) + 52px));
   padding-bottom:max(9px,env(safe-area-inset-bottom));
 }
 @media(max-height:540px) and (orientation:landscape){
-  .game .overlay:has(.storybook-panel){
+  .game .overlay:where([aria-hidden="false"]):has(.storybook-panel){
     --edge:5px;
     padding-top:max(5px,env(safe-area-inset-top));
     padding-bottom:max(5px,env(safe-area-inset-bottom));

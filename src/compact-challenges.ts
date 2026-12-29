@@ -22,6 +22,7 @@ const isNext=(el:HTMLElement)=>/^(next|lab-repeat|sudoku-repeat|chapter-repeat)$
 const isStamped=(el:HTMLElement)=>el.dataset.sealState==='stamped'
 
 export function installCompactChallenges(panel:HTMLElement,root:HTMLElement){
+  const overlay=panel.closest<HTMLElement>('.overlay')
   let raf=0
   let bar:HTMLElement|undefined, hintProxy:HTMLButtonElement|undefined
   let sources:HTMLElement[]=[]
@@ -72,15 +73,21 @@ export function installCompactChallenges(panel:HTMLElement,root:HTMLElement){
   const observer=new MutationObserver(records=>{
     const relevant=records.some(r=>{
       const target=r.target instanceof Element?r.target:r.target.parentElement
+      if(target===overlay&&r.attributeName==='aria-hidden')return true
       return target&&!target.closest('.compact-challenge-bar,.compact-hint')&&(r.type!=='attributes'||r.attributeName!=='class'||target===panel||target.classList.contains(controlClass)||target.classList.contains('answer-seal'))
     })
     if(relevant)schedule()
   })
-  function observe(){observer.observe(panel,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','hidden','disabled','aria-expanded','aria-pressed','aria-disabled','data-seal-state','open']})}
+  function observe(){
+    observer.observe(panel,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','hidden','disabled','aria-expanded','aria-pressed','aria-disabled','data-seal-state','open']})
+    if(overlay)observer.observe(overlay,{attributes:true,attributeFilter:['aria-hidden']})
+  }
   function refresh(){
     observer.disconnect();raf=0
     try{
-      if(!panel.matches(challengeSelector+','+campaignSelector)||panel.matches('.reward-panel,.small-panel')){remove();return}
+      // The world may retain this panel in the DOM after resume. Reset only its
+      // compact presentation when the overlay is hidden, without touching gameplay.
+      if(overlay?.getAttribute('aria-hidden')==='true'||!panel.matches(challengeSelector+','+campaignSelector)||panel.matches('.reward-panel,.small-panel')){remove();return}
       if(!panel.querySelector(primarySelector+',.storybook-game,.lab-board,.lake-puzzle,.valley-sparks,.grove-board,.mill-puzzle,.mill-hill-panel,.field-stage,.chapter-scene,.basket-game,.sudoku-game')){remove();return}
       panel.classList.add('compact-challenge')
       const campaign=setCampaignArt(panel)
