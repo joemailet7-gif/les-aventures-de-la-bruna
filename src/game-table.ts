@@ -1,3 +1,4 @@
+import { decorateRestB } from './rest-b-art'
 import { answerSeal } from './answer-seal'
 import { asset } from './assets'
 import { icon } from './icons'
@@ -61,6 +62,7 @@ function adventureQuestion(round:number){
 
 export function mountTrivial(host:HTMLElement,onExit:()=>void,adventure?:AdventureGameOptions){
   prepareStorybook(host,'trivial')
+  decorateRestB(host)
   let round=adventure?.round??0,index=0,score=0,selected='',checked=false,hint='',won=false
   const matchFor=()=>adventure?[adventureQuestion(round)]:trivialRound(round)
   const exit=adventure?.kind==='arcade'?'Torna als jocs':adventure?'Torna al camí':'Tots els jocs'
@@ -72,14 +74,14 @@ export function mountTrivial(host:HTMLElement,onExit:()=>void,adventure?:Adventu
         ${finished?`<div class="trivial-result"><span aria-hidden="true">🏆</span><strong>${score} / ${match.length}</strong><p>Respostes correctes</p></div>`:`
           <div class="trivial-status"><strong>${categoryIcons[q.category]} ${categoryNames[q.category]}</strong><span>Pregunta ${index+1} / ${match.length}</span></div>
           <div class="trivial-progress" aria-hidden="true">${match.map((_,i)=>`<i class="${i<=index?'current':''}"></i>`).join('')}</div>
-          <div class="storybook-inset trivial-question"><img class="trivial-illustration" src="${asset('illustrat/trivial-'+q.image+'.jpg')}" alt="" draggable="false"><span>${q.prompt}</span></div>
+          <div class="trivial-question"><span class="storybook-inset">${q.prompt}</span><img class="trivial-illustration" src="${asset('illustrat/trivial-'+q.image+'.jpg')}" alt="" draggable="false"></div>
           <div class="trivial-choices">${q.choices.map((choice,i)=>`<button type="button" class="lab-btn" data-lab="choose" data-value="${choice}" aria-pressed="${selected===choice}" ${checked||won?'disabled':''} data-mark="${checked&&choice===q.answer?'correct':checked&&selected===choice?'wrong':''}"><span class="trivial-letter" aria-hidden="true">${'ABCD'[i]}</span><span>${choice}</span></button>`).join('')}</div>`}
       </section>
       <p class="storybook-feedback trivial-explanation" data-result="${selected===q?.answer?'correct':'retry'}" role="status">${hint||(!adventure&&checked&&!finished?`<strong>${selected===q.answer?'Molt bé!':'Resposta correcta: '+q.answer+'.'}</strong> <span>${q.hint}</span>`:'')}</p>
       <footer class="lab-actions storybook-actions">
         <button type="button" class="lab-btn" data-lab="exit"><span class="storybook-arrow">${icon('back',22)}</span><span>${exit}</span></button>
         ${won?answerSeal('trivial-done','stamped'):finished||checked?'':answerSeal('trivial-check',selected?'ready':'waiting').replace('data-action="trivial-check"','data-lab="check"')}
-        ${!adventure&&(finished||checked)?`<button type="button" class="lab-btn table-next" data-lab="next">${finished?'Nova partida':index+1===match.length?'Veure el resultat':'Pregunta següent'} →</button>`:''}
+        ${q&&!checked&&!won?'<button type="button" class="lab-btn" data-lab="hint">💡 Pista</button>':''}${!adventure&&(finished||checked)?`<button type="button" class="lab-btn table-next" data-lab="next">${finished?'Nova partida':index+1===match.length?'Veure el resultat':'Pregunta següent'} →</button>`:''}
       </footer>${!won&&!checked&&!finished?trialSkipButton('data-lab'):''}`
   }
   host.onclick=event=>{
@@ -92,6 +94,7 @@ export function mountTrivial(host:HTMLElement,onExit:()=>void,adventure?:Adventu
       if(adventure){won=adventure.onCorrect('',true);hint=won?'Prova completada.':'No s’ha pogut desar la prova.'}
       else {checked=true;hint='Prova completada.'}
     }
+    if(action==='hint'&&q&&!checked){hint=q.hint;draw();return}
     if(action==='choose'&&!checked)selected=target.dataset.value??''
     if(action==='check'&&q&&selected&&!checked){
       if(adventure){
@@ -140,6 +143,7 @@ const memoryGrace=10
 
 export function mountMemory(host:HTMLElement,onExit:()=>void,adventure?:AdventureGameOptions){
   prepareStorybook(host,'memory')
+  decorateRestB(host)
   let round=adventure?.round??0,deck=adventure?adventureDeck(round):memoryDeck(round),turned:number[]=[],matched=new Set<number>(),attempts=0,wrongPairs=0
   const exit=adventure?.kind==='arcade'?'Torna als jocs':adventure?'Torna al camí':'Tots els jocs'
   let timer:number|undefined, skipped=false
@@ -151,7 +155,7 @@ export function mountMemory(host:HTMLElement,onExit:()=>void,adventure?:Adventur
         <div class="storybook-inset memory-instruction">Gira dues cartes i troba les parelles.</div>
         <div class="memory-stage"><div class="memory-board" data-pairs="${deck.length/2}" role="group" aria-label="Cartes del bosc">${deck.map((face,i)=>{
           const found=matched.has(i),visible=found||turned.includes(i)
-          return `<button type="button" data-lab="card" data-value="${i}" class="memory-card ${visible?'face-up':''} ${found?'matched':''}" aria-label="Carta ${i+1}${visible?' · '+memoryFaces[face].label:', tapada'}${found?' · parella feta':''}" ${finished||found||turned.length===2||turned.includes(i)?'disabled':''}>${visible?`<img class="memory-face-art" src="${asset('illustrat/memory-'+memoryFaces[face].image+'.png')}" alt="" draggable="false">`:'<span aria-hidden="true">✿</span>'}</button>`
+          return `<button type="button" data-lab="card" data-value="${i}" class="memory-card ${visible?'face-up':''} ${found?'matched':''}" aria-label="Carta ${i+1}${visible?' · '+memoryFaces[face].label:', tapada'}${found?' · parella feta':''}" ${finished||found||turned.length===2||turned.includes(i)?'disabled':''}>${visible?`<img class="memory-face-art" src="${asset('illustrat/memory-'+memoryFaces[face].image+'.png')}" alt="" draggable="false">`:'<span class="b-card-back" aria-hidden="true"></span>'}</button>`
         }).join('')}</div></div>
         <div class="memory-score" role="status"><strong>Parelles ${matched.size/2} / ${deck.length/2}</strong><span>Intents ${attempts}</span></div>
         ${adventure&&!finished?`<div class="memory-grace"><span>${remaining} ${remaining===1?'error':'errors'} de marge</span><meter min="0" max="${memoryGrace}" value="${remaining}" aria-label="Errors disponibles abans que el premi baixi una moneda"></meter></div>`: ''}

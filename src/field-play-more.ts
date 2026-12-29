@@ -19,7 +19,7 @@ export function boxBoard(round:Box):FieldBoard{
     ready:()=>chosen>0,valid:()=>chosen===round.values[round.unknown],
     html:()=>'<div class="field-box field-art"><div class="field-flow"><span>Al principi <b>'+fact(0,before)+'</b></span><span>'+ (round.inward?'Entren':'Surten')+' <b>'+fact(1,moved)+'</b></span>'+
       (round.second?'<span>Després <b>'+positive(round.second)+'</b></span>':'')+'<span>Al final <b>'+fact(2,after)+'</b></span></div>'+
-      button('estimate',prop(shown?'capsa-oberta':'capsa')+(!shown&&chosen?'<strong>Prova</strong>':''),0,
+      button('estimate',(shown?prop('capsa-oberta'):sprite('rest-a-chest.webp'))+(!shown&&chosen?'<strong>Prova</strong>':''),0,
         'class="field-chest field-chest-control" data-open="'+shown+'" '+label('Prova amb la capsa')+' '+off(shown||!chosen))+'</div>'+
       '<div class="field-hypothesis"><div class="field-pick-tray"><b>'+(shown?'A dins, al final':'Al plat')+' · '+(shown?after:chosen)+'</b>'+
       (shown?'<div class="field-units">'+units(after,name)+'</div>':toyTray(chosen,name,'token',30))+'</div>'+
@@ -49,10 +49,10 @@ export function marketBoard(round:MarketList):FieldBoard{
     hint:()=>amount()>round.budget?'Busca un producte més barat. Toca els que vols treure dins del cistell.':'Mira si hi ha un producte de cada línia. Toca dins del cistell per treure’n algun.',
     success:'Comanda a punt! La parada pot preparar el berenar.',
     ready:()=>cart.size>0,valid:()=>shoppingValid(round,[...cart]),
-    html:()=>'<div class="field-market field-art"><ul class="field-shopping-list">'+round.list.map(line=>'<li data-checked="'+have(line)+'">'+(have(line)?icon('check',15):'<i></i>')+line+'</li>').join('')+'</ul></div>'+
+    html:()=>'<div class="rest-market-stall"><div class="field-market field-art"><ul class="field-shopping-list">'+round.list.map(line=>'<li data-checked="'+have(line)+'">'+(have(line)?icon('check',15):'<i></i>')+line+'</li>').join('')+'</ul></div>'+
       '<div class="field-price"><span>Pressupost <b>'+euro(round.budget)+'</b></span><span>Al cistell <b>'+euro(amount())+'</b></span><span data-over="'+(amount()>round.budget)+'">'+(amount()>round.budget?'De més ':'Et queden ')+'<b>'+euro(Math.abs(round.budget-amount()))+'</b></span></div>'+
       '<div class="field-products">'+round.products.map((p,i)=>button('goods',prop(p.picture)+'<strong>'+p.name+'</strong><small>'+
-        (round.list.includes(p.category)?p.category+' · ':'')+euro(p.price)+'</small>',i,pressed(cart.has(i)))).join('')+'</div>'+
+        (round.list.includes(p.category)?p.category+' · ':'')+euro(p.price)+'</small>',i,pressed(cart.has(i)))).join('')+'</div></div>'+
       '<div class="field-cart" aria-label="Contingut del cistell">'+icon('basket',24)+(cart.size?
         [...cart].map(i=>button('basket-remove',prop(round.products[i].picture)+'<b>×</b>',i,label('Treu: '+round.products[i].name))).join(''):
         '<span>El cistell és buit.</span>')+'</div>',
@@ -81,9 +81,9 @@ export function robotBoard(round:Robot):FieldBoard{
     success:round.mistake+' Ara la màquina funciona.',
     ready:()=>selected,valid:()=>answer===round.answer&&(round.method!=='subtract'||marked===round.b),
     retry:()=>{expression=''},
-    html:()=>'<div class="field-robot field-art">'+prop('robot',happy?'robot-happy':'')+'<p>'+(happy?'Gràcies! Ja ho veig!':expression||'Diria que ja ho tinc… M’ho mires?')+'</p></div>'+
+    html:()=>'<div class="rest-error-lab"><div class="field-robot field-art">'+prop('robot',happy?'robot-happy':'')+'<p>'+(happy?'Gràcies! Ja ho veig!':expression||'Diria que ja ho tinc… M’ho mires?')+'</p></div>'+
       (round.method==='series'?'<div class="field-equation field-series">'+round.items.map((n,i)=>button('inspect',String(i===2?answer:n),i,pressed(selected&&i===2))).join('')+'</div>':
-      '<div class="field-equation">'+button('inspect',equation(),2,pressed(selected))+'</div>')+
+      '<div class="field-equation">'+button('inspect',equation(),2,pressed(selected))+'</div>')+'</div>'+
       (round.method==='subtract'?'<p class="field-small">Marca les '+round.b+' peces que treus de la safata.</p><div class="field-removed">'+
         Array.from({length:round.a},(_,i)=>button('counter',prop('fitxa'),i,pressed(Boolean(markedTokens[i]))+' '+label('Peça '+(i+1)))).join('')+'</div>':
         round.method==='series'?'':round.method==='group'?'<div class="field-count-groups"><section><strong>Desenes</strong><div class="field-packs">'+
@@ -131,7 +131,7 @@ export function surveyBoard(round:Survey,level:number):FieldBoard{
       '<p>'+(done()?question===0?'Quin aliment té més vots?':question===1?'Quin aliment té menys vots?':'Quants vots més té '+round.foods[round.comparison[0]].toLowerCase()+' que '+round.foods[round.comparison[1]].toLowerCase()+'?':
       '<strong>'+speaker().name+'</strong><br>«Jo trio '+round.foods[round.votes[ballot]].toLowerCase()+'.»')+'</p></div>'+
       '<div class="field-graph" style="--categories:'+values.length+'">'+values.map((n,i)=>
-        button('bar','<span class="field-votes">'+Array.from({length:n},(_,j)=>'<span class="'+(question===2&&round.comparison.includes(i)&&j<Math.min(values[round.comparison[0]],values[round.comparison[1]])?'paired':'')+'">'+prop(round.pictures[i])+'</span>').join('')+'</span>'+
+        button('bar','<span class="rest-vote-count" aria-hidden="true">'+n+'</span><span class="field-votes" style="--rest-count:'+n+'">'+Array.from({length:n},(_,j)=>'<span class="'+(question===2&&round.comparison.includes(i)&&j<Math.min(values[round.comparison[0]],values[round.comparison[1]])?'paired':'')+'">'+prop(round.pictures[i])+'</span>').join('')+'</span>'+
         '<strong>'+prop(round.pictures[i])+round.foods[i]+'</strong><b>'+n+'</b>',i,pressed(choice===i)+' '+off(question===2))).join('')+'</div></div>'+
       '<div class="field-score"><span>'+(done()?'Lectura del gràfic <b>'+(question+1)+' / '+questions:'Vots recollits <b>'+ballot+' / '+round.votes.length)+'</b></span></div>'+
       (question===2?'<div class="field-tools">'+button('difference','−',-1,off(!difference))+'<b>'+difference+' vots de diferència</b>'+button('difference','+',1,off(difference>=10))+'</div>':''),

@@ -41,7 +41,7 @@ export function skatingDancePage(variant:number){
   const seq=skatingDanceSequence(variant)
   return `<div class="chapter-scene ribbon-game skating-dance"><div class="ribbon-title">🛼 La coreografia de la Nerine 🛼</div>
     <p>Ajuda la Nerine a completar el patró de passos del ball final. Toca els dos moviments que falten en ordre.</p>
-    <div class="ribbon-row" aria-label="Passos de la coreografia">${seq.map((v,i)=>i<4?`<span class="ribbon-piece color-${v}" aria-label="${moves[v].name}">${moves[v].icon}</span>`:'<span class="ribbon-piece ribbon-slot" aria-label="Pas pendent">?</span>').join('')}</div>
+    <div class="campaign-skating-image" aria-hidden="true"></div><div class="ribbon-row" aria-label="Passos de la coreografia">${seq.map((v,i)=>i<4?`<span class="ribbon-piece color-${v}" aria-label="${moves[v].name}">${moves[v].icon}</span>`:'<span class="ribbon-piece ribbon-slot" aria-label="Pas pendent">?</span>').join('')}</div>
     <div class="ribbon-choices">${moves.map((m,i)=>`<button type="button" class="ribbon-choice color-${i}" data-action="ribbon-pick" data-value="${i}">${m.icon} ${m.name}</button>`).join('')}</div>
     <button type="button" class="ribbon-reset" data-action="ribbon-reset">Treu els meus passos</button>
     <p class="chapter-feedback" role="status"></p><button class="chapter-exit" data-action="resume">Torna al camí</button></div>`

@@ -74,6 +74,8 @@ export class AcornDrag {
       ghost.className='acorn-ghost'
       ghost.setAttribute('aria-hidden','true')
       ghost.innerHTML=drag.piece.innerHTML
+      const art=getComputedStyle(drag.piece).getPropertyValue('--rest-acorn').trim()
+      if(art)ghost.style.setProperty('--rest-acorn',art)
       document.body.append(ghost)
       drag.ghost=ghost
       drag.piece.classList.add('acorn-origin')

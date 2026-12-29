@@ -1,0 +1,210 @@
+/* Campaign art layers: independent background crops, natural wooden objects and live puzzle controls.
+   All selectors are scoped to dedicated panels so no catalogue pilot is changed. */
+.game .panel.compact-challenge.campaign-art{
+  display:block;--story-gap:6px;max-width: min(94vw,540px);width:100%;height:min(100%,900px);max-height:100%;
+  overflow:hidden;padding-bottom:12px!important;
+}
+.campaign-art .panel-content{display:flex!important;flex-direction:column;gap:6px;align-items:stretch!important;min-height:0;height:100%;}
+.campaign-art .panel-content>h2{font-size:clamp(20px,5.7vw,34px)!important;margin:1px 0!important;line-height:1.04;flex:none;min-height:32px}
+.campaign-art .compact-challenge-bar strong{font-family:Fraunces,Georgia,serif;letter-spacing:-.03em}
+.campaign-art .chapter-counter,.campaign-art .ladder-head:not(:has(.challenge-prize)){display:none!important}
+.campaign-art .ladder-head{font-size:0;line-height:0;min-height:0;height:auto}
+.campaign-art .ladder-head .challenge-prize{scale:1;margin:0!important}
+.campaign-art .campaign-title,.campaign-art .ribbon-title,.campaign-art .maze-heading{display:none}
+.campaign-art .chapter-scene{flex:1;min-height:0;margin:0;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0;color:#29492c;display:flex;flex-direction:column;gap:6px;}
+.campaign-art .chapter-scene>p:not(.chapter-feedback,.maze-status){margin:0;padding:7px 10px;background:#e8e4ba;border-radius:13px;border:1px solid #d5cea1;font-weight:900;color:#29492c;font-size:clamp(13px,3.8vw,20px);line-height:1.18;flex:none}
+.campaign-art .chapter-scene .chapter-feedback,.campaign-art .storybook-feedback,.campaign-art .grove-hint,.campaign-art .mill-feedback{margin:0!important;min-height:0;color:#365338;font-size:clamp(11px,3.3vw,15px);font-weight:850;line-height:1.2}
+.campaign-art .chapter-feedback:empty,.campaign-art .grove-hint:empty,.campaign-art .mill-feedback:empty{display:none}
+.campaign-art .answer-seal,.campaign-art .lock-submit,.campaign-art [data-mill-tap]:not([hidden]){margin: auto auto 1px!important;flex:none;min-height:46px!important;max-width:90%!important}
+.campaign-art .storybook-actions,.campaign-art .ladder-game footer,.campaign-art .grove-puzzle-actions{flex:none;padding:1px 5px!important;margin-top:auto!important;min-height:49px;align-items:center}
+.campaign-art button:focus-visible{outline:3px solid #245f42;outline-offset:2px}
+/* L'escala d'en Marc: real wooden planks and slots in a natural forest scene. */
+.campaign-art .ladder-task{margin:0;background:#e7eac5;color:#264a30;border:1px solid #c1cc9f;border-radius:13px;padding:7px 9px;font-size:clamp(13px,3.8vw,18px);font-weight:900;flex:none}
+.campaign-art .ladder-yard{flex:1;height:auto!important;min-height:150px;max-height:440px;margin:0;position:relative;background:var(--campaign-woods) center 52%/cover;border:2px solid #bba663;border-radius:18px;isolation:isolate;overflow:hidden}
+.campaign-art .ladder-yard .ladder-grass{display:none}
+.campaign-art .ladder-yard::before{content:'';position:absolute;inset:5% -5% -10% 27%;background:var(--campaign-tree) center/contain no-repeat;z-index:-1;opacity:.72;mix-blend-mode:multiply;pointer-events:none}
+.campaign-art .ladder-marc{width:26%;height:46%;left:0;bottom:2%;object-fit:contain;filter:drop-shadow(0 3px 4px #2b3b2080)}
+.campaign-art .ladder-frame{left:25%;width:67%;top:4%;height:92%;filter:drop-shadow(0 4px 2px #4c331b75);justify-content:space-evenly;gap:3px}
+.campaign-art .ladder-yard.multi .ladder-frame{left:14%;width:66%}
+.campaign-art .ladder-frame::before,.campaign-art .ladder-frame::after{width:13%;border:2px solid #734c26;border-radius:9px;background:linear-gradient(90deg,#7949174d,#ffdb8d22 36%,#7d471f66),var(--campaign-wood) center/auto 100%;box-shadow:inset 2px 0 2px #f4cb82, inset -2px 0 #79461d}
+.campaign-art .ladder-frame .rung{width:100%;background:#745027c9;border:1px dashed #ffe0ab;border-radius:10px;font-size:16px;flex:none;padding:2px 4px;box-shadow:0 2px #513b1d55}
+.campaign-art .ladder-frame .rung b{font-size:14px;line-height:31px;left:102%;border-color:#e8c67b;width:27%;}
+.campaign-art .ladder-game .plank{min-height:32px;height:clamp(33px,6dvh,52px);font-weight:950;font-size:clamp(16px,5vw,25px);background:var(--campaign-plank) center/100% 100% no-repeat,var(--campaign-wood) center/cover;border:1px solid #ae783d;color:#3c2a15;border-radius:8px;box-shadow:0 3px 0 #915e2a,inset 0 1px #fff3c0;text-shadow:0 1px #ffe2ac}
+.campaign-art .ladder-game .plank.fixed{background:linear-gradient(#70431950,#41231170),var(--campaign-wood) center/cover;color:#fff4d0}
+.campaign-art .ladder-game .plank.blank{background:#3e281cc0;border:2px dashed #fff2d6;color:#fff1d0;box-shadow:inset 0 2px 5px #1e130a80}
+.campaign-art .ladder-stock{padding:5px 5px 8px;gap:5px;background:var(--campaign-dark-wood) center/cover;border:3px ridge #d4a765;border-radius:13px;flex:none;min-height:42px;width:100%;}
+.campaign-art .ladder-stock.eight{grid-template-rows:repeat(2,34px)}
+.campaign-art .ladder-game .ladder-stock button.plank{min-height:33px;height:clamp(34px,6dvh,49px);font-size:clamp(16px,4.8vw,22px)}
+.campaign-art .ladder-info{min-height:0;flex:none;gap:4px}
+/* Fustes del pont. The dynamic deck displays actual operands and unknown answer. */
+.campaign-art .bridge-storybook{height:100%;display:flex;flex-direction:column;min-height:0;gap:5px}
+.campaign-art .bridge-board{flex:1;min-height:0;display:flex;flex-direction:column;padding:0;gap:6px;overflow:visible}
+.campaign-art .bridge-board .bridge-prompt{margin:0;flex:none;padding:7px 8px}
+.campaign-art .bridge-prompt p{font-size:clamp(16px,4.6vw,24px)!important;font-family:Nunito Variable,sans-serif;font-weight:900}
+.campaign-art .bridge-river{position:relative;display:grid;place-items:center;min-height:120px;max-height:490px;flex:1 1 200px;width:100%;padding:10px;border:2px solid #cbb878;border-radius:17px;
+ background:var(--campaign-river) center/100% 100% no-repeat;box-shadow:0 3px 0 #c6ad70,inset 0 0 0 1px #e6d9a8;isolation:isolate}
+.campaign-art .bridge-river::before,.campaign-art .bridge-river::after{content:'';position:absolute;top:24%;height:50%;width:8%;border-radius:8px;border:2px solid #825428;background:linear-gradient(90deg,#6e411c5c,#ffc47b45,#9c5e2455),var(--campaign-wood) center/cover;box-shadow:1px 3px 3px #162c22a0;z-index:-1}
+.campaign-art .bridge-river::before{left:3%}.campaign-art .bridge-river::after{right:3%}
+.campaign-bridge-deck{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:3px;width:100%;max-width:420px;padding:3px 3%;background:linear-gradient(0deg,#56341b 0 8px,#896035 8px 11px,transparent 11px);}
+.campaign-bridge-plank{position:relative;display:grid;place-items:center;min-width:0;height:clamp(53px,14dvh,102px);background:var(--campaign-wood) center/100% 100%;border:3px solid #ac7234;border-radius:6px;box-shadow:inset 0 2px #ffe4a8,inset 0 -4px #9b652e,0 6px 0 #734819;transform:perspective(220px) rotateX(7deg);color:#4b301a;font:950 clamp(22px,7vw,44px)/1 Nunito Variable,sans-serif;text-shadow:0 1px #ffd795}
+.campaign-bridge-plank::before,.campaign-bridge-plank::after{content:'';position:absolute;top:10%;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff0b0,#b47727 64%,#5f421d 82%);box-shadow:0 1px 3px #5c371c;}
+.campaign-bridge-plank::before{left:7%}.campaign-bridge-plank::after{right:7%}
+.campaign-bridge-deck b{font-size:clamp(17px,5vw,26px);color:#fff5cb;text-shadow:0 2px 3px #254525}
+.campaign-bridge-missing{border:3px dashed #fff6d5;background:#3e281caa;color:#fff8cc;box-shadow:inset 0 2px 7px #30241b90;text-shadow:none}
+.campaign-bridge-missing::before,.campaign-bridge-missing::after{display:none}
+.campaign-art .bridge-storybook .answers{gap:7px;margin:0;flex:none}
+.campaign-art .bridge-storybook .answers button{font-size:clamp(21px,6.8vw,34px);min-height:46px;height:clamp(44px,9dvh,68px);color:#4b301a;background:var(--campaign-wood) center/cover;border:2px solid #ab7539;box-shadow:inset 0 0 0 2px #f4cf90,0 3px #8f5a27}
+.campaign-art .bridge-storybook .answers button[aria-pressed=true]{background:linear-gradient(#dcf0b5ed,#bad48ced),var(--campaign-wood);outline-color:#32613d}
+.campaign-art .bridge-storybook .hint{max-height:100px;overflow:auto;flex:none;margin:0;padding:3px}
+.campaign-art .bridge-storybook:has(.hint:not([hidden])) .bridge-river{min-height:80px}
+/* La porta: the exact rendered brass wheels remain draggable; the arch fronts the wooden carving. */
+.campaign-art .lake-puzzle{height:100%;display:flex;flex-direction:column;gap:5px;min-height:0}
+.campaign-art .lake-puzzle-board{flex:1;min-height:0;overflow:visible;justify-content:center;gap:6px;padding:0}
+.campaign-art .gate-inscription{border:3px ridge #ca934c;min-height:clamp(42px,8dvh,72px);background:linear-gradient(0deg,#452b1d66,#452b1d66),var(--campaign-dark-wood) center/cover;box-shadow:0 3px 4px #573c2b44}
+.campaign-art .gate-legend,.campaign-art .gate-phrase{margin:0;gap:4px;padding:3px}
+.campaign-art .gate-legend .lab-btn,.campaign-art .gate-phrase .lab-btn{font-size:clamp(11px,3.2vw,15px);min-height:34px;padding:3px 6px}
+.campaign-art .gate-phrase{background:#fffaf0;border:2px dashed #bc9e6a;min-height:40px}
+.campaign-art .forest-lock-board{position:relative;isolation:isolate;display:flex;align-items:stretch;justify-content:center;gap:4px}
+.campaign-art .forest-lock-board::before{content:'';position:absolute;inset:46px 7px 25px;border:12px solid #87795c;border-top-left-radius:47% 25%;border-top-right-radius:47% 25%;border-bottom-left-radius:12px;border-bottom-right-radius:12px;background:var(--campaign-arch) center top/100% auto no-repeat,repeating-linear-gradient(90deg,#4c2b1760 0 3px,#edb46718 4px 24px,#62401880 25px 27px),var(--campaign-wood) center/cover;box-shadow:0 3px 8px #55332055,inset 0 0 20px #2b1d19a0;z-index:-1;pointer-events:none}
+.campaign-art .forest-lock-board>.storybook-inset{width:100%;margin:0;position:relative;z-index:1}
+.campaign-art .lock-board{width:min(87%,395px);margin:auto auto 0;filter:drop-shadow(0 6px 4px #2b1c1590)}
+.campaign-art .lock-shackle{height:clamp(43px,8dvh,77px);margin-bottom:-12px}
+.campaign-art .lock-case{background:radial-gradient(ellipse at 30% 12%,#fff4ad66,transparent 52%),linear-gradient(135deg,#a76715 0%,#ffde7d 21%,#d89b37 43%,#8d551b 75%,#e0ad4a);border:3px ridge #e4a948;padding:7px 10px 8px;box-shadow:inset 0 0 0 3px #975f20,inset 0 4px 6px #fff3a7,inset 0 -5px 6px #643c1b90,0 4px #663e1a}
+.campaign-art .lock-engraving{margin:0 auto 2px}
+.campaign-art .lock-wheel-window{--cell:clamp(23px,4.6dvh,42px);border:2px solid #8e632a;border-radius:7px;background:linear-gradient(#4c341b,#ffe4a5 35%,#fff5cd 50%,#ffe4a5 64%,#4c341b)}
+.campaign-art .lock-symbol:nth-child(2){color:#354e2e;filter:none}.campaign-art .lock-symbol:nth-child(2) svg{filter:none}
+.campaign-art .lock-arrow{height:clamp(24px,4.1dvh,38px)}
+.campaign-art .lock-progress{background:#fff2cc;border-radius:10px;padding:3px 8px;min-height:0;margin:4px auto;color:#345331;line-height:1.1;font-size:clamp(11px,3.5vw,15px)}
+.campaign-art .lock-clues{margin:2px auto;width:100%;gap:3px 6px;grid-template-columns:1fr;justify-items:center;align-content:center}
+.campaign-art .lock-clues p{font-size:clamp(11px,3.2vw,14px);background:#fff3d4;border-radius:6px;padding:2px 5px}
+.campaign-art .lock-clue-rows{width:100%;max-width:280px;grid-template-columns:1fr 1fr;gap:4px}
+.campaign-art .lock-clue-row{min-height:25px;padding:2px 5px;gap:3px}.campaign-art .lock-clue-row svg{width:17px;height:17px}
+.campaign-art .lock-submit{min-height:36px!important;padding:4px 10px!important;font-size:14px!important}
+/* The archived lake map keeps its real route graph, obstacles, checkpoints and compass. */
+.campaign-art .lost-map-layout{flex:1;min-height:0;display:grid;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:5px;justify-items:center;align-items:center;background:var(--campaign-lake) center/cover;border:2px solid #bbaa67;border-radius:16px;padding:5px}
+.campaign-art .lost-map{width:min(100%,300px);max-height:100%;aspect-ratio:1;border:2px solid #a68b55;border-radius:10px;box-shadow:0 3px 4px #263b2980}
+.campaign-art .lost-compass{width:100%;max-width:340px;display:grid;grid-template-columns:auto 1fr;gap:4px;align-items:center;margin:0}
+.campaign-art .lost-rose{border:3px ridge #d6a649;border-radius:50%;background:radial-gradient(#fff5d5,#eec368);box-shadow:0 3px #94713d;color:#345133;max-width:62px;aspect-ratio:1}
+.campaign-art .lost-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.campaign-art .lost-controls .lab-btn{font-size:12px;padding:3px;min-height:38px;white-space:normal}
+.campaign-art .lost-tools .lab-btn{min-height:31px;font-size:12px;padding:3px 7px}
+/* Dedicated repair and hill puzzles: wood grain and 3D depth on the real geometric parts. */
+.campaign-art .mill-puzzle,.campaign-art .mill-hill-panel,.campaign-art .mill-hill-panel .native-storybook{flex:1;min-height:0;display:flex;flex-direction:column;gap:5px}
+.campaign-art .mill-station,.campaign-art .mill-instruction{margin:0;flex:none;font-size:clamp(12px,3.7vw,17px)}
+.campaign-art .mill-board{flex:1;min-height:114px;border:3px ridge #be8f50;background:linear-gradient(#33230d12,#3c251a44),var(--campaign-mill) left center/39% 100% no-repeat,var(--campaign-dark-wood) center/cover;border-radius:17px;box-shadow:inset 0 0 10px #35241666}
+.campaign-art .mill-wheel-frame{width:min(60%,180px,23dvh);background:var(--campaign-dark-wood) center/cover;border:7px ridge #d6a358}
+.campaign-art .mill-part{filter:drop-shadow(0 4px 2px #372313a0);stroke:#754720;stroke-width:2.5}
+.campaign-art .mill-cog{fill:url(#mill-brass);stroke:#805322}
+.campaign-art .mill-choice{background:var(--campaign-wood) center/cover;border:2px solid #b88648;box-shadow:inset 0 0 0 2px #f6d79d,0 3px #8c5c28;color:#4a351e;min-height:48px}
+.campaign-art .mill-options{gap:5px;width:100%;}.campaign-art .mill-interactions{flex:none;display:block}
+.campaign-art .mill-choice svg{width:clamp(28px,6dvh,44px)}
+.campaign-art .mill-actions{margin-top:auto;flex:none;gap:4px}.campaign-art .mill-actions:empty{display:none}
+.campaign-art .hill-puzzle{display:flex;flex-direction:column;gap:5px;flex:1;min-height:0}.campaign-art .hill-puzzle[hidden]{display:none}
+.campaign-art .hill-boards{min-height:0;flex:1;padding:5px;--hill-board-size:min(75vw,275px,37dvh);background:var(--campaign-mill-hill) 42% center/cover;border:2px solid #c2aa65;box-shadow:0 3px #ac8953;border-radius:16px}
+.campaign-art .hill-boards[data-axis=vertical]{--hill-board-size:min(38vw,180px,29dvh)}
+.campaign-art .hill-boards[data-axis=horizontal]{--hill-board-size:min(36vw,145px,18dvh)}
+.campaign-art .hill-board{background:var(--campaign-board) center/100% 100%;border:2px solid #b27b3d;box-shadow:0 3px #704322}
+.campaign-art .hill-boards:has(.hill-grid) .hill-board{background:linear-gradient(90deg,transparent 97%,#81542a55 97%) 0 0/25% 25%,linear-gradient(0deg,transparent 97%,#81542a55 97%) 0 0/25% 25%,var(--campaign-board) center/100% 100%;}
+.campaign-art .hill-cutout{fill:#4a2d1c;stroke:#e6b778;stroke-width:2;stroke-dasharray:none;filter:drop-shadow(0 2px 1px #372418)}
+.campaign-art .hill-wood{stroke:#835029;filter:drop-shadow(0 2px 1px #432b1d80)}
+.campaign-art .hill-pieces{padding:4px 6px 6px;background:var(--campaign-dark-wood) center/cover;border:2px ridge #d9ad67;border-radius:12px;gap:6px;flex:none}
+.campaign-art .hill-pieces button{background:var(--campaign-wood) center/cover;min-height:39px;height:clamp(39px,7dvh,63px);border:1px ridge #c49453;box-shadow:0 2px #986332}
+.campaign-art .hill-tools button{min-height:34px;padding:3px 8px;font-size:12px}
+/* Bosquet: distinct hand-painted forest setting with tactile stone/wood controls. */
+.campaign-art .grove-board{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;justify-content:center;padding:7px;background:var(--campaign-grove) center/cover;border:2px solid #b5a16b;border-radius:16px;isolation:isolate}
+.campaign-art .grove-choices,.campaign-art .grove-slots{width:100%;margin:0 auto;gap:5px;flex:none;padding:4px 3px;max-width:100%;}
+.campaign-art .grove-choices button,.campaign-art .grove-slots button{min-width:44px;min-height:42px;padding:4px 7px;color:#3f2d1a;background:var(--campaign-wood) center/cover;border:2px ridge #bf8750;box-shadow:0 3px #895b35}
+.campaign-art .grove-choices button[aria-pressed=true]{background:#e5efb9;border-color:#487e45;outline:2px solid #f6d87c;outline-offset:1px}
+.campaign-art .grove-slots button{background:#f7ecd5;border:2px dashed #94774d}
+.campaign-art .grove-board[data-grove-mode=choose] .grove-choices{flex:1;display:grid;grid-template-columns:1fr;align-content:center;gap:8px;max-width:330px}
+.campaign-art .grove-board[data-grove-mode=choose] .grove-choices button{min-height:50px;text-align:left;padding:7px 12px;color:#274230;background:linear-gradient(#fff8df,#e9d8a6);border:2px solid #bca262;box-shadow:0 3px #8d7944;font-size:clamp(12px,4.6vw,18px)}
+.campaign-art .grove-gap{min-height:90px;padding:8px;background:#6945228c;color:#fff4d3;border:2px solid #e6b678;border-radius:10px}
+.campaign-art .grove-course{min-height:120px;width:min(100%,230px);margin:0 auto;background:#ebd5a5bf;border:2px ridge #b8a05b;box-shadow:0 2px 4px #253c2b80;grid-template-rows:repeat(4,26px)}
+.campaign-art .grove-arrangement,.campaign-art .grove-hint:not(:empty){background:#fff1ca;color:#354e31;border-radius:8px;padding:3px 6px}
+/* Hockey: exact real sequence of six cones, drawn as physical cones on a pitch instead of a form. */
+.campaign-art .cone-game{justify-content:flex-start}
+.campaign-art .cone-track{flex:1;min-height:120px;position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));align-content:center;gap:clamp(6px,2vw,12px);padding:19px 16px 13px;border:8px ridge #b99763;border-radius:23px;background:var(--campaign-hockey) center top/100% 16% no-repeat,linear-gradient(0deg,transparent 49%,#e3f3dbe0 49% 51%,transparent 51%),radial-gradient(circle,#78a89c 0 16%,#e3f3db 16.5% 18%,#78a89c 18.5% 100%);box-shadow:inset 0 0 0 4px #daefd480,0 4px #9e7947;overflow:hidden;}
+.campaign-art .cone-track .ribbon-piece{display:grid;place-items:center;min-height:30px;width:auto;height:auto;min-width:0;background:none;border:0;box-shadow:none}
+.campaign-art .cone-track .ribbon-slot{height:auto;min-height:40px;border:2px dashed #ecf7d8;border-radius:10px;background:#285c4680;color:#fff4cf;text-shadow:0 2px #284b3d;font-size:clamp(20px,8vw,32px)}
+.campaign-art .cone-game .cone-shape{width:clamp(28px,10vw,62px);height:clamp(28px,9dvh,65px);background:linear-gradient(0deg,#402c1055 0 8%,transparent 8% 23%,#fdf2d7 23% 38%,transparent 38% 55%,#fdf2d7 55% 68%,transparent 68%),linear-gradient(90deg,#5f39132a,#fff4d733 35%,#60361444),var(--cone);filter:drop-shadow(3px 5px 2px #263f35a0)}
+.campaign-art .ribbon-choices{flex:none;gap:8px;margin:0;justify-content:center;display:flex}
+.campaign-art .ribbon-choice{min-height:43px;background:#fff2d6;border:2px solid #bba76e;color:#34462b;border-radius:10px;padding:4px 7px;box-shadow:0 3px #ad945b}
+.campaign-art .ribbon-choice .cone-shape{height:26px;width:26px}
+/* Skating illustration is separate, never a UI capture. Step controls remain native. */
+.campaign-art .campaign-skating-image{flex:1 1 auto;min-height:95px;max-height:350px;border:2px solid #c3ae77;border-radius:15px;background:var(--campaign-skating) center/cover;box-shadow:0 3px #b69b64}
+.campaign-art .skating-dance .ribbon-row{flex:none;display:flex;justify-content:space-between;gap:5px;border:2px solid #d1bb7d;border-radius:13px;padding:7px;background:#fff2d7;margin:0}
+.campaign-art .skating-dance .ribbon-piece{min-width:0;flex:1;height:clamp(35px,8vw,51px);border:2px solid #ad8b57;box-shadow:0 3px #b08b5f;font-size:clamp(17px,5vw,25px);background:#c9e6b4;color:#244b37;border-radius:9px}
+.campaign-art .skating-dance .ribbon-piece.color-1{background:#ffc96f}
+.campaign-art .skating-dance .ribbon-piece.ribbon-slot{background:#f9ecd4;border:2px dashed #bb985f}
+/* Cave maze: real 5×5 layout stays unchanged and every adjacent walk remains a native button. */
+.campaign-art .cave-maze{gap:5px}
+.campaign-art .maze-board{margin:auto;min-height:0;flex:1;width:min(100%,370px,46dvh);aspect-ratio:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:3px;padding:8px;background:#483226;border:8px ridge #ae8862;border-radius:17px;box-shadow:0 4px #9e753f,inset 0 0 10px #20150d;overflow:hidden}
+.campaign-art .maze-cell{width:100%;height:100%;min-width:0;min-height:0;border:1px solid #75583b;border-radius:7px;color:#e8d2ac;box-shadow:inset 0 0 7px #2f1e0f;background:var(--campaign-dark-wood) center/cover;opacity:1!important;position:relative;font-size:0}
+.campaign-art .maze-cell.rock{background:var(--campaign-cave) center/cover;border:1px solid #9c7951;box-shadow:inset 1px 1px #f3d1a8,0 2px #3e2d23}
+.campaign-art .maze-cell.path:not(:disabled){background:linear-gradient(#dca85c99,#dca85c44),var(--campaign-dark-wood);border-color:#edc58b}
+.campaign-art .maze-cell.here::after,.campaign-art .maze-cell.goal::after{content:'';position:absolute;inset:4px;background:var(--campaign-bug) center/contain no-repeat;filter:drop-shadow(0 0 8px #ffc44d)}
+.campaign-art .maze-cell.goal::after{background-image:var(--campaign-light)}
+.campaign-art .maze-status{font-size:12px;color:#3a5634;min-height:0;flex:none;margin:0}
+.campaign-art .maze-tools{display:flex;gap:4px;flex:none}
+.campaign-art .maze-tools:has(:only-child.compact-original-control){display:none}
+@media(max-height:700px) and (orientation:portrait){
+ .game .panel.compact-challenge.campaign-art{padding-inline:9px!important;--compact-bar:38px;padding-top:51px!important;padding-bottom:8px!important}
+ .campaign-art .panel-content{gap:4px}.campaign-art .chapter-scene{gap:4px}.campaign-art .panel-content>h2{font-size:20px!important;min-height:25px}
+ .campaign-art .ladder-yard{min-height:130px}.campaign-art .ladder-frame .rung{padding:1px 2px}.campaign-art .ladder-stock.eight{grid-template-rows:repeat(2,28px)}
+ .campaign-art .ladder-game .ladder-stock button.plank{min-height:29px;height:31px}.campaign-art .ladder-game .plank{min-height:29px;height:clamp(29px,5.7dvh,43px)}
+ .campaign-art .bridge-river{min-height:110px}.campaign-art .bridge-storybook .hint{max-height:70px}.campaign-art .bridge-storybook:has(.hint:not([hidden])) .bridge-river{min-height:62px}
+ .campaign-art .forest-lock-board::before{inset:43px 3px 24px;border-width:8px}.campaign-art .lock-clues{gap:2px}.campaign-art .lock-wheel-window{--cell:24px}.campaign-art .lock-shackle{height:42px}
+ .campaign-art .hill-pieces button{min-height:32px;height:38px}.campaign-art .hill-tools button{min-height:30px}.campaign-art .hill-boards{--hill-board-size:min(60vw,220px,32dvh)}
+ .campaign-art .maze-board{width:min(100%,280px,44dvh)}
+}
+@media(max-height:470px) and (orientation:landscape){
+ .game .panel.compact-challenge.campaign-art{max-width:790px;width:100%;--compact-bar:33px;padding:43px 12px 7px!important}
+ .campaign-art .panel-content{gap:2px}.campaign-art .panel-content>h2{font-size:19px!important;min-height:20px;margin:0!important}.campaign-art .compact-hint-native{top:0;min-height:28px}
+ .campaign-art .chapter-scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;gap:5px;align-items:center}
+ .campaign-art .chapter-scene>p:not(.chapter-feedback,.maze-status){grid-column:2;padding:3px;font-size:12px}
+ .campaign-art .chapter-scene .chapter-feedback{grid-column:2;font-size:10px}
+ .campaign-art .ladder-task{grid-column:2;grid-row:1;padding:4px;font-size:12px}
+ .campaign-art .ladder-yard{grid-column:1;grid-row:1/-1;height:100%!important;min-height:0;margin:0}
+ .campaign-art .ladder-stock{grid-column:2;grid-row:2;align-self:center;gap:3px;padding:4px}.campaign-art .ladder-info{grid-column:2;grid-row:3}
+ .campaign-art .ladder-game footer{grid-column:2;grid-row:4;min-height:0}.campaign-art .ladder-game .plank{min-height:26px;height:29px}.campaign-art .ladder-game .ladder-stock button.plank{height:32px;min-height:30px}
+ .campaign-art .ladder-stock.eight{grid-template-rows:repeat(2,30px)}
+ .campaign-art .bridge-storybook .bridge-board{display:grid;grid-template-columns:1.18fr 1fr;grid-template-rows:auto auto 1fr;gap:5px;align-items:center}
+ .campaign-art .bridge-board .bridge-river{grid-column:1;grid-row:1/-1;height:100%;min-height:0}.campaign-art .bridge-board .bridge-prompt,.campaign-art .bridge-board .answers,.campaign-art .bridge-board .hint,.campaign-art .bridge-board .response{grid-column:2}
+ .campaign-art .bridge-board .bridge-prompt{padding:3px;font-size:12px}.campaign-art .bridge-storybook .answers button{min-height:37px;height:38px;font-size:23px}
+ .campaign-art .lake-puzzle-board{justify-content:center;gap:3px}.campaign-art .lake-puzzle-board>.storybook-inset{padding:3px;font-size:12px!important}
+ .campaign-art .forest-lock-board:not([data-deduction]) .lock-board{margin:auto auto 0;width:min(55%,310px)}.campaign-art .forest-lock-board::before{inset:25px 20% 5px;border-width:8px}
+ .campaign-art .forest-lock-board[data-deduction]{display:grid;grid-template-columns:1.2fr 1fr;grid-auto-rows:minmax(0,1fr) auto;align-items:center}
+ .campaign-art .forest-lock-board[data-deduction] .lock-board{grid-column:1;width:90%;margin:auto}.campaign-art .forest-lock-board[data-deduction] .lock-clues{grid-column:2;grid-row:1/-1}.campaign-art .forest-lock-board[data-deduction] .lock-progress{grid-column:1}
+ .campaign-art .forest-lock-board[data-deduction]::before{inset:0 51% 0 0}.campaign-art .lock-shackle{height:28px}.campaign-art .lock-wheel-window{--cell:18px}.campaign-art .lock-arrow{height:18px}.campaign-art .lock-medallion{width:19px}.campaign-art .lock-case{padding:4px 8px}.campaign-art .lock-progress{font-size:11px}
+ .campaign-art .lost-map-layout{grid-template-columns:1fr 1fr;grid-template-rows:1fr;max-height:190px}.campaign-art .lost-map{width:175px}.campaign-art .lost-compass{display:flex;flex-direction:column}
+ .campaign-art .mill-puzzle{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:4px}
+ .campaign-art .mill-station,.campaign-art .mill-instruction,.campaign-art .mill-interactions,.campaign-art .mill-feedback,.campaign-art .mill-actions{grid-column:2}.campaign-art .mill-board{grid-column:1;grid-row:1/-1;min-height:100%;height:100%}.campaign-art .mill-choice{min-height:44px;font-size:11px}
+ .campaign-art .hill-puzzle{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr) auto auto;gap:4px}.campaign-art .hill-boards{grid-column:1;grid-row:1/-1;height:100%;--hill-board-size:min(33vw,164px,44dvh)}
+ .campaign-art .hill-instruction,.campaign-art .hill-pieces,.campaign-art .hill-tools,.campaign-art .hill-puzzle .storybook-actions{grid-column:2}.campaign-art .hill-boards[data-axis=vertical]{--hill-board-size:min(20vw,120px,32dvh)}
+ .campaign-art .hill-boards[data-axis=horizontal]{--hill-board-size:min(24vw,74px,18dvh)}
+ .campaign-art .hill-pieces button{height:38px;min-height:34px}.campaign-art .hill-tools button{min-height:29px}
+ .campaign-art .cone-track,.campaign-art .campaign-skating-image,.campaign-art .maze-board{grid-column:1;grid-row:1/-1;height:100%;min-height:0;max-height:100%;}
+ .campaign-art .cone-track{padding:4px 9px}.campaign-art .cone-game .cone-shape{height:clamp(23px,10dvh,38px);width:38px}
+ .campaign-art .ribbon-row:not(.cone-track),.campaign-art .ribbon-choices,.campaign-art .maze-status,.campaign-art .maze-tools,.campaign-art .chapter-scene .answer-seal{grid-column:2}
+ .campaign-art .maze-board{width:min(100%,195px);aspect-ratio:1;justify-self:center;align-self:center;flex:none}
+ .campaign-art .answer-seal,.campaign-art .lock-submit,.campaign-art [data-mill-tap]:not([hidden]){min-height:39px!important;padding:4px 8px!important;font-size:16px!important;margin:0 auto!important}
+ .campaign-art .storybook-actions,.campaign-art .ladder-game footer,.campaign-art .grove-puzzle-actions{min-height:0;margin:0!important;padding:1px!important}
+}
+/* Stretch the bridge deck over the river even when the intrinsic grid is narrow. */
+.campaign-art .bridge-river{grid-template-columns:minmax(0,1fr);justify-items:stretch}
+.campaign-art .bridge-river>.campaign-bridge-deck{justify-self:stretch;width:100%;max-width:none;min-width:0;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);margin:0 auto}
+.campaign-art .forest-lock-board:not([data-deduction]) .lock-board{margin:auto}
+@media(max-height:470px) and (orientation:landscape){
+ .campaign-art.grove-puzzle .panel-content{gap:3px}
+ .campaign-art.grove-puzzle .panel-content>p{font-size:13px!important;padding:4px!important;line-height:1.15!important;margin:0!important}
+ .campaign-art.grove-puzzle .challenge-prize{margin:0 auto!important;max-height:19px}
+ .campaign-art .grove-board{gap:3px;padding:4px;justify-content:center}
+ .campaign-art .grove-board[data-grove-mode=choose] .grove-choices{grid-template-columns:repeat(3,minmax(0,1fr));max-width:100%;gap:7px;align-content:center;flex:1}
+ .campaign-art .grove-board[data-grove-mode=choose] .grove-choices button{min-height:44px;font-size:15px;padding:5px 8px}
+ .campaign-art .grove-gap{min-height:40px;padding:4px;font-size:13px}.campaign-art .grove-course{min-height:72px;grid-template-rows:repeat(4,17px)}
+ .campaign-art .grove-choices,.campaign-art .grove-slots{padding:1px;gap:4px}.campaign-art .grove-choices button,.campaign-art .grove-slots button{min-height:34px;padding:3px 6px;font-size:14px}
+ .campaign-art .grove-puzzle-actions{min-height:35px!important}
+}
+.campaign-art .grove-board:not([data-grove-mode=choose]) .grove-choices{margin-top:auto}
+.campaign-art .grove-board:not([data-grove-mode=choose]) .grove-choices button{min-height:clamp(39px,8dvh,61px);min-width:clamp(44px,15vw,80px);font-size:clamp(17px,5vw,25px)}
+.campaign-art .grove-board:not([data-grove-mode=choose]) .grove-slots button{min-height:clamp(39px,8dvh,61px);min-width:clamp(44px,15vw,80px);font-size:clamp(17px,5vw,25px)}
+@media(max-height:470px) and (orientation:landscape){.campaign-art .grove-board:not([data-grove-mode=choose]) :is(.grove-choices,.grove-slots) button{min-height:29px;font-size:15px;min-width:49px}.campaign-art .grove-board:not([data-grove-mode=choose]) .grove-choices{margin-top:0}}

@@ -91,14 +91,7 @@ const $ = <T extends HTMLElement=HTMLElement>(root:ParentNode,selector:string) =
 
 function bridgePieces(activity:Activity){
   const {from,change,operation}=activity.model
-  const apples=activity.id==='fusta-3'
-  const label=activity.id==='fusta-6'?['Al camí','Vora el riu']:['','']
-  const pieces=(count:number,used=0)=>Array.from({length:count},(_,i)=>apples
-    ?'<img src="'+asset('illustrat/field-poma.webp')+'" alt="">'
-    :'<i'+(i>=count-used?' class="used"':'')+'></i>').join('')
-  const group=(content:string,title:string)=>'<div class="bridge-piece-group"><div class="bridge-pieces">'+content+'</div>'+(title?'<span>'+title+'</span>':'')+'</div>'
-  if(operation==='-')return group(pieces(from,change),'')
-  return group(pieces(from),label[0])+'<b class="bridge-piece-plus">+</b>'+group(pieces(change),label[1])
+  return `<div class="campaign-bridge-deck"><span class="campaign-bridge-plank">${from}</span><b>${operation==='+'?'+':'−'}</b><span class="campaign-bridge-plank">${change}</span><b>=</b><span class="campaign-bridge-plank campaign-bridge-missing">?</span></div>`
 }
 
 export class UI {
@@ -821,6 +814,10 @@ export class UI {
       </div>
       </div>`,'basket-panel')
     prepareStorybook($(this.modal,'.basket-storybook'),'baskets')
+    const basketHint=document.createElement('button')
+    basketHint.type='button';basketHint.className='lab-btn';basketHint.dataset.compactHint='';basketHint.textContent='Pista'
+    basketHint.onclick=()=>{$(this.modal,'.basket-status').classList.add('basket-hint');$(this.modal,'.basket-status').textContent='💡 '+basketRounds[index].hint}
+    $(this.modal,'.basket-support').append(basketHint)
     this.trialSkip()
     this.updateBaskets(index,placements)
   }
@@ -949,7 +946,7 @@ export class UI {
     this.wordIndex=chapter==='skating'?-1:chapter==='trial'?-2:chapter==='serpent'?-3:index
     const page=chapterPage(chapter,index,variant,melodyLength)
     if(chapter==='words')this.clearNotice()
-    if(chapter==='words'||chapter==='workshop'||chapter==='football'||chapter==='market'||(chapter==='garden'&&[1,2,4,5].includes(index))||(chapter==='caves'&&index===3)||isMusicChallenge(chapter,index)){
+    if(chapter==='words'||chapter==='workshop'||chapter==='football'||chapter==='market'||chapter==='mountain'||(chapter==='garden'&&[1,2,4,5].includes(index))||(chapter==='caves'&&index===3)||isMusicChallenge(chapter,index)){
       this.storybookChapter(chapter,index,coins,heading,arcadeRound,practice,page,variant)
       return
     }
@@ -962,9 +959,9 @@ export class UI {
 
   private storybookChapter(chapter:NewChapter,index:number,coins:number,heading:string,arcadeRound:number|undefined,practice:boolean,page:string,variant:number){
     const shapes=chapter==='workshop'
-    const kind=shapes?'shapes':chapter==='words'?'words':chapter==='football'?'measure':chapter==='market'?'market':chapter==='garden'?(index===1||index===2?'pattern':'series'):chapter==='caves'&&index===3?'share':'music'
-    const symbols={words:'Aa',shapes:'🔶',measure:'📏',market:'🪙',pattern:'🏮',series:'🏮',share:'🐞',music:'♫'}
-    const name=shapes?'Formes i girs':kind==='measure'?'Mesura la distància':kind==='share'?'Reparteix per igual':kind==='market'?'Paga amb monedes':kind==='words'?'Ordena les lletres':kind==='music'?'Memòria musical':kind==='pattern'?'Completa el patró':heading
+    const kind=shapes?'shapes':chapter==='words'?'words':chapter==='football'?'measure':chapter==='market'?'market':chapter==='mountain'?'multiple':chapter==='garden'?(index===1||index===2?'pattern':'series'):chapter==='caves'&&index===3?'share':'music'
+    const symbols={words:'Aa',shapes:'🔶',measure:'📏',market:'🪙',pattern:'🏮',series:'🏮',share:'🐞',music:'♫',multiple:'🎒'}
+    const name=shapes?'Formes i girs':kind==='measure'?'Mesura la distància':kind==='share'?'Reparteix per igual':kind==='market'?'Paga amb monedes':kind==='words'?'Ordena les lletres':kind==='music'?'Memòria musical':kind==='pattern'?'Completa el patró':kind==='series'?'Sèries de nombres':kind==='multiple'?'Pregunta amb opcions':heading
     const context=practice?'Espai de proves · '+(shapes?index+1:1):
       arcadeRound===undefined?'Parada '+(chapterStation(index)+1)+' · Repte '+(index%2+1)+' de 2':'Recreativa · Ronda '+(arcadeRound+1)
     this.panel('star',name,`<div class="native-storybook"><div>${storybookTitle(symbols[kind],name,context)}${!practice||!shapes?this.prizeRow(coins):''}</div>${page}</div>`,`chapter-panel chapter-${chapter}`,false)
@@ -986,16 +983,17 @@ export class UI {
       exit.remove()
       scene.insertAdjacentHTML('beforeend',`<footer class="lab-actions storybook-actions">${exit.outerHTML}${seal}</footer>`)
     }
-    if(kind==='words'||kind==='music'||kind==='pattern'||kind==='market'){
+    if(kind==='words'||kind==='music'||kind==='pattern'||kind==='market'||kind==='series'||kind==='multiple'){
       const hint=document.createElement('button')
       hint.type='button';hint.className='lab-btn';hint.dataset.compactHint='';hint.textContent='Vull una pista'
-      hint.onclick=()=>{$(scene,'.chapter-feedback').textContent=kind==='words'?wordPuzzles[index].hint:kind==='market'?marketHint(index,0,1):kind==='pattern'?'Mira els tres primers fanalets: el mateix grup es torna a repetir.':'Torna a escoltar la melodia i fixa’t en l’ordre dels sons.'}
+      hint.onclick=()=>{$(scene,'.chapter-feedback').textContent=kind==='words'?wordPuzzles[index].hint:kind==='market'?marketHint(index,0,1):kind==='pattern'?'Mira els tres primers fanalets: el mateix grup es torna a repetir.':kind==='series'?garden[index].hint:kind==='multiple'?newAdventures.mountain[index].hint:'Torna a escoltar la melodia i fixa’t en l’ordre dels sons.'}
       $(scene,'.storybook-actions').append(hint)
     }
     this.trialSkip()
     if(kind==='measure'){
       const hint=document.createElement('button')
       hint.className='lab-btn'
+      hint.dataset.compactHint=''
       hint.textContent='Una pista'
       hint.onclick=()=>{$(scene,'.chapter-feedback').textContent=footballRound(index,variant).hint}
       $(scene,'.storybook-actions').append(hint)

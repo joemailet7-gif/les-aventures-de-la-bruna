@@ -1,6 +1,6 @@
 import { prepareStorybook, storybookHeader, storybookFooter, trialSkipButton } from './storybook-game'
 import { labAnswerSeal } from './answer-seal'
-import { firefly } from './firefly'
+import { decorateRestB, restBMapArt, restBStoryArt } from './rest-b-art'
 import { compassAnswer, compassBoard, compassMove, compassScreenIndex, compassStart, compassSteps, type Cardinal } from './compass-game'
 export const specialIds=['maze','count','blocks','rescue-plan','directions','number-train'] as const
 export type SpecialId=typeof specialIds[number]
@@ -63,8 +63,9 @@ export function specialAnswer(id:AdventureSpecialId,round:number,value:string){
    Array.from({length:r.lamps},(_,i)=>assignments.filter(n=>n===i).length).every(n=>n===r.count/r.lamps)&&guess===r.count/r.lamps
 }
 export function mountSpecial(host:HTMLElement,id:SpecialId,onExit:()=>void,adventure?:AdventureGameOptions){
- const storybook=id==='maze'||id==='number-train'||id==='blocks'||id==='directions'||id==='rescue-plan'
- if(storybook)prepareStorybook(host,id)
+ const storybook=true
+ prepareStorybook(host,id)
+ decorateRestB(host)
  let round=adventure?.round??0,mineRevealed:number[]=[...mineBoards[0].clues],mineFlags:number[]=[],mineMode:'open'|'flag'='flag',assignments:number[]=Array(fireflies[round%fireflies.length].count).fill(-1),lamp=0,guess=0,train:number[]=[],slots:number[]=Array(4).fill(-1),selected=-1,feedback='',complete=false
  let heading=compassBoard(round), trail=[compassStart(heading)], route=''
  let timer:number|undefined,ignoreClick=false
@@ -92,7 +93,7 @@ export function mountSpecial(host:HTMLElement,id:SpecialId,onExit:()=>void,adven
     const wall=heading.walls.includes(i), stop=heading.stops.indexOf(i)
     const symbol=wall?'🪨':stop>=0?(stop<point.reached?'✓':stops[stop][0]):i===heading.goal?'🧰':''
     const screenIndex=compassScreenIndex(i,heading)
-    return `<div class="trail-tile ${i===point.pos?'is-here':''} ${wall?'is-rock':''} ${stop===point.reached?'is-next':''} ${visited.has(i)?'is-visited':''}" style="grid-row:${Math.floor(screenIndex/heading.size)+1};grid-column:${screenIndex%heading.size+1}" title="${stop>=0?stops[stop][1]:wall?'Roca':i===heading.goal?'Cofre':'Camí'}"><span>${symbol}</span>${i===point.pos?'<b class="trail-fox" aria-label="En Roc és aquí">🦊</b>':''}</div>`
+    return `<div class="trail-tile ${i===point.pos?'is-here':''} ${wall?'is-rock':''} ${stop===point.reached?'is-next':''} ${visited.has(i)?'is-visited':''}" style="grid-row:${Math.floor(screenIndex/heading.size)+1};grid-column:${screenIndex%heading.size+1}" title="${stop>=0?stops[stop][1]:wall?'Roca':i===heading.goal?'Cofre':'Camí'}"><span>${restBMapArt(symbol)}</span>${i===point.pos?'<b class="trail-fox b-map-art b-map-roc" aria-label="En Roc és aquí"></b>':''}</div>`
    }).join('')
    const errands=[...stops.map(([icon,label],i)=>`<li class="${i<point.reached?'done':i===point.reached?'current':''}"><span>${i<point.reached?'✓':icon}</span> ${label}</li>`),`<li class="${finished?'done':point.reached===stops.length?'current':''}"><span>${finished?'✓':'🧰'}</span> el cofre</li>`].join('')
    const north=['a dalt','a la dreta','a baix','a l’esquerra'][heading.turns]
@@ -111,12 +112,12 @@ export function mountSpecial(host:HTMLElement,id:SpecialId,onExit:()=>void,adven
 
    content=`<div class="storybook-steps" aria-label="Tauler ${round%3+1} de 3">${[0,1,2].map(i=>`<span class="${i===round%3?'current':''}">${i+1}</span>`).join('')}</div>
     <div class="storybook-inset mine-mission"><div><strong>Missió de deducció</strong><p>Hi ha <b>3 pedres màgiques</b> amagades. Cada nombre indica les del voltant, també en diagonal.</p></div><span class="mine-stone storybook-sprite sprite-stone" aria-hidden="true"></span></div>
-    <div class="mine-stage"><div class="mine-board" role="group" aria-label="Jardí de pistes, quatre files i quatre columnes">${cells}</div></div>
     <div class="mine-tools">${(['flag','open'] as const).map(mode=>`<button type="button" class="lab-btn" data-special="mine-mode" data-value="${mode}" aria-pressed="${mineMode===mode}"><span aria-hidden="true">${mode==='flag'?'🚩':'🔎'}</span>${mode==='flag'?'Marca una pedra':'Descobreix una pista'}</button>`).join('')}</div>
+    <div class="mine-stage"><div class="mine-board" role="group" aria-label="Jardí de pistes, quatre files i quatre columnes">${cells}</div></div>
     <div class="mine-status"><strong>🚩 Marcades: ${mineFlags.length} / 3</strong>${adventure?'':'<span>Sense perdre vides</span>'}<button class="lab-btn" type="button" data-special="reset" aria-label="Torna a començar">↶</button></div>`
   }else if(id==='count'){
-   const r=fireflies[round%fireflies.length],bugs=Array.from({length:r.count},(_,i)=>`<button type="button" class="count-bug lamp-group-${assignments[i]+1}" data-special="mark-bug" data-value="${i}" aria-pressed="${assignments[i]>=0}" aria-label="Cuca ${i+1}, ${assignments[i]<0?'sense repartir':`fanalet ${assignments[i]+1}`}">${firefly()}${assignments[i]>=0?`<small>${assignments[i]+1}</small>`:''}</button>`).join('')
-   content=`<div class="chapter-scene firefly-garden firefly-lab"><p>Encén <strong>${r.lamps} fanalets</strong>: reparteix les cuques perquè a cada fanalet n’hi hagi el mateix nombre.</p><p class="firefly-helper">Tria un fanalet i toca les cuques que hi vols posar.</p><div class="lantern-choices">${Array.from({length:r.lamps},(_,i)=>`<button type="button" class="lantern-choice ${lamp===i?'chosen':''}" data-special="select-lamp" data-value="${i}" aria-pressed="${lamp===i}">🏮 ${i+1}</button>`).join('')}</div><div class="counting-glade" role="group" aria-label="Cuques de llum">${bugs}</div><p class="firefly-helper">Queden ${assignments.filter(n=>n<0).length} cuques per repartir.</p><div class="guess-control"><span>Quantes cuques té cada fanalet?</span><div>${btn('guess','−','-1')}<strong>${guess}</strong>${btn('guess','+','1')}</div></div></div>`
+   const r=fireflies[round%fireflies.length],bugs=Array.from({length:r.count},(_,i)=>`<button type="button" class="count-bug lamp-group-${assignments[i]+1}" data-special="mark-bug" data-value="${i}" aria-pressed="${assignments[i]>=0}" aria-label="Cuca ${i+1}, ${assignments[i]<0?'sense repartir':`fanalet ${assignments[i]+1}`}"><i class="firefly" aria-hidden="true"></i>${assignments[i]>=0?`<small>${assignments[i]+1}</small>`:''}</button>`).join('')
+   content=`<div class="storybook-inset b-count-prompt">Reparteix <strong>${r.count} cuques</strong> en <strong>${r.lamps} fanalets</strong>.</div><div class="b-count-scene"><div class="b-count-total">✨ Total: ${r.count}</div><div class="lantern-choices" style="--b-lamps:${r.lamps}">${Array.from({length:r.lamps},(_,i)=>`<button type="button" class="lantern-choice ${lamp===i?'chosen':''}" data-special="select-lamp" data-value="${i}" aria-pressed="${lamp===i}" aria-label="Fanalet ${i+1}: ${assignments.filter(x=>x===i).length} cuques"><i class="b-lantern-art" aria-hidden="true"></i><small>Fanalet ${i+1}</small><b>${assignments.filter(x=>x===i).length}</b></button>`).join('')}</div></div><p class="firefly-helper">Tria un fanalet i toca les cuques. Queden ${assignments.filter(n=>n<0).length} per repartir.</p><div class="counting-glade" role="group" aria-label="Cuques de llum">${bugs}</div><div class="guess-control"><span>Quantes cuques té cada fanalet?</span><div>${btn('guess','−','-1')}<strong>${guess}</strong>${btn('guess','+','1')}</div></div>`
   }else if(id==='blocks'){
    const puzzle=towerPuzzles[round%towerPuzzles.length],order=[2,0,3,1]
    content=`<div class="storybook-steps" aria-label="Repte ${round%2+1} de 2">${[0,1].map(i=>`<span class="${round%2===i?'current':''}">${i+1}</span>`).join('')}</div>
@@ -140,10 +141,10 @@ export function mountSpecial(host:HTMLElement,id:SpecialId,onExit:()=>void,adven
     <div class="number-tray" role="group" aria-label="Tria els vagons">${[1,2,3,4,5].map(n=>`<button type="button" class="number-choice" data-special="train-add" data-value="${n}" aria-label="Afegeix el vagó de ${n} blocs" ${train.includes(n)||train.length===r.cars?'disabled':''}>${wagon(n)}</button>`).join('')}</div>`
   }else{
    const bank=adventure?trialStories:stories,story=bank[round%bank.length],remaining=[2,0,3,1].filter(i=>!slots.includes(i))
-   content=`<div class="storybook-inset workshop-mission story-mission"><div><strong>${story.title}</strong><p>Què passa primer, després i al final?</p></div><span class="activity-sprite ${!adventure&&round%bank.length===0?'sprite-soap':'sprite-book'}" aria-hidden="true"></span></div><p class="story-instruction">Arrossega una frase fins a una posició, o toca la frase i després la posició.</p><div class="story-sequence" style="--story-tray-share:${remaining.length}fr"><div class="story-slots">${slots.map((item,i)=>`<button type="button" class="story-slot ${item>=0&&selected===item?'chosen':''}" data-special="step-slot" data-value="${i}" ${item>=0?'draggable="true"':''} aria-pressed="${item>=0&&selected===item}" aria-label="Posició ${i+1}: ${item<0?'buida':esc(story.steps[item])}"><b>${i+1}</b><span>${item<0?'':esc(story.steps[item])}</span>${item<0?'':'<small aria-hidden="true">⠿</small>'}</button>`).join('')}</div><div class="story-cards">${remaining.map(i=>`<button type="button" draggable="true" class="story-card ${selected===i?'chosen':''}" data-special="step-card" data-value="${i}" aria-pressed="${selected===i}"><span aria-hidden="true">⠿</span>${esc(story.steps[i])}</button>`).join('')}</div></div>`
+   content=`<div class="storybook-inset workshop-mission story-mission"><div><strong>${story.title}</strong><p>Què passa primer, després i al final?</p></div><span class="activity-sprite ${!adventure&&round%bank.length===0?'sprite-soap':'sprite-book'}" aria-hidden="true"></span></div><p class="story-instruction">Arrossega una frase fins a una posició, o toca la frase i després la posició.</p><div class="story-sequence" style="--story-tray-share:${remaining.length}fr"><div class="story-slots">${slots.map((item,i)=>`<button type="button" class="story-slot ${item>=0&&selected===item?'chosen':''}" data-special="step-slot" data-value="${i}" ${item>=0?'draggable="true"':''} aria-pressed="${item>=0&&selected===item}" aria-label="Posició ${i+1}: ${item<0?'buida':esc(story.steps[item])}"><b>${i+1}</b>${item<0?'':restBStoryArt(round,!!adventure,item)}<span>${item<0?'':esc(story.steps[item])}</span></button>`).join('')}</div><div class="story-cards">${remaining.map(i=>`<button type="button" draggable="true" class="story-card ${selected===i?'chosen':''}" data-special="step-card" data-value="${i}" aria-pressed="${selected===i}">${restBStoryArt(round,!!adventure,i)}<span>${esc(story.steps[i])}</span></button>`).join('')}</div></div>`
   }
   if(storybook){
-   host.innerHTML=`${storybookHeader(names[id][0],names[id][1],round,adventure)}<section class="storybook-board">${content}</section><p class="storybook-feedback" role="status">${esc(feedback)}</p>${storybookFooter('data-special',complete,adventure)}`
+   host.innerHTML=`${storybookHeader(names[id][0],names[id][1],round,adventure)}<section class="storybook-board">${content}</section><p class="storybook-feedback" role="status">${esc(feedback)}</p>${storybookFooter('data-special',complete,adventure,complete?'':btn('hint','💡 Pista'))}`
    return
   }
   host.innerHTML=`<div class="lab-header"><span>${names[id][0]}</span><div><small>${adventure?.kind==='arcade'?'RECREATIVA · RONDA '+((adventure.arcadeRound??0)+1):adventure?`PARADA ${Math.floor(round/2)+1} · REPTE ${round%2+1} DE 2`:`ESPAI DE PROVES · ${round+1}`}</small><h2 id="panel-title">${names[id][1]}</h2></div></div><section class="lab-board">${content}</section><p class="lab-feedback" role="status" aria-live="polite">${esc(feedback)}</p><div class="lab-actions">${btn('exit',adventure?.kind==='arcade'?'← Torna als jocs':adventure?'← Torna al camí':'← Tots els jocs')}${complete?'':labAnswerSeal('data-special')}${adventure?'':btn('next','Un altre repte →')}</div>${complete?'':trialSkipButton('data-special')}`
@@ -169,6 +170,10 @@ export function mountSpecial(host:HTMLElement,id:SpecialId,onExit:()=>void,adven
   if(action==='exit'){if(timer)clearTimeout(timer);clearStepDrag();host.onclick=null;host.ondragstart=null;host.ondragover=null;host.ondrop=null;host.onpointerdown=null;host.onpointermove=null;host.onpointerup=null;host.onpointercancel=null;host.onlostpointercapture=null;onExit();return}
   if(action==='next'){if(timer)clearTimeout(timer);round++;reset();draw();host.scrollTop=0;return}
   if(action==='reset'){reset();draw();return}
+  if(action==='hint'){
+   feedback=({maze:'Compta les caselles veïnes, també en diagonal. Marca exactament tres pedres.',count:'Tria un fanalet i reparteix el mateix nombre a cadascun.',blocks:'Llegeix les pistes: comença pel pis més alt.', 'rescue-plan':'Quin pas s’ha de fer abans del següent?', 'number-train':'Suma els blocs i vigila el nombre de vagons.', directions:'La punta vermella de la brúixola indica el nord. Visita les parades en ordre.'} as const)[id]
+   draw();return
+  }
   if(complete)return
   feedback=''
   if(action==='move'){

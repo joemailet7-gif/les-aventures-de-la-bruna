@@ -1,0 +1,375 @@
+/* Approved Bruna illustrations / batch A. All board interactions remain native. */
+.game .panel.compact-challenge.compact-rest-a{--compact-bar:44px;padding:calc(var(--compact-bar) + 18px) 13px 13px!important}
+.compact-rest-a .compact-challenge-bar>strong{font:700 clamp(12px,3.8vw,18px)/1.08 Fraunces,Georgia,serif;white-space:normal;overflow:visible}
+.compact-rest-a .storybook-header{min-height:44px!important;gap:7px!important}
+.compact-rest-a .storybook-header h2{font-size:clamp(20px,5.4vw,27px)!important}
+.compact-rest-a .storybook-icon{width:clamp(32px,11vw,45px)!important;font-size:clamp(18px,6vw,27px)!important;padding:4px}
+.compact-rest-a .compact-hint{min-height:35px;font-size:clamp(11px,3.2vw,14px)}
+.compact-rest-a .native-storybook,.compact-rest-a .basket-storybook{display:flex!important;flex-direction:column;flex:1;min-height:0;gap:8px;align-items:stretch}
+.compact-rest-a .native-storybook>.chapter-scene{flex:1;min-height:0;min-width:0;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;text-align:center;color:#284a32}
+.compact-rest-a .chapter-feedback:not(:empty),.compact-rest-a .basket-status{padding:4px 6px;border-radius:10px;font-weight:800;font-size:clamp(11px,3vw,14px)!important;background:#fff0c8}
+.compact-rest-a .storybook-actions{margin-top:auto!important;flex:none}
+.compact-rest-a .chapter-options button,.compact-rest-a .basket-tray>button{color:#254d34;border:2px solid #c3a66e;border-radius:12px;background:linear-gradient(#fff9df,#f0deb2);box-shadow:inset 0 0 0 2px #fff3cc,0 3px #ab8657;min-height:44px;font-weight:950}
+.compact-rest-a .chapter-options button[aria-pressed=true]{background:#e3edc6;border-color:#659353;color:#254d34;outline:2px solid #659353;box-shadow:inset 0 0 0 2px #fff8df,0 2px #4e7550}
+/* Measure: actual expanding measurement in a painted meadow, and a wooden precision ruler.
+   The numerical model and explicit 10cm controls are unchanged. */
+.compact-rest-a .storybook-measure .football-scene{display:flex!important;flex-direction:column;align-items:stretch;gap:8px;justify-content:flex-start}
+.compact-rest-a .measure-question{font-size:clamp(13px,3.65vw,18px)!important;line-height:1.16;padding:7px 10px}
+.compact-rest-a .storybook-measure .marc-board{position:relative;display:grid;grid-template-columns:1fr 1.05fr;gap:8px;flex:1;min-height:155px;height:auto;max-height:340px;overflow:hidden;border:2px solid #baa26c;border-radius:16px;background:var(--rest-meadow) center/cover;box-shadow:0 3px 4px #47392444}
+.compact-rest-a .storybook-measure .marc-measure-illustrations{margin:8px 0 17px 7px;background:none;border-color:#76542a}
+.compact-rest-a .storybook-measure .marc-with-stick{height:78%;max-width:95%;filter:drop-shadow(0 3px 3px #392a16aa)}
+.compact-rest-a .storybook-measure .marc-measure-plot{margin:12px 12px 17px 0;background:#fff9dddb;border-radius:11px 11px 0 0;border:1px solid #dbc896;border-bottom:3px solid #93672f;box-shadow:inset 0 2px 6px #684a1f22}
+.compact-rest-a .marc-goal-line{border-color:#f6c43b;filter:drop-shadow(0 1px 1px #463b06)}
+.compact-rest-a .marc-length{background:linear-gradient(90deg,#d9ba63,#f3d880,#ba8a37)!important;border-color:#9c6528!important;color:#37462b;font-weight:1000}
+.compact-rest-a .marc-guess{background:repeating-linear-gradient(45deg,#659b56 0 7px,#abd18b 7px 13px)!important;box-shadow:0 0 0 1px #487748}
+.compact-rest-a .marc-goal-value,.compact-rest-a .marc-measure-ground{background:#fff3ce;padding:2px 5px;border-radius:6px;border:1px solid #d5b571;color:#244b30;font-weight:950}
+.compact-rest-a .storybook-measure .marc-guide{font-size:clamp(10px,2.9vw,13px)!important;padding:2px 5px;color:#42593a;background:transparent;box-shadow:none}
+.compact-rest-a .marc-instrument{display:flex!important;min-height:0!important;gap:8px!important;align-items:center;justify-content:center;flex:none!important;container-type:normal!important;margin:0!important}
+.compact-rest-a .marc-adjust{width:43px!important;height:44px!important;aspect-ratio:auto!important;background:var(--rest-wood) center/cover,#f5daa0!important;color:#2d4d31!important;border:2px solid #a87a38!important;border-radius:12px!important;font-weight:950;font-size:25px;box-shadow:inset 0 0 0 1px #f8edc1,0 3px #9d713b!important}
+.compact-rest-a .rest-ruler{display:grid;grid-template: auto 17px auto/1fr;position:relative;min-width:0;flex:1;align-items:center;min-height:66px;padding:6px 6px 5px;border:3px double #f1c283;border-radius:10px;background:var(--rest-wood) center/cover,#eec781;box-shadow:inset 0 0 1px 1px #9c6030,0 3px #86552c}
+.compact-rest-a .rest-ruler-ticks{display:flex;justify-content:space-between;font-size:clamp(8px,2.7vw,12px);font-weight:950;color:#493722;line-height:1.1}
+.compact-rest-a .rest-ruler-ticks b{border-top:5px solid #765027;padding-top:2px}
+.compact-rest-a .rest-ruler input{width:100%;margin:1px 0;accent-color:#2d633f;min-height:19px}
+.compact-rest-a .rest-ruler output{position:static!important;inset:auto!important;transform:none!important;display:block!important;justify-self:center;white-space:nowrap;font-size:clamp(14px,4vw,20px);color:#284b30;font-weight:950;text-align:center;line-height:1}
+.compact-rest-a .rest-ruler output small{font-size:.64em}
+/* Number series hangs live numeric labels from a painted branch. */
+.compact-rest-a .storybook-series .series-game{display:flex!important;flex-direction:column;gap:11px;align-items:stretch;justify-content:flex-start}
+.compact-rest-a .storybook-series .series-game>p:first-child,.compact-rest-a .storybook-multiple .new-adventure>p:first-of-type{padding:8px 9px;margin:0!important;background:#e4ebcb;border:1px solid #b6c798;border-radius:13px;font-size:clamp(13px,3.9vw,19px)!important;font-weight:950;line-height:1.15;color:#255232}
+.compact-rest-a .storybook-series .lantern-line{position:relative;display:flex!important;align-items:center;justify-content:space-evenly;flex:1;min-height:145px;max-height:310px;gap:3px;padding:24px 4px 10px;margin:0!important;border:0;border-radius:17px;background:var(--rest-branch) center/100% 100% no-repeat!important;box-shadow:none!important}
+.compact-rest-a .storybook-series .lantern{position:relative;display:grid;place-items:center;min-width:0;width:calc(100% / 5)!important;max-width:76px;height:auto!important;min-height:0!important;aspect-ratio:.65;margin:0;padding:17% 0 0;border:0;background:var(--rest-lantern) center/contain no-repeat!important;box-shadow:none!important;filter:drop-shadow(0 3px 2px #3a291d58);color:#294632!important;font-size:clamp(20px,6vw,30px)!important;font-weight:1000;text-shadow:0 1px #fff8c4}
+.compact-rest-a .storybook-series .lantern::before,.compact-rest-a .storybook-series .lantern::after{content:none!important}
+.compact-rest-a .storybook-series .chapter-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0!important;align-items:stretch}
+.compact-rest-a .storybook-series .chapter-options button{background:var(--rest-wood) center/cover,#f2d89e!important;max-width:100%;min-height:55px;box-shadow:inset 0 0 0 2px #fff2cc,0 4px #977044;font-size:clamp(23px,7vw,34px)!important}
+.compact-rest-a .storybook-series .chapter-options button[aria-pressed=true]{box-shadow:0 0 0 3px #569753,inset 0 0 0 2px #fff2cc,0 4px #977044}
+/* Acorn reserve is the original draggable/tappable board; the wicker art is a separate prop. */
+.compact-rest-a .basket-storybook .basket-board{display:flex!important;flex-direction:column;gap:8px;flex:1;min-height:0;container-type:normal;--acorn-size:clamp(32px,11vw,49px)}
+.compact-rest-a .basket-board .basket-trays{order:-1;position:relative;display:flex;gap:9px;min-height:125px;max-height:330px;flex:1;padding:8px;align-items:stretch;justify-content:center;border:2px solid #c3b079;border-radius:18px;background:var(--rest-glade) center/cover;box-shadow:0 3px 4px #80652a44}
+.compact-rest-a .basket-board .basket-tray{align-self:stretch;flex:1;position:relative;display:flex;flex-direction:column-reverse;justify-content:center;align-items:center;padding:0;background:none!important;border:none;box-shadow:none}
+.compact-rest-a .basket-board .basket-tray>button{position:absolute;z-index:4;bottom:2px;left:50%;transform:translateX(-50%);width:min(90%,150px);min-height:34px;padding:3px 8px;justify-content:center;background:#ffedc3;font-size:clamp(10px,3vw,15px)}
+.compact-rest-a .basket-board .basket-tray>button svg{display:none}
+.compact-rest-a .basket-board .basket-tray>button span{font-size:1.15em;color:#265134;background:transparent}
+.compact-rest-a .basket-board .woven-basket{margin:0 auto 34px!important;position:relative;display:flex;justify-content:center;align-items:center;flex:1;width:min(100%,290px);min-height:0;padding:8% 12% 18%;border:0!important;border-radius:0!important;background:var(--rest-basket) center/contain no-repeat!important;box-shadow:none!important}
+.compact-rest-a .basket-board .basket-1 .woven-basket{filter:drop-shadow(0 2px 1px #234d7c66)}
+.compact-rest-a .basket-board .basket-1>button{background:#dcebf0;border-color:#8ba8bb}
+.compact-rest-a .basket-board .woven-basket .basket-handle{display:none}
+.compact-rest-a .basket-board .woven-basket .acorn-row{position:relative;width:100%;height:auto;max-height:65%;overflow:visible;background:none;box-shadow:none;padding:0;display:flex;justify-content:center;align-items:center;align-content:center;gap:2px;--acorn-size:clamp(19px,6vw,32px)}
+.compact-rest-a .basket-board .acorn-stock{order:1;position:relative;flex:none;background:#fff6da;border:2px solid #b9b77d;border-radius:15px;box-shadow:inset 0 0 0 2px #fffbe7,0 2px #a98d50;padding:4px 6px}
+.compact-rest-a .basket-board .acorn-stock .stock-label{display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.compact-rest-a .basket-board .acorn-stock .acorn-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));justify-items:center;grid-auto-rows:var(--acorn-size);gap:3px;min-height:var(--acorn-size);height:auto}
+.compact-rest-a .basket-board .acorn-stock[data-stock="8"] .acorn-row{grid-template-columns:repeat(4,minmax(0,1fr))}
+.compact-rest-a .basket-board .acorn-piece{width:var(--acorn-size)!important;height:var(--acorn-size)!important;background:none!important;border:0;box-shadow:none;display:grid;place-items:center}
+.compact-rest-a .acorn-art,.acorn-ghost[style*="--rest-acorn"] .acorn-art{width:92%!important;height:92%!important;border:0;border-radius:0;transform:none!important;background:var(--rest-acorn) center/contain no-repeat!important;box-shadow:none!important;filter:drop-shadow(0 2px 1px #412b1855)}
+.compact-rest-a .acorn-art::before,.compact-rest-a .acorn-art::after,.acorn-ghost[style*="--rest-acorn"] .acorn-art::before,.acorn-ghost[style*="--rest-acorn"] .acorn-art::after{content:none!important}
+.compact-rest-a .acorn-stock .acorn-piece:focus-visible,.compact-rest-a .acorn-stock .acorn-piece[aria-pressed=true]{outline:2px solid #5b9848;border-radius:9px;background:#d8ebba!important}
+.compact-rest-a .basket-trays:has(.basket-1) .woven-basket .acorn-row{--acorn-size:clamp(17px,5.4vw,25px)}
+.compact-rest-a .basket-status{font-size:clamp(10px,2.9vw,13px)!important;line-height:1.1;margin:0!important}
+.compact-rest-a .basket-confirm{margin-top:auto!important}
+.compact-rest-a .basket-support:empty,.compact-rest-a .basket-support:not(:has(button:not(.compact-original-control))){display:none!important}
+/* Options use art that illustrates the real problem, never a fake answer picture. */
+.compact-rest-a .storybook-multiple .new-adventure{display:flex!important;flex-direction:column;gap:10px;justify-content:flex-start;align-items:stretch}
+.compact-rest-a .storybook-multiple .new-adventure .mountain-kicker{display:none}
+.compact-rest-a .storybook-multiple .new-adventure>p:first-of-type{order:-2}
+.compact-rest-a .storybook-multiple .new-adventure-art{order:-1;position:relative;isolation:isolate;width:100%!important;height:auto!important;aspect-ratio:1.45;min-height:120px;max-height:280px;flex:1;display:grid;place-items:center;margin:0!important;border:2px solid #baa875;border-radius:16px;overflow:hidden;font-size:0!important;background:var(--rest-meadow) center/cover!important;box-shadow:0 3px 3px #8e6e3440}
+.compact-rest-a .storybook-multiple .new-adventure-art::before{content:'';position:absolute;inset:8% 50% 2% 5%;background:var(--rest-marti) center bottom/contain no-repeat;filter:drop-shadow(0 3px 2px #493b2255)}
+.compact-rest-a .storybook-multiple .new-adventure-art::after{content:'';position:absolute;inset:8% 5% 2% 50%;background:var(--rest-martina) center bottom/contain no-repeat;filter:drop-shadow(0 3px 2px #493b2255)}
+.compact-rest-a .storybook-multiple .chapter-options{display:grid!important;grid-template-columns:1fr;gap:7px;margin:0!important}
+.compact-rest-a .storybook-multiple .chapter-options button{width:100%;min-height:44px!important;padding:7px 12px;font-size:clamp(15px,4.6vw,21px)!important;text-align:center}
+@media(max-height:695px) and (orientation:portrait){
+ .compact-rest-a .native-storybook,.compact-rest-a .basket-storybook{gap:5px}
+ .compact-rest-a .storybook-header{min-height:36px!important}
+ .compact-rest-a .storybook-header h2{font-size:clamp(17px,5vw,23px)!important}
+ .compact-rest-a .storybook-icon{width:35px!important}
+ .compact-rest-a .storybook-measure .football-scene,.compact-rest-a .storybook-series .series-game,.compact-rest-a .storybook-multiple .new-adventure{gap:6px}
+ .compact-rest-a .storybook-measure .marc-board{min-height:120px;max-height:260px}
+ .compact-rest-a .rest-ruler{min-height:53px;padding:3px 5px}
+ .compact-rest-a .storybook-series .lantern-line{min-height:115px;max-height:220px}
+ .compact-rest-a .storybook-series .chapter-options button{min-height:42px}
+ .compact-rest-a .basket-board .basket-trays{min-height:115px;max-height:230px}
+ .compact-rest-a .basket-board .acorn-stock{--acorn-size:clamp(28px,10.5vw,37px)}
+ .compact-rest-a .storybook-multiple .new-adventure-art{min-height:95px;max-height:175px}
+ .compact-rest-a .storybook-multiple .chapter-options button{min-height:39px!important}
+}
+@media(orientation:landscape) and (max-height:550px){
+ .game .panel.compact-challenge.compact-rest-a{width:min(100%,760px);--compact-bar:35px;padding:calc(var(--compact-bar) + 13px) 12px 7px!important}
+ .compact-rest-a .storybook-header{min-height:32px!important}
+ .compact-rest-a .storybook-header h2{font-size:18px!important}
+ .compact-rest-a .native-storybook>.chapter-scene{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:9px!important;row-gap:4px!important}
+ .compact-rest-a .storybook-measure .measure-question,.compact-rest-a .storybook-series .series-game>p:first-child,.compact-rest-a .storybook-multiple .new-adventure>p:first-of-type{grid-column:1/-1;grid-row:1;font-size:12px!important;padding:4px 7px}
+ .compact-rest-a .storybook-measure .marc-board,.compact-rest-a .storybook-series .lantern-line,.compact-rest-a .storybook-multiple .new-adventure-art{grid-column:1;grid-row:2;height:100%!important;max-height:100%;min-height:0!important}
+ .compact-rest-a .storybook-measure .marc-guide{grid-column:2;grid-row:2;align-self:start;margin-top:8px!important}
+ .compact-rest-a .storybook-measure .marc-instrument,.compact-rest-a .storybook-series .chapter-options,.compact-rest-a .storybook-multiple .chapter-options{grid-column:2;grid-row:2;align-self:center}
+ .compact-rest-a .storybook-series .lantern{max-width:54px}
+ .compact-rest-a .storybook-multiple .chapter-options button{min-height:37px!important}
+ .compact-rest-a .native-storybook .chapter-feedback{grid-column:1/-1;grid-row:3;align-self:start}
+ .compact-rest-a .native-storybook .storybook-actions{grid-column:1/-1;grid-row:3;margin-top:auto!important}
+ .compact-rest-a .basket-board{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important}
+ .compact-rest-a .basket-board .basket-trays{min-height:0;max-height:100%;height:100%}
+ .compact-rest-a .basket-board .acorn-stock{align-self:center;--acorn-size:clamp(27px,6vw,37px)}
+ .compact-rest-a .basket-status{min-height:0}
+}
+/* Camí: a real illustrated board per game, not generic cards copied from a screenshot.
+   Original controls and event delegation remain intact. */
+.compact-rest-a .field-game-host,.compact-rest-a .field-page{min-height:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:7px;flex:1}
+.compact-rest-a .field-game-host{display:flex;flex-direction:column}
+.compact-rest-a .field-page .field-instruction{padding:7px 10px;background:#e4ebcb;border:1px solid #b6c798;border-radius:13px;text-align:center}
+.compact-rest-a .field-page .field-task{font-size:clamp(12px,3.55vw,16px)!important;font-weight:900;color:#255232;line-height:1.16}
+.compact-rest-a .field-page .field-stage{gap:7px;min-height:0;padding:1px 2px 3px;scrollbar-width:thin}
+.compact-rest-a .field-page .field-footer{padding:4px 10% 3px!important;display:flex!important;justify-content:center;align-items:center;width:100%;margin-top:auto!important}
+.compact-rest-a .field-page .field-validation{width:100%;display:flex}
+.compact-rest-a .field-page .field-validation:has(.compact-stamp-hidden){display:none}
+.compact-rest-a .field-page button:not(.answer-seal):not(.compact-original-control){border-color:#c3a66e;color:#255134;background:linear-gradient(#fff9de,#eddbab);box-shadow:inset 0 0 0 1px #fff3cc,0 2px #ad8b59}
+.compact-rest-a .field-page [data-field][aria-pressed=true]:not([data-field=bar]){border-color:#6e9a53;background:#e4edc8!important;outline:2px solid #739850;box-shadow:none}
+.compact-rest-a .field-page .field-score,.compact-rest-a .field-page .field-price{background:#fff1c8;border:1px solid #ccaf70;border-radius:11px;padding:4px 5px}
+.compact-rest-a .field-page .field-score b,.compact-rest-a .field-page .field-price b{font-size:1.16em;font-weight:1000}
+.compact-rest-a .field-page .field-small{font-size:clamp(10px,2.85vw,13px)!important;line-height:1.12}
+.compact-rest-a .field-art{border:2px solid #bea268;border-radius:17px}
+.compact-rest-a .field-stage .field-tools button{border:2px solid #c19f61;border-radius:12px;min-height:40px!important;font-weight:950;padding:4px 9px}
+.compact-rest-a .field-stage .field-tools button:disabled{opacity:.55}
+.compact-rest-a .field-result.field-win{padding:4px 7px!important}
+/* Golden wooden base-ten pieces and real ten-cube bundles. */
+.compact-rest-a .field-page[data-field-game=factory] .field-factory{display:flex;flex-direction:column;justify-content:center;flex:1;min-height:172px;padding:6px;max-height:440px;background:var(--rest-dark-wood) center/cover,#633a23;border:3px double #f5bb6a;box-shadow:inset 0 0 8px #2b190dd9,0 3px 4px #76502366}
+.compact-rest-a .field-factory .field-machine-control{position:relative;width:min(140px,30%);min-width:76px;aspect-ratio:1.1;margin:0 auto 6px;padding:0!important;background:none!important;border:none!important;box-shadow:none!important;color:#fff4d2}
+.compact-rest-a .field-factory .field-machine-control strong{font-size:clamp(10px,2.75vw,13px);padding:3px 5px;border:1px solid #dcaf75;background:#fff2ce;color:#2c4f30;display:block;border-radius:8px;white-space:nowrap;position:absolute;bottom:0;left:50%;transform:translateX(-50%);pointer-events:none}
+.compact-rest-a .field-factory .field-bins{padding:3px 2px;gap:8px;grid-template-columns:1fr 1fr;flex:1;min-height:0}
+.compact-rest-a .field-factory .field-bins section{background:var(--rest-wood) center/cover,#d7a563;border:3px double #f9d59c;border-radius:12px;box-shadow:inset 0 0 8px #70401155;min-height:84px;gap:3px}
+.compact-rest-a .field-factory .field-bins section>b{background:#fff0bf;border:1px solid #cd9a54;border-radius:99px;color:#36532e;padding:3px 8px;min-width:70%;font-size:clamp(12px,3.2vw,15px)}
+.compact-rest-a .field-factory .field-toy-tray{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;min-height:0;max-height:none;overflow:visible}
+.compact-rest-a .field-factory .field-toy-token{width:clamp(23px,9vw,38px);height:clamp(24px,9vw,38px);padding:1px!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.compact-rest-a .field-factory .field-toy-add{border:2px solid #6a954b!important;background:#e2edc9!important;border-radius:8px}
+.compact-rest-a .field-factory .field-toy-add b{font-size:19px;color:#245733}
+.compact-rest-a .field-factory .field-packs{flex-wrap:wrap;align-items:center;gap:3px}
+.compact-rest-a .field-factory .field-toy-pack{height:clamp(47px,12dvh,91px);width:clamp(26px,9vw,35px);position:relative}
+.compact-rest-a .field-factory .rest-pack-cubes{position:absolute;display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;height:90%;width:100%;gap:0;inset:0}
+.compact-rest-a .field-factory .rest-pack-cubes img{height:10%;width:auto;object-fit:contain;filter:none;flex:none;margin-top:-1px}
+.compact-rest-a .field-factory .field-toy-pack>b{position:absolute;inset:auto 0 1px;background:#fff4cd;color:#3b4e2a;border:1px solid #b88d44;font-size:12px;padding:1px 3px;line-height:1.1}
+.compact-rest-a .field-factory .field-toy-tray:has(button:nth-child(9)) .field-toy-token{width:clamp(16px,5.5vw,25px);height:clamp(16px,5.5vw,25px)}
+/* River crossing: genuine numbered stones, visible goal, wooden rail. */
+.compact-rest-a .field-page[data-field-game=jumps] .field-stream{flex:1;min-height:125px;max-height:315px;height:auto;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--field-art) center/cover}
+.compact-rest-a .field-river{width:100%;padding:0 6px 6px;grid-auto-columns:minmax(0,1fr);align-items:end;gap:0}
+.compact-rest-a .field-river::after{content:'';position:absolute;inset:auto 0 0;height:24%;z-index:-1;background:var(--rest-wood) center/cover;border-radius:6px;border:2px solid #bd8e4d}
+.compact-rest-a .field-river .field-stone{aspect-ratio:.86;max-height:65px}
+.compact-rest-a .field-river .field-stone>span{font-size:clamp(10px,3vw,16px);background:#fff2c4;color:#244b30;border-radius:5px;text-shadow:none;padding:1px 3px;margin-top:55%}
+.compact-rest-a .field-river .field-stone.target>span{background:#ffde77;outline:1px solid #8e622a}
+.compact-rest-a .field-fox{width:clamp(41px,13vw,68px)!important;bottom:56%}
+.compact-rest-a .field-fox img{filter:drop-shadow(0 3px 2px #2f251c99)}
+.compact-rest-a .field-page[data-field-game=jumps] .jump-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.compact-rest-a .jump-actions button{min-width:0!important;padding:5px 3px;font-size:clamp(15px,4vw,20px)}
+.compact-rest-a .jump-actions button:last-child{grid-column:1/-1;min-height:31px!important;font-size:13px}
+.compact-rest-a .field-page[data-field-game=jumps] .field-trail{background:#fff4cc;padding:5px 6px;border:1px solid #d5b87b;border-radius:11px}
+ /* Treasure chest: count the actual known/unknown values, then test on the plate. */
+.compact-rest-a .field-page[data-field-game=box] .field-box{background:var(--rest-glade) center/cover;flex:1;min-height:145px;max-height:295px;display:grid;grid-template-rows:auto minmax(0,1fr);align-items:center;padding:6px;gap:2px}
+.compact-rest-a .field-box .field-flow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:0;width:100%}
+.compact-rest-a .field-box .field-flow span{display:grid;justify-items:center;gap:2px;background:#fff5d5;border:1px solid #c4a164;border-radius:10px;padding:4px 3px;color:#2c5032;font-size:clamp(10px,2.65vw,14px);line-height:1.05}
+.compact-rest-a .field-box .field-flow b{border-radius:8px;background:#ffe5a0;color:#31532d;font:1000 clamp(20px,7vw,32px)/1.1 'Nunito Variable',sans-serif;padding:4px 6px}
+.compact-rest-a .field-box .field-chest-control{width:min(66%,174px);height:100%;min-height:0;max-height:170px;aspect-ratio:1.3;margin:0 auto;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;position:relative}
+.compact-rest-a .field-box .field-chest-control img{filter:drop-shadow(0 4px 4px #51381599)}
+.compact-rest-a .field-box .field-chest-control strong{background:#fff3cc;border:1px solid #d6af57;color:#2e5730;border-radius:99px;padding:3px 9px;font-weight:950}
+.compact-rest-a .field-hypothesis{background:transparent!important;border:0;padding:0;display:grid;gap:5px}
+.compact-rest-a .field-hypothesis .field-pick-tray{background:var(--rest-wood) center/cover,#dfaa6a;border:3px double #f9d7a1;border-radius:12px;min-height:62px;padding:5px}
+.compact-rest-a .field-hypothesis .field-pick-tray b{padding:3px 8px;color:#244b30;background:#fff2c5;border-radius:999px;border:1px solid #c7a466}
+.compact-rest-a .field-hypothesis .field-toy-token{width:clamp(24px,8vw,33px);height:clamp(24px,8vw,33px);border:0!important;background:none!important;box-shadow:none!important;padding:1px!important}
+.compact-rest-a .field-hypothesis .field-toy-add{border:2px solid #688e45!important;background:#e2ebcc!important}
+.compact-rest-a .field-hypothesis .field-toy-add b{background:none;font-size:17px;border:none;padding:0}
+ /* Detective: storybook clue slips above authentic suspect portraits. */
+.compact-rest-a .field-notebook{background:var(--field-art) center/cover;padding:7px!important;min-height:0}
+.compact-rest-a .field-notebook>strong{display:block;color:#544025;font:700 clamp(14px,4vw,18px)/1.1 Fraunces,Georgia,serif;text-align:center;padding:3px;background:#fff2ca;border:1px solid #ba9159;border-radius:9px}
+.compact-rest-a .field-notebook ol{margin:5px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+.compact-rest-a .field-notebook li{padding:5px 8px!important;min-height:29px;background:#fff7d9;border:1px solid #ccad78;border-radius:9px;color:#2d4d32;font-weight:800;font-size:clamp(11px,3.25vw,15px);line-height:1.12;box-shadow:0 2px #9f865045}
+.compact-rest-a .field-notebook li button{width:100%;min-height:29px;padding:2px;background:none!important;border:none!important;box-shadow:none!important}
+.compact-rest-a .field-suspects{flex:1;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px;align-items:stretch}
+.compact-rest-a .field-suspects[data-count="4"]{--rest-suspects:4;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.compact-rest-a .field-suspects[data-count="5"],.compact-rest-a .field-suspects[data-count="6"]{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.compact-rest-a .field-suspect{display:flex;flex-direction:column;min-width:0;gap:2px;border:2px solid #c59c5c;border-radius:13px;padding:3px;background:#fff3cd;box-shadow:0 3px #9e794d}
+.compact-rest-a .field-suspect [data-field=pick]{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;padding:2px!important;gap:2px;border:none!important;background:var(--rest-meadow) center/cover!important;box-shadow:none!important;border-radius:9px;min-width:0}
+.compact-rest-a .field-suspect [data-field=pick]>img{width:100%;height:clamp(44px,13dvh,104px);max-width:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #3e301b66)}
+.compact-rest-a .field-suspect [data-field=pick]>strong{background:#fff4d2e8;padding:1px 3px;border-radius:4px;font-size:clamp(10px,3vw,14px);max-width:100%;overflow-wrap:anywhere;line-height:1.08}
+.compact-rest-a .field-suspect details summary,.compact-rest-a .field-suspect [data-field=exclude]{font-size:clamp(9px,2.6vw,12px);padding:3px 2px;min-height:26px;line-height:1.1;font-weight:850}
+.compact-rest-a .field-suspect details[open] small{font-size:10px;display:block;line-height:1.12;padding:4px;background:#fff9dd;border-radius:7px}
+.compact-rest-a .field-suspect[data-excluded=true]{opacity:.64}
+ /* Murano-style textured panes. Geometry and rotation are the native SVG puzzle. */
+.compact-rest-a .field-window{flex:1;min-height:125px;max-height:325px;background:var(--field-art) center/cover!important;padding:8px!important;display:grid;place-items:center}
+.compact-rest-a .field-window-frame{background:var(--rest-dark-wood) center/cover,#5a351c;border:5px double #edb75c;border-radius:42% 42% 7px 7px / 17% 17% 7px 7px;padding:9px!important;max-height:100%;height:auto;width:min(100%,290px);display:grid;gap:3px!important;box-shadow:0 0 0 2px #57371d,inset 0 0 8px #120f11}
+.compact-rest-a .field-window-frame [data-field=slot]{background:#122c2a!important;border:1px solid #c69b58!important;border-radius:4px!important;box-shadow:inset 0 0 8px #080f0e!important;max-height:100%}
+.compact-rest-a .field-pane g{transform-origin:center}
+.compact-rest-a .rest-glass-texture{filter:hue-rotate(var(--texture-hue)) saturate(1.3);mix-blend-mode:screen;opacity:.72}
+.compact-rest-a .rest-glass-bevel{fill:none!important;stroke:#9b6631!important;stroke-width:3px!important;stroke-linejoin:round;filter:drop-shadow(0 1px 0 #f6dd86)}
+.compact-rest-a .field-pane:not(.field-outline) polygon:first-of-type{fill:var(--glass)!important;stroke:#875b34!important;stroke-width:3}
+.compact-rest-a .field-pane.field-outline polygon{stroke:#d9b477!important;stroke-width:2.5;stroke-dasharray:4 3}
+.compact-rest-a .field-panes{display:grid;grid-template-columns:repeat(auto-fit,minmax(35px,1fr));gap:4px}
+.compact-rest-a .field-panes button{min-width:0;min-height:36px;padding:0!important;aspect-ratio:1;max-height:62px}
+ /* The product shelf is a coherent stall with original product assets on wooden trim. */
+.compact-rest-a .rest-market-stall{display:grid;gap:5px;background:var(--rest-dark-wood) center/cover,#72452b;border:3px double #f0c17f;padding:6px;border-radius:14px;position:relative;box-shadow:0 3px #aa7345}
+.compact-rest-a .rest-market-stall::before{content:'';height:19px;border-radius:9px 9px 6px 6px;background:repeating-linear-gradient(90deg,#46794c 0 13%,#fff0c1 13% 26%);box-shadow:0 4px #58391f88}
+.compact-rest-a .rest-market-stall .field-market{background:#fff1c8!important;border:1px solid #c7a267;border-radius:9px;min-height:35px;max-height:none;padding:4px}
+.compact-rest-a .field-shopping-list{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;list-style:none;margin:0!important;padding:0!important}
+.compact-rest-a .field-shopping-list li{font-size:clamp(10px,2.8vw,14px);color:#2e5134;font-weight:850;padding:3px 4px}
+.compact-rest-a .rest-market-stall .field-price{background:#fff4cf}
+.compact-rest-a .rest-market-stall .field-products{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.compact-rest-a .rest-market-stall .field-products:has(button:nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr))}
+.compact-rest-a .rest-market-stall .field-products button{background:#fff4d1!important;border:2px solid #be9255!important;box-shadow:inset 0 0 0 1px #fff9db,0 2px #573619!important;grid-template-rows:clamp(25px,7.5dvh,61px) auto auto;padding:4px 2px;gap:1px}
+.compact-rest-a .rest-market-stall .field-products button strong{font-size:clamp(10px,2.9vw,14px)}
+.compact-rest-a .rest-market-stall .field-products button small{font-size:clamp(9px,2.6vw,12px);line-height:1.05}
+.compact-rest-a .field-cart{flex:1;position:relative;isolation:isolate;display:flex;align-items:center;align-content:center;justify-content:center;min-height:76px;max-height:150px;padding:8px 24% 18px;background:var(--rest-basket) center/contain no-repeat!important;border:0!important;box-shadow:none!important;gap:1px;font-weight:900;text-align:center}
+.compact-rest-a .field-cart span{font-size:clamp(10px,2.95vw,14px);background:#fff0c5d9;color:#2c5330;padding:3px;border-radius:8px;border:1px solid #c4a168}
+.compact-rest-a .field-cart>svg{display:none}
+.compact-rest-a .field-cart [data-field=basket-remove]{width:clamp(23px,9vw,42px);height:clamp(23px,9vw,42px);padding:1px!important}
+ /* The error on the chalkboard remains live and selectable. */
+.compact-rest-a .rest-error-lab{position:relative;isolation:isolate;flex:1;min-height:124px;max-height:260px;display:grid;grid-template-rows:1fr auto;align-content:center;justify-content:center;padding:34px 11% 22px;background:var(--rest-lab) center/100% 100% no-repeat;border:2px solid #a68b55;border-radius:13px;overflow:hidden}
+.compact-rest-a .rest-error-lab .field-robot{height:auto;min-height:0;display:none!important}
+.compact-rest-a .rest-error-lab .field-equation{display:flex;align-items:center;justify-content:center;align-self:center;gap:4px;margin:0;background:none!important;border:0;box-shadow:none;padding:0}
+.compact-rest-a .rest-error-lab .field-equation button{background:none!important;color:#fff1c9!important;border:0!important;box-shadow:none!important;font:900 clamp(22px,6.6vw,37px)/1.05 'Nunito Variable',sans-serif;text-shadow:0 2px #143b2c;min-height:40px;padding:3px;flex:1;white-space:nowrap}
+.compact-rest-a .rest-error-lab .field-equation button[aria-pressed=true]{border:2px solid #ffbd7e!important;background:#673e2940!important;outline:0!important}
+.compact-rest-a .rest-error-lab .field-series button{font-size:clamp(15px,4.7vw,24px)!important;min-width:0;padding:1px}
+.compact-rest-a .field-count-groups{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.compact-rest-a .field-count-groups section{background:#fff5d4;border:2px solid #d3b479;border-radius:11px;padding:5px}
+.compact-rest-a .field-robot-count{gap:2px}
+.compact-rest-a .field-robot-count img{width:clamp(15px,4.9vw,25px);height:auto}
+.compact-rest-a .field-removed{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}
+.compact-rest-a .field-removed button{min-width:0!important;width:clamp(21px,7.7vw,33px);height:clamp(21px,7.7vw,33px);padding:1px}
+ /* A real bar graph with votes still interactively collected and counted. */
+.compact-rest-a .field-page[data-field-game=survey] .field-survey{background:var(--rest-glade) center/cover;display:flex;flex-direction:column;gap:5px;padding:5px;flex:1;min-height:135px;max-height:340px}
+.compact-rest-a .field-survey .field-speaker{display:flex;gap:6px;align-items:center;justify-content:center;min-height:0;background:#fff7d9f0;border:1px solid #d4b87b;border-radius:10px;padding:3px}
+.compact-rest-a .field-survey .field-speaker img{height:clamp(38px,9dvh,68px);width:clamp(38px,9dvh,68px);object-fit:contain}
+.compact-rest-a .field-survey .field-speaker p{font-size:clamp(11px,3vw,15px);line-height:1.12;text-align:left;color:#294a30;margin:0}
+.compact-rest-a .field-graph{position:relative;display:grid;grid-template-columns:repeat(var(--categories),minmax(0,1fr));align-items:end;width:100%;min-height:0;flex:1;gap:5px;border:none;padding:4px 6px;background:repeating-linear-gradient(0deg,#cbb77d55 0 1px,transparent 1px 22px),#fff6d8ec;border-radius:12px}
+.compact-rest-a .field-graph button{--rest-bar:#d88b31;position:relative;min-width:0;display:grid;align-content:end;grid-template-rows:1fr auto;height:100%;min-height:0;overflow:hidden;background:none!important;border:0!important;border-radius:5px!important;box-shadow:none!important;padding:3px}
+.compact-rest-a .field-graph button:nth-child(2){--rest-bar:#69a55c}
+.compact-rest-a .field-graph button:nth-child(3){--rest-bar:#a273a1}
+.compact-rest-a .field-graph button:nth-child(4){--rest-bar:#5694ba}
+.compact-rest-a .field-graph button[aria-pressed=true]{outline:2px solid #467e47;border-radius:10px!important;background:#def0b988!important}
+.compact-rest-a .field-graph .field-votes{position:relative;align-self:end;width:65%;height:calc(var(--rest-count)*12px);max-height:90%;min-height:0;margin:0 auto;border-radius:5px 5px 0 0;background:linear-gradient(90deg,#ffffff33,transparent),var(--rest-bar);border:1px solid #423e2344;box-shadow:inset 0 0 0 1px #fff4cb44;overflow:hidden;display:flex;flex-direction:column-reverse;justify-content:flex-start;align-items:center;gap:0}
+.compact-rest-a .field-graph .field-votes span{height:12px;flex:none;width:100%;max-height:100%;display:grid;place-items:center;background:transparent;box-shadow:none;border:0}
+.compact-rest-a .field-graph .field-votes span.paired{opacity:.45}
+.compact-rest-a .field-graph .field-votes span img{width:13px;height:13px;object-fit:contain}
+.compact-rest-a .field-graph .rest-vote-count{position:absolute;top:3px;left:50%;transform:translateX(-50%);z-index:2;background:#fff3c9;border:1px solid #c5aa6b;border-radius:99px;color:#254d32;padding:2px 6px;font-size:13px;font-weight:1000}
+.compact-rest-a .field-graph button>strong{display:grid;justify-items:center;align-content:center;gap:1px;height:auto;background:#fff3ca;border:1px solid #c1a060;border-radius:6px;color:#30572e;font-size:clamp(9px,2.65vw,13px);padding:3px 2px}
+.compact-rest-a .field-graph button>strong img{height:clamp(17px,5vw,32px);width:clamp(17px,5vw,32px)}
+.compact-rest-a .field-graph button>b{display:none}
+@media(max-height:695px) and (orientation:portrait){
+ .compact-rest-a .field-page{gap:4px}
+ .compact-rest-a .field-page .field-stage{gap:5px}
+ .compact-rest-a .field-page .field-instruction{padding:4px 7px}
+ .compact-rest-a .field-page .field-task{font-size:12px!important}
+ .compact-rest-a .field-page[data-field-game=factory] .field-factory{min-height:145px}
+ .compact-rest-a .field-factory .field-machine-control{max-height:82px}
+ .compact-rest-a .field-factory .field-toy-pack{height:49px}
+ .compact-rest-a .field-page[data-field-game=jumps] .field-stream{max-height:230px;min-height:105px}
+ .compact-rest-a .field-page[data-field-game=box] .field-box{min-height:112px;max-height:195px}
+ .compact-rest-a .field-window{max-height:205px;min-height:105px}
+ .compact-rest-a .field-window-frame{width:min(100%,200px)}
+ .compact-rest-a .field-panes button{max-height:43px}
+ .compact-rest-a .field-page[data-field-game=survey] .field-survey{max-height:230px;min-height:130px}
+ .compact-rest-a .rest-error-lab{max-height:165px;min-height:105px;padding:27px 11% 14px}
+ .compact-rest-a .field-cart{min-height:69px;max-height:100px;padding:4px 24% 9px}
+ .compact-rest-a .rest-market-stall::before{height:12px}
+ .compact-rest-a .rest-market-stall{gap:3px;padding:3px}
+ .compact-rest-a .rest-market-stall .field-products button{grid-template-rows:28px auto auto;padding:2px}
+ .compact-rest-a .field-suspect [data-field=pick]>img{height:clamp(44px,11dvh,77px)}
+ .compact-rest-a .field-notebook li{min-height:23px}
+ .compact-rest-a .field-notebook li button{min-height:23px}
+}
+@media(orientation:landscape) and (max-height:550px){
+ .compact-rest-a .field-page{gap:3px}
+ .compact-rest-a .field-page .field-instruction{padding:3px 6px}
+ .compact-rest-a .field-page .field-task{font-size:11px!important}
+ .compact-rest-a .field-page .field-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px;align-items:center}
+ .compact-rest-a .field-page .field-score,.compact-rest-a .field-page .field-price{grid-column:1/-1;padding:2px;font-size:10px}
+ .compact-rest-a .field-page .field-stage .field-small{grid-column:1/-1}
+ .compact-rest-a .field-page[data-field-game=factory] .field-factory{grid-column:1/-1;display:grid;grid-template-columns:130px minmax(0,1fr);min-height:0;max-height:none;padding:4px}
+ .compact-rest-a .field-factory .field-machine-control{width:105px;height:100px;aspect-ratio:auto}
+ .compact-rest-a .field-factory .field-bins{height:100%;grid-template-columns:1fr 1fr}
+ .compact-rest-a .field-factory .field-toy-pack{height:49px}
+ .compact-rest-a .field-page[data-field-game=jumps] .field-stream,.compact-rest-a .field-page[data-field-game=box] .field-box,.compact-rest-a .field-window,.compact-rest-a .field-page[data-field-game=survey] .field-survey{height:100%;min-height:100px;max-height:170px}
+ .compact-rest-a .field-page[data-field-game=jumps] .field-stream{grid-column:1;grid-row:2/4}
+ .compact-rest-a .field-page[data-field-game=jumps] .field-trail{grid-column:2;grid-row:2}
+ .compact-rest-a .field-page[data-field-game=jumps] .jump-actions{grid-column:2;grid-row:3}
+ .compact-rest-a .field-page[data-field-game=box] .field-box{grid-column:1}
+ .compact-rest-a .field-page[data-field-game=box] .field-hypothesis{grid-column:2}
+ .compact-rest-a .field-page[data-field-game=detective] .field-notebook{grid-column:1}
+ .compact-rest-a .field-page[data-field-game=detective] .field-suspects{grid-column:2}
+ .compact-rest-a .field-suspect [data-field=pick]>img{height:55px}
+ .compact-rest-a .field-window{grid-column:1;grid-row:1/4}
+ .compact-rest-a .field-window-frame{width:min(100%,160px)}
+ .compact-rest-a .field-page[data-field-game=glass] .field-score{grid-column:2;grid-row:1}
+ .compact-rest-a .field-page[data-field-game=glass] .field-panes{grid-column:2;grid-row:2}
+ .compact-rest-a .field-page[data-field-game=glass] .field-tools{grid-column:2;grid-row:3}
+ .compact-rest-a .rest-market-stall{grid-column:1;max-height:100%;padding:3px;gap:3px}
+ .compact-rest-a .rest-market-stall::before{height:10px}
+ .compact-rest-a .rest-market-stall .field-products button{grid-template-rows:22px auto auto;padding:2px}
+ .compact-rest-a .field-cart{grid-column:2;min-height:105px;max-height:130px}
+ .compact-rest-a .rest-error-lab{grid-column:1;grid-row:1/3;min-height:130px;max-height:175px}
+ .compact-rest-a .field-page[data-field-game=robot] .field-tools{grid-column:2}
+ .compact-rest-a .field-page[data-field-game=survey] .field-survey{grid-column:1;min-height:145px}
+ .compact-rest-a .field-page[data-field-game=survey] .field-score,.compact-rest-a .field-page[data-field-game=survey] .field-tools{grid-column:2}
+}
+/* The host itself is the storybook grid. Keep the board in the elastic third row. */
+.compact-rest-a .field-game-host.field-page{display:grid!important;grid-template-rows:auto auto minmax(0,1fr) auto auto;flex:1;min-height:0}
+.compact-rest-a .storybook-series .lantern{padding:0 0 2%!important;align-content:center}
+.compact-rest-a .rest-error-lab .field-robot{height:auto;min-height:0;display:flex!important;position:absolute;inset:auto 10% 3px;align-items:center;justify-content:center;gap:4px;padding:1px;background:transparent!important;border:0!important;box-shadow:none!important}
+.compact-rest-a .rest-error-lab .field-robot img{width:26px;height:26px;object-fit:contain;flex:none}
+.compact-rest-a .rest-error-lab .field-robot p{border:1px solid #d5b571;background:#fff2cf;border-radius:6px;color:#294a32;font-weight:850;font-size:clamp(9px,2.7vw,12px);padding:2px 4px;line-height:1.04;margin:0}
+.compact-rest-a .field-page[data-field-game=survey] .field-survey{min-height:180px}
+.compact-rest-a .field-survey .field-graph{min-height:90px}
+@media (orientation:portrait) and (max-height:695px){.compact-rest-a .field-page[data-field-game=survey] .field-survey{min-height:135px}.compact-rest-a .rest-error-lab .field-robot img{height:20px;width:20px}}
+@media (orientation:landscape) and (max-height:550px){.compact-rest-a .field-game-host.field-page{gap:3px}.compact-rest-a .field-page[data-field-game=survey] .field-survey{min-height:120px}.compact-rest-a .native-storybook .chapter-feedback:not(:empty){grid-row:3;grid-column:1;align-self:center}.compact-rest-a .native-storybook .chapter-feedback:not(:empty)~.storybook-actions{grid-column:2;grid-row:3;align-self:center}}
+/* Compact basket market in landscape: stock stays on one shelf, never below the seal. */
+@media (orientation:landscape) and (max-height:550px){
+ .compact-rest-a .field-page[data-field-game=marketList] .field-stage{grid-template-columns:minmax(0,3fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ .compact-rest-a .rest-market-stall{height:100%;min-height:0;max-height:100%;align-content:center;grid-template-rows:8px auto auto 1fr;gap:3px}
+ .compact-rest-a .rest-market-stall::before{height:8px}
+ .compact-rest-a .rest-market-stall .field-market{min-height:0;padding:2px}
+ .compact-rest-a .rest-market-stall .field-products{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;min-height:0}
+ .compact-rest-a .rest-market-stall .field-products:has(button:nth-child(7)){grid-template-columns:repeat(8,minmax(0,1fr))}
+ .compact-rest-a .rest-market-stall .field-products button{min-height:0!important;grid-template-rows:29px auto auto;padding:2px 1px}
+ .compact-rest-a .rest-market-stall .field-products button strong,.compact-rest-a .rest-market-stall .field-products button small{font-size:10px;overflow-wrap:anywhere;line-height:1}
+ .compact-rest-a .field-cart{height:100%;max-height:125px;min-height:0}
+}
+@media (orientation:portrait) and (min-height:696px){
+ .compact-rest-a .field-suspects{flex:0 1 auto;padding-bottom:5px}
+ .compact-rest-a .field-suspect [data-field=pick]>img{height:clamp(90px,18dvh,155px)}
+ .compact-rest-a .field-notebook{padding-block:11px}
+ .compact-rest-a .field-notebook li{padding-block:8px!important}
+ .compact-rest-a .field-page[data-field-game=robot] .rest-error-lab{max-height:325px;min-height:190px}
+ .compact-rest-a .field-page[data-field-game=robot] .field-count-groups section{min-height:61px;display:grid;align-content:center}
+ .compact-rest-a .field-page[data-field-game=robot] .field-tools{margin-top:5px}
+}
+/* Tall portrait: larger touch targets and fuller boards, without scaling the compact mobile layout. */
+@media (orientation:portrait) and (min-height:696px){
+ .compact-rest-a .storybook-series .lantern-line{max-height:355px;align-items:center}
+ .compact-rest-a .storybook-series .lantern{background-size:120% auto!important;font-size:clamp(23px,6.6vw,32px)!important;-webkit-text-stroke:.4px #fff5d0;text-shadow:0 1px 2px #fff3d4}
+ .compact-rest-a .storybook-series .lantern::before{content:''!important;position:absolute;inset:auto auto 88% 50%!important;transform:none!important;width:2px;height:clamp(30px,11dvh,94px);background:#8d5c2e;box-shadow:1px 0 #f6db8d;pointer-events:none}
+ .compact-rest-a .storybook-series .chapter-options button{min-height:65px}
+ .compact-rest-a .field-page[data-field-game=factory] .field-factory{max-height:460px;justify-content:space-evenly}
+ .compact-rest-a .field-factory .field-machine-control{width:min(160px,36%);min-height:106px;flex-shrink:0}
+ .compact-rest-a .field-factory .field-bins section{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:8px 3px}
+ .compact-rest-a .field-factory .field-toy-tray:not(:has(button:nth-child(9))) .field-toy-token{width:clamp(37px,12vw,50px);height:clamp(37px,12vw,50px)}
+ .compact-rest-a .field-factory .field-toy-tray .field-toy-add{width:clamp(42px,12vw,50px);height:clamp(42px,12vw,50px)}
+ .compact-rest-a .field-factory .field-toy-add b{font-size:25px}
+ .compact-rest-a .field-page[data-field-game=jumps] .field-stream{max-height:350px}
+ .compact-rest-a .field-page[data-field-game=jumps] .jump-actions{grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:7px}
+ .compact-rest-a .field-page[data-field-game=jumps] .jump-actions button{min-height:55px!important;font-size:clamp(20px,5.2vw,26px)}
+ .compact-rest-a .field-page[data-field-game=jumps] .jump-actions button:last-child{min-height:43px!important;font-size:16px}
+ .compact-rest-a .field-page[data-field-game=jumps] .field-trail{min-height:37px;display:grid;place-items:center;font-size:clamp(15px,4.2vw,20px)}
+ .compact-rest-a .field-page[data-field-game=glass] .field-window{max-height:350px}
+ .compact-rest-a .field-window-frame{--piece:clamp(74px,14.4dvh,116px);width:min(100%,290px);justify-content:center}
+ .compact-rest-a .field-window-frame:has([data-field=slot]:nth-child(5)){--piece:clamp(55px,10.6dvh,84px)}
+ .compact-rest-a .field-panes{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(42px,1fr));gap:6px;justify-items:center}
+ .compact-rest-a .field-panes button{width:100%;max-width:83px;max-height:82px;min-height:52px;padding:3px!important}
+ .compact-rest-a .field-page[data-field-game=glass] .field-tools button,.compact-rest-a .field-page[data-field-game=robot] .field-tools button{min-height:55px!important;flex:1;font-size:clamp(15px,4.2vw,20px)}
+ .compact-rest-a .field-page[data-field-game=robot] .rest-error-lab{max-height:340px;min-height:210px;padding-top:50px}
+ .compact-rest-a .rest-error-lab .field-equation button{font-size:clamp(27px,8vw,40px)}
+ .compact-rest-a .field-page[data-field-game=survey] .field-survey{max-height:420px;min-height:230px}
+ .compact-rest-a .field-speaker p{font-size:clamp(15px,4vw,18px)!important}
+ .compact-rest-a .field-graph .field-votes{height:calc(var(--rest-count)*22px)}
+ .compact-rest-a .field-graph .field-votes span{height:22px}
+ .compact-rest-a .field-graph .field-votes span img{width:18px;height:18px}
+ .compact-rest-a .field-graph .rest-vote-count{font-size:19px;padding:4px 10px}
+ .compact-rest-a .field-graph button>strong{font-size:clamp(13px,3.8vw,18px);padding:6px}
+ .compact-rest-a .field-graph button>strong img{height:clamp(29px,9vw,46px);width:clamp(29px,9vw,46px)}
+}
+@media (orientation:portrait) and (min-height:696px){
+ .compact-rest-a .field-page[data-field-game=jumps] .jump-actions:has(button:nth-child(3):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .compact-rest-a .field-page[data-field-game=jumps] .jump-actions button{width:100%!important;max-width:none!important;justify-self:stretch}
+ .compact-rest-a .rest-error-lab .field-equation:not(.field-series) button{font-size:clamp(27px,8vw,40px)!important;min-height:58px!important}
+ .compact-rest-a .field-factory .field-toy-add b{background:#356e43;color:#fff4d9;border:1px solid #fff1b4;border-radius:99px;padding:1px 5px;text-shadow:0 1px #163c2a}
+}

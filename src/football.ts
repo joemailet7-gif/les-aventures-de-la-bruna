@@ -42,10 +42,7 @@ function notebookMeasure(measure:Lengths){
   const scale=goal+20
   const base=known.reduce((sum,value)=>sum+value,0)
   const percent=(value:number)=>100*value/scale
-  const ticks=Array.from({length:measureLimit/measureStep+1},(_,i)=>{
-    const angle=sweep*(i*measureStep/measureLimit-.5)
-    return `<span class="marc-tick" style="--tick:${angle}deg;--upright:${-angle}deg"><i></i>${i%2?'':`<b>${i*measureStep}</b>`}</span>`
-  }).join('')
+  const ticks=Array.from({length:8},(_,i)=>`<b>${i*20}</b>`).join('')
   return `<div class="marc-board">
     <div class="marc-measure-illustrations" style="--goal:${percent(goal)}%">
       <img class="marc-with-stick" src="${asset('illustrat/marc-quadern-pal.png')}" alt="En Marc aixeca un pal cap a la pilota atrapada a la branca." draggable="false">
@@ -59,13 +56,12 @@ function notebookMeasure(measure:Lengths){
       <div class="marc-measure-ground">Terra</div>
     </div>
   </div>
-  <p class="marc-guide">Estira la barra, gira el metre o toca − i +.</p>
+  <p class="marc-guide">Estira la barra, llisca el metre o toca − i +.</p>
   <div class="marc-instrument">
     <button type="button" class="marc-adjust" data-measure-adjust="-1" aria-label="Resta 10 centímetres">−</button>
-    <div class="marc-dial" data-measure-dial>
-      <input class="marc-measure-input" type="range" min="0" max="${measureLimit}" step="${measureStep}" value="0" aria-label="Tram que falta, en centímetres">
-      <span class="marc-ticks" aria-hidden="true">${ticks}</span>
-      <span class="marc-needle" aria-hidden="true"></span>
+    <div class="rest-ruler" data-measure-dial>
+      <span class="rest-ruler-ticks" aria-hidden="true">${ticks}</span>
+      <input class="rest-measure-input" type="range" min="0" max="${measureLimit}" step="${measureStep}" value="0" aria-label="Tram que falta, en centímetres">
       <output class="marc-reading" aria-live="polite">0 <small>cm</small></output>
     </div>
     <button type="button" class="marc-adjust" data-measure-adjust="1" aria-label="Suma 10 centímetres">+</button>
@@ -108,22 +104,7 @@ export function bindFootballMeasure(section:HTMLElement,change:(value:number)=>v
   plot.addEventListener('pointermove',event=>{
     if(plot.hasPointerCapture(event.pointerId))stretch(event)
   })
-  const aim=(event:PointerEvent)=>{
-    const rect=dial.getBoundingClientRect()
-    const x=event.clientX-rect.left-rect.width/2,y=event.clientY-rect.top-rect.height/2
-    if(Math.hypot(x,y)<rect.width*.12)return
-    const angle=Math.atan2(x,-y)*180/Math.PI
-    if(Math.abs(angle)<=sweep/2+10)adjust(measureLimit*(.5+angle/sweep))
-  }
-  dial.addEventListener('pointerdown',event=>{
-    if(range.disabled||event.button!==0||!event.isPrimary)return
-    event.preventDefault()
-    dial.setPointerCapture(event.pointerId)
-    aim(event)
-  })
-  dial.addEventListener('pointermove',event=>{
-    if(!range.disabled&&dial.hasPointerCapture(event.pointerId))aim(event)
-  })
+
 }
 
 export function footballPage(index:number,variant:number){
