@@ -16,7 +16,7 @@ export interface FieldBoard {
   drag?:(piece:number,slot:number)=>string|void
 }
 export const sprite=(name:string,className='')=>'<img class="field-object '+className+'" src="'+asset('illustrat/'+name)+'" alt="" draggable="false">'
-export const prop=(name:string,className='')=>sprite('field-'+name+'.webp',className)
+export const prop=(name:string,className='')=>sprite(name==='cube'?'rest-a-cube.webp':'field-'+name+'.webp',className)
 export const button=(action:string,body:string,value=0,attrs='')=>'<button type="button" data-field="'+action+'" data-v="'+value+'" '+attrs+'>'+body+'</button>'
 export const pressed=(yes:boolean)=>'aria-pressed="'+yes+'"'
 export const off=(yes:boolean)=>yes?'disabled':''
@@ -44,9 +44,9 @@ export function factoryBoard(round:Factory):FieldBoard{
       '<div class="field-factory field-art" data-effect="'+effect+'">'+
       button('pack',prop('maquina')+icon('settings',40)+icon('settings',26)+'<span class="field-belt"></span><strong>Fes un paquet de 10</strong>',0,
         'class="field-machine field-machine-control" '+off(loose<10))+
-      '<div class="field-bins"><section><b>Fitxes · '+loose+'</b>'+toyTray(loose,'fitxa','add',100-packs*10)+'</section>'+
-      '<section><b>Paquets · '+packs+'</b><div class="field-packs">'+Array.from({length:packs},(_,i)=>button('unpack',
-        prop('paquet')+'<b>10</b>',0,'class="field-toy-token field-toy-pack" '+label('Obre el paquet '+(i+1)))).join('')+'</div></section></div></div>'+
+      '<div class="field-bins"><section><b>Unitats · '+loose+'</b>'+toyTray(loose,'cube','add',100-packs*10)+'</section>'+
+      '<section><b>Desenes · '+packs+'</b><div class="field-packs">'+Array.from({length:packs},(_,i)=>button('unpack',
+        '<span class="rest-pack-cubes" aria-hidden="true">'+Array.from({length:10},()=>prop('cube')).join('')+'</span><b>10</b>',0,'class="field-toy-token field-toy-pack" '+label('Obre el paquet '+(i+1)))).join('')+'</div></section></div></div>'+
       '<p class="field-small">Toca una fitxa per treure-la o un paquet per obrir-lo.</p>',
     act(action,value){
       effect=''
@@ -68,7 +68,7 @@ export function jumpsBoard(round:Jumps,level:number):FieldBoard{
     success:'En Roc ha travessat el rierol!',
     ready:()=>path.length>1,valid:()=>at()===round.target,
     html:()=>{
-      const count=Math.min(7,round.max-round.min+1),first=Math.max(round.min,Math.min(round.max-count+1,at()-3))
+      const count=Math.min(11,round.max-round.min+1),first=Math.max(round.min,Math.min(round.max-count+1,at()-3))
       const stones=Array.from({length:count},(_,i)=>first+i)
       return '<div class="field-score"><span>On és en Roc <b>'+at()+'</b></span><span>Arribada <b>'+round.target+'</b></span><span>Salts <b>'+left()+'</b></span></div>'+
         '<div class="field-stream field-art"><div class="field-river"><div class="field-ripples"></div>'+stones.map(n=>'<div class="field-stone '+(n===round.target?'target':'')+'">'+prop('pedra')+'<span>'+n+'</span>'+
@@ -124,9 +124,13 @@ const polygon:Record<Pane['shape'],string>={
   petal:'44,7 67,23 69,46 30,70 16,35',
 }
 const hues=['#f2b352','#56c4d1','#b485df','#ea726a']
+let restPaneSerial=0
 function pane(p:Pane,outline=false,showColor=true){
+  const key='rest-pane-'+(++restPaneSerial)
+  const points=polygon[p.shape],texture=asset('illustrat/rest-a-glass.webp')
   return '<svg class="field-pane '+(outline?'field-outline':'')+'" viewBox="0 0 84 84" aria-hidden="true" style="--turn:'+p.turn*90+'deg;--glass:'+hues[p.color]+'">'+
-    '<g><polygon points="'+polygon[p.shape]+'" '+(outline&&!showColor?'class="uncolored"':'')+'/>'+(outline?'':'<polygon class="field-refraction" points="43,14 59,30 43,48 24,33"/><path d="M36 25 43 19 51 25" class="field-shine"/>')+'</g></svg>'
+    '<defs><clipPath id="'+key+'"><polygon points="'+points+'"/></clipPath></defs><g><polygon points="'+points+'" '+(outline&&!showColor?'class="uncolored"':'')+'/>'+
+    (outline?'':'<image href="'+texture+'" x="10" y="5" width="65" height="75" preserveAspectRatio="xMidYMid slice" clip-path="url(#'+key+')" class="rest-glass-texture" style="--texture-hue:'+([165,345,54,130][p.color])+'deg"/><polygon points="'+points+'" class="rest-glass-bevel"/><polygon class="field-refraction" points="43,14 59,30 43,48 24,33"/><path d="M36 25 43 19 51 25" class="field-shine"/>')+'</g></svg>'
 }
 
 export function glassBoard(round:Glass):FieldBoard{

@@ -4,6 +4,8 @@ import { groveZones, type GroveId } from './grove-def'
 export function grovePuzzle(id:GroveId,index:number,host:HTMLElement,validate:(answer:string)=>boolean){
   const objective=groveZones[id].objectives[index]
   const {puzzle}=objective
+  host.dataset.groveMode=puzzle.mode
+  host.dataset.groveDirection=String(('pieces' in puzzle&&puzzle.pieces[0]==='↑'))
   const slots='slots' in puzzle?Number(puzzle.slots):0
   const pieces='pieces' in puzzle?puzzle.pieces as readonly string[]:[]
   const direction=pieces[0]==='↑'
