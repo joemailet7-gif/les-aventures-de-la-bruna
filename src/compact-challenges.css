@@ -1,0 +1,373 @@
+/* Conte il·lustrat · Reptes compactes. Accent verd/botons crema com la portada.
+   No overlay de peu sobre el tauler. Totes les accions segueixen essent controls natius. */
+.game:has(.compact-challenge) .topbar{visibility:hidden!important;pointer-events:none}
+.game .overlay:has(.compact-challenge){
+  --edge:8px;align-items:center;justify-content:center;
+  padding-top:max(7px,env(safe-area-inset-top));padding-bottom:max(7px,env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,#193a29a0,#173e30dc),var(--storybook-woods) center/cover;
+}
+.game .panel.compact-challenge{
+  --compact-bar:40px;--story-frame:9px;--story-gap:5px;
+  box-sizing:border-box;position:relative;isolation:isolate;
+  width:min(100%,650px);max-width:100%;height:min(100%,930px);min-height:0;max-height:100%;
+  padding:calc(var(--compact-bar) + 15px) 11px 9px!important;
+  border:2px solid #aeb77a;border-radius:22px;
+  color:#27462d;background:radial-gradient(ellipse at 50% 30%,#fffdf2,#fff2d5 76%,#eacfa2)!important;
+  box-shadow:inset 0 0 0 3px #fff8df,inset 0 0 0 5px #cab57d,0 5px #80623f,0 11px 25px #14271e90;
+  overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;
+}
+.game .panel.compact-challenge>.panel-content{position:relative;min-width:0;min-height:0}
+.game .panel.compact-challenge>.panel-glyph{display:none}
+.compact-challenge-bar{
+  display:grid;grid-template-columns:36px minmax(0,1fr) auto 38px;align-items:center;gap:7px;
+  position:absolute;z-index:15;top:7px;left:8px;right:8px;height:var(--compact-bar);padding:0 6px;
+  border:1.5px solid #294f38;border-radius:12px;
+  background:linear-gradient(145deg,#2d5e43,#143c2d);color:#fff7d9;
+  box-shadow:inset 0 0 0 1px #91ad7766,0 2px 3px #25462677;
+}
+.compact-challenge-bar>strong{font:700 clamp(14px,4vw,20px)/1.08 Fraunces,Georgia,serif;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.compact-challenge-bar .compact-back,.compact-challenge-bar .compact-more{
+  min-width:36px;min-height:36px;padding:0;display:grid;place-items:center;
+  border:1px solid #9db17a70;border-radius:9px;background:#ffffff09;color:#fff4d2;
+}
+.compact-challenge-bar .compact-back svg{width:20px;height:20px}
+.compact-challenge-bar .compact-more{font:900 25px/1 'Nunito Variable',sans-serif;letter-spacing:1px}
+.compact-challenge-bar .compact-progress{
+  display:block;max-width:95px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  border:1px solid #dac38b;border-radius:999px;background:linear-gradient(#ffefc1,#e9d39a);color:#244b33;
+  font:900 12px/1.1 'Nunito Variable',sans-serif;padding:5px 9px;text-align:center;
+}
+.compact-challenge-bar .compact-options{
+  display:grid;gap:5px;position:absolute;z-index:30;top:calc(100% + 6px);right:0;width:min(250px,calc(100vw - 33px));
+  max-height:calc(100dvh - 100px);overflow:auto;padding:8px;background:linear-gradient(#fff9e8,#f1ddaf);
+  border:2px solid #9ba669;border-radius:14px;box-shadow:0 8px 20px #163c2a8a;
+}
+.compact-challenge-bar .compact-options[hidden],.compact-challenge-bar button[hidden]{display:none!important}
+.compact-options .compact-option{
+  display:flex;align-items:center;min-height:44px;width:100%;padding:6px 12px;text-align:left;
+  background:#fffbe8;border:1px solid #aab781;border-radius:10px;color:#294a30;
+  font:800 14px/1.12 'Nunito Variable',sans-serif;white-space:normal;
+}
+.compact-options .compact-option:disabled{opacity:.52}
+.compact-challenge-bar button:focus-visible,.compact-hint:focus-visible,.compact-option:focus-visible{outline:2px solid #c69432;outline-offset:2px}
+.compact-original-control,.compact-context-relocated,.compact-stamp-hidden{display:none!important}
+/* Collapsed information originally inside the board remains available via the toolbar. */
+.compact-challenge details:has(>summary.compact-original-control):not([open]){display:none!important}
+.compact-challenge .storybook-header,.compact-challenge .lab-header{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center;min-height:36px;
+  margin:0;padding:4px 5px;border:1px solid #dbc38f;border-radius:12px;
+  background:linear-gradient(#fff9e8,#faebcb);
+}
+.compact-challenge .storybook-header:has(.compact-hint) .storybook-leaves{display:none}
+.compact-challenge .storybook-header .storybook-leaves{width:26px;margin:0;transform:none}
+.compact-challenge .storybook-icon,.compact-challenge .lab-header>span:first-child{
+  width:clamp(29px,8vw,40px);height:auto;aspect-ratio:1;border:1px solid #c2a366;border-radius:10px;
+  font-size:clamp(17px,5vw,25px);background:radial-gradient(#fffbe4,#ebd6a0);box-shadow:inset 0 0 0 2px #fff6d8,0 2px #ba9355;
+}
+.compact-challenge .storybook-header h2,.compact-challenge .lab-header h2,.compact-challenge .panel-content>h2{
+  font:700 clamp(17px,4.7vw,25px)/1.06 Fraunces,Georgia,serif!important;color:#37462b;margin:0;text-wrap:pretty;overflow-wrap:anywhere;
+}
+.compact-challenge .panel-content>h2{padding:5px 1px 5px!important;text-align:left;margin-bottom:4px}
+.compact-challenge.compact-native-hint-present .panel-content>h2{padding-right:70px!important}
+.compact-hint{
+  min-height:36px;padding:4px 8px;border:1.5px solid #c5a669;border-radius:999px;
+  color:#284931;background:linear-gradient(#fff8dd,#f3e5b7);box-shadow:inset 0 1px #fff,0 2px #c5ab73;
+  font:850 clamp(11px,3vw,14px)/1 'Nunito Variable',sans-serif;white-space:nowrap;
+}
+.compact-hint:disabled{opacity:.5}
+.compact-hint-native{position:absolute;top:0;right:0;z-index:3}
+.compact-challenge .storybook-inset,.compact-challenge .spark-prompt,.compact-challenge .field-instruction{
+  border-color:#adb98a;background:linear-gradient(145deg,#eef2d5,#e0e7c2);border-radius:11px;color:#284b31;
+}
+.compact-challenge .storybook-inset{box-shadow:inset 0 1px #fff9e0,0 1px #aab47a55}
+.compact-challenge .storybook-feedback,.compact-challenge .lab-feedback,.compact-challenge .chapter-feedback,.compact-challenge .field-result{
+  margin:0!important;min-height:0;font-size:clamp(10px,2.9vw,13px)!important;line-height:1.15;
+}
+.compact-challenge .storybook-feedback:empty,.compact-challenge .lab-feedback:empty,.compact-challenge .chapter-feedback:empty,.compact-challenge .field-result:empty{display:none}
+.compact-challenge .challenge-prize{margin:2px auto!important;padding:1px 6px}
+.compact-challenge .prize-coins{min-height:18px;gap:4px}
+.compact-challenge .prize-slot,.compact-challenge .prize-coin{width:19px;height:19px}
+.compact-challenge .prize-coin svg{width:13px;height:13px}
+/* The only persistent footer action is the original validation (or advance, when required). */
+.compact-challenge .storybook-actions,.compact-challenge .lab-actions,.compact-challenge .field-footer,.compact-challenge .spark-actions,
+.compact-challenge .sudoku-nav,.compact-challenge .grove-puzzle-actions,.compact-challenge .ladder-game footer{
+  display:flex!important;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;
+  width:100%;min-height:0;max-width:none;padding:3px 0 2px!important;margin:0!important;
+  border:0;background:none!important;box-shadow:none!important;position:static!important;inset:auto!important;
+}
+.compact-challenge .storybook-actions:not(:has(> :not(.compact-original-control,[hidden],.compact-stamp-hidden))),
+.compact-challenge .lab-actions:not(:has(> :not(.compact-original-control,[hidden],.compact-stamp-hidden))),
+.compact-challenge .sudoku-nav:not(:has(> :not(.compact-original-control,[hidden]))),
+.compact-challenge .market-skip-row:has(.compact-original-control){display:none!important}
+.compact-challenge .answer-seal,.compact-challenge .market-check-btn,.compact-challenge .table-next,.compact-challenge [data-field="next"]:not([hidden]),.compact-challenge .lock-submit,.compact-challenge [data-mill-tap]:not([hidden]){
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 1 auto;
+  width:min(100%,360px)!important;min-width:min(100%,190px)!important;max-width:360px!important;min-height:44px!important;height:auto;
+  padding:6px 12px!important;border:2px solid #2f5b39!important;border-radius:999px!important;
+  color:#fff9dd!important;background:linear-gradient(#57864d,#28593b)!important;
+  box-shadow:inset 0 0 0 1.5px #bad09599,0 3px 0 #294f34,0 4px 6px #273d283b!important;
+  font:900 15px/1.1 'Nunito Variable',sans-serif!important;text-align:center;white-space:normal;
+}
+.compact-challenge .answer-seal .seal-face{width:22px!important;flex-basis:22px!important;height:22px;filter:none;background:none!important;box-shadow:none!important;border:0!important;color:inherit!important}
+.compact-challenge .answer-seal .seal-face::before,.compact-challenge .answer-seal .seal-face::after{display:none!important}
+.compact-challenge .answer-seal .seal-face svg{width:100%;height:100%;stroke-width:3}
+.compact-challenge .answer-seal .seal-label{flex:0 1 auto;max-width:none;font:900 15px/1.1 'Nunito Variable',sans-serif!important;background:none!important;box-shadow:none!important;border:0!important;padding:0;margin:0;color:inherit!important;text-shadow:none!important}
+.compact-challenge .answer-seal:not([data-seal-state="stamped"]):disabled,.compact-challenge .market-check-btn:disabled{background:linear-gradient(#e9ead8,#cfd7bd)!important;color:#56654a!important;border-color:#a1b088!important;box-shadow:inset 0 0 0 1.5px #fcfbed,0 2px #b4bc9f!important;opacity:1!important;filter:none!important}
+.compact-challenge .field-validation,.compact-challenge .hill-seal{width:min(100%,360px);display:flex;justify-content:center;min-width:0}
+.compact-challenge .field-validation:has(.compact-stamp-hidden){display:none}
+.compact-challenge .market-check-glyph{background:#ffffff20!important;color:#fff9dd!important}
+.compact-challenge .market-check-btn:disabled .market-check-glyph{background:#b4bd9f!important;color:#54634c!important}
+.compact-challenge .storybook-board{min-width:0;min-height:0;gap:5px}
+/* Grid row counts ignore collapsed support controls. */
+.compact-challenge.storybook-game:not(.storybook-memory),.compact-challenge .storybook-game:not(.native-storybook,.sudoku-storybook,.bridge-storybook,.field-page){grid-template-rows:auto minmax(0,1fr) auto auto;gap:5px}
+.compact-challenge .field-page{grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:5px}
+.compact-challenge .field-instruction{padding:4px 7px;min-height:0;display:block}
+.compact-challenge .field-task{font-size:clamp(12px,3.3vw,15px)!important;line-height:1.14;margin:0!important}
+.compact-challenge .field-stage{min-height:0;overscroll-behavior:contain;scrollbar-width:thin}
+/* Sudoku: use one fitting board, not an overlaid action bar. */
+/* Three illustrated pilot screens. The panel fills the safe viewport; the boards do not stretch.
+   Natural proportions and capped dimensions preserve the artwork. */
+.game .overlay:has(.compact-challenge){padding:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));background:linear-gradient(#173a2750,#173a2770),var(--storybook-woods) center/cover}
+.game .panel.compact-challenge{--compact-bar:44px;width:min(100%,520px);height:100%;max-height:100%;padding:calc(var(--compact-bar) + 18px) 13px 15px!important;border-radius:26px;border:2px solid #9fa56a;background:radial-gradient(ellipse at 50% 32%,#fffbed,#fff1ce 73%,#f0d7a4)!important;box-shadow:inset 0 0 0 3px #fff9db,inset 0 0 0 6px #bda56a,0 5px 0 #677447,0 10px 24px #163c2a88;overflow:auto}
+.compact-challenge-bar{top:8px;left:8px;right:8px;border-color:#94af77;border-radius:20px;box-shadow:inset 0 0 0 2px #72926788,0 2px 3px #5b6d3677;gap:4px;padding-inline:5px}
+.compact-challenge-bar>strong{font:900 clamp(12px,4vw,16px)/1.1 'Nunito Variable',sans-serif;letter-spacing:0}
+.compact-challenge-bar .compact-back,.compact-challenge-bar .compact-more{border:none;background:none;min-height:40px}
+.compact-challenge-bar .compact-progress{background:#ffedbb;border:0;padding:5px 8px;color:#23452d;font-size:12px}
+.compact-challenge .panel-content{height:100%;width:100%;max-width:none;display:flex;flex-direction:column;justify-content:flex-start}
+.compact-challenge .storybook-header{background:none;border:0;margin:0;padding:0;gap:8px;min-height:54px}
+.compact-challenge .storybook-header h2,.compact-challenge .panel-content>h2{font:700 clamp(21px,5.7vw,34px)/1.02 Fraunces,Georgia,serif!important;color:#383a24;text-align:left;overflow-wrap:normal;text-wrap:pretty}
+.compact-challenge .storybook-icon{width:clamp(39px,12vw,53px)!important;height:auto;aspect-ratio:1;border:2px solid #bba565;border-radius:13px;font-size:clamp(25px,7vw,33px)!important;background:linear-gradient(#fcecc0,#e4cd8a);box-shadow:inset 0 0 0 2px #fff5d5,0 2px #ad945c}
+.compact-challenge .storybook-header .storybook-leaves{display:none!important}
+.compact-hint{min-height:37px;font-size:14px;padding:4px 10px;border:2px solid #c8a05b;background:linear-gradient(#fff9dc,#f4dea3);box-shadow:inset 0 1px #fff,0 2px #bd9e64}
+.compact-challenge .storybook-inset,.compact-challenge .spark-prompt,.compact-challenge .sudoku-rule{background:#e8e4ba!important;border:1px solid #d5cea1;color:#29492c;border-radius:15px;box-shadow:none;text-align:center;padding:7px 10px;font-weight:900;font-size:clamp(13px,3.8vw,20px)!important;line-height:1.18}
+.compact-challenge .storybook-actions::before,.compact-challenge .storybook-actions::after,.compact-challenge .seal-label::before,.compact-challenge .seal-label::after{display:none!important}
+.compact-challenge .storybook-actions,.compact-challenge .spark-actions,.compact-challenge .sudoku-actions{position:relative!important;display:flex!important;justify-content:center;align-items:center;width:100%;padding:8px 10% 3px!important;flex:none;margin-top:auto!important;background:none!important;min-height:0;gap:0;overflow:visible}
+.compact-challenge .storybook-actions:not(:has(> :not(.compact-original-control,[hidden]))){display:none!important}
+.compact-challenge .storybook-actions:has(.answer-seal,.market-check-btn)::before,.compact-challenge .storybook-actions:has(.answer-seal,.market-check-btn)::after{content:'';position:absolute;display:block!important;bottom:2px;height:40px;width:33px;left:0;right:auto;background:var(--storybook-art) 100% 100%/200% 200% no-repeat;opacity:.8;pointer-events:none}
+.compact-challenge .storybook-actions:has(.answer-seal,.market-check-btn)::after{left:auto;right:0;transform:scaleX(-1)}
+.compact-challenge .answer-seal,.compact-challenge .market-check-btn{width:100%!important;max-width:330px!important;min-height:52px!important;flex:0 1 auto;padding:7px 10px!important;border:2px solid #aeb77a!important;border-radius:999px!important;background:linear-gradient(#42834c,#225337 70%,#1a422d)!important;box-shadow:inset 0 0 0 2px #a5b781,0 3px #a68c55,0 5px 7px #473d2344!important;color:#fff9de!important;font:950 clamp(16px,5vw,24px)/1 'Nunito Variable',sans-serif!important}
+.compact-challenge .answer-seal .seal-label{font:inherit!important}
+.compact-challenge .answer-seal .seal-face{width:27px!important;height:27px;flex-basis:27px!important}
+.compact-challenge .answer-seal:not([data-seal-state=stamped]):disabled,.compact-challenge .market-check-btn:disabled{background:linear-gradient(#79906b,#46684c)!important;border-color:#b8c5a3!important;box-shadow:inset 0 0 0 2px #afbd9a!important;color:#eef3db!important;opacity:.8!important}
+.compact-challenge .storybook-feedback:empty,.compact-challenge .sudoku-status:empty{display:none!important}
+.compact-challenge .challenge-prize{margin:0 auto 2px!important}
+.compact-challenge .chapter-counter,.compact-context-relocated{display:none!important}
+/* Spark: wood tray and lantern remain their natural proportions; keep actual count and all pieces. */
+.game .panel.compact-challenge.valley-sparks-panel{display:block}
+.compact-challenge.valley-sparks-panel .panel-content{position:relative;display:flex}
+.compact-challenge.valley-sparks-panel .panel-content>h2{min-height:54px;padding:0 96px 0 53px!important;margin:0 0 7px;display:flex;align-items:center;position:relative}
+.compact-challenge.valley-sparks-panel .panel-content>h2::before{content:'☼';display:grid;place-items:center;position:absolute;left:0;width:43px;aspect-ratio:1;border:2px solid #baa564;border-radius:12px;background:linear-gradient(#fff2c0,#e1ca8a);color:#717b3b;font:900 34px/1 Georgia,serif;box-shadow:inset 0 0 0 2px #fff5d5,0 2px #ac9358}
+.compact-challenge .compact-hint-native{position:absolute;right:0;top:3px;z-index:5}
+.compact-challenge .valley-sparks{display:flex;flex-direction:column;flex:1;min-height:0;gap:clamp(4px,1.1dvh,9px);justify-content:flex-start;align-items:stretch}
+.compact-challenge .spark-heading{font-size:0;height:0;overflow:hidden;position:absolute}
+.compact-challenge .spark-equation{align-self:center;max-width:100%;font-size:clamp(27px,9vw,45px);padding:3px 20px;line-height:1.12;border:2px solid #64975d}
+.compact-challenge .spark-unknown{color:#21482f;background:linear-gradient(#ffdf87,#eaa43c);border-radius:10px;border:2px solid #ce8b24}
+.compact-challenge .spark-scene{flex:none;padding:0;min-height:0;position:relative;isolation:isolate;background:radial-gradient(ellipse,#ffe5a0 0,#ffefbc88 39%,transparent 71%)}
+.compact-challenge .spark-scene::after{content:'';position:absolute;inset:0;z-index:-1;background:repeating-conic-gradient(from 6deg at 50% 60%,#ffdb6c55 0deg 10deg,transparent 10deg 25deg);mask-image:radial-gradient(ellipse,#000 5%,transparent 67%);pointer-events:none}
+.compact-challenge .spark-lantern{width:auto;max-width:38%;height:clamp(62px,13.3dvh,128px);object-fit:contain}
+.compact-challenge .spark-scene-compact .spark-lantern{max-height:54px}
+.compact-challenge .spark-plaque{font-size:clamp(13px,3.7vw,18px);line-height:1.05;padding:4px 11px;background:linear-gradient(#487b48,#174834);border:2px solid #dab374}
+.compact-challenge .spark-reserve{padding:7px 4px;box-shadow:inset 0 0 0 2px #f4bb66,0 3px 4px #9a6d38aa;border:2px solid #9d5a28;border-radius:17px}
+.compact-challenge .spark-reserve>.spark-plaque{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
+.compact-challenge .spark-reserve,.compact-challenge .spark-tray,.compact-challenge .spark-baskets{--spark-piece-size:clamp(34px,13vw,56px)}
+.compact-challenge .spark-pieces{min-height:calc(var(--spark-piece-size)*2);max-width:100%}
+.compact-challenge .spark-pieces-small{width:min(100%,calc(var(--spark-piece-size)*4));max-width:100%}
+.compact-challenge .spark-fire{width:calc(var(--spark-piece-size)*.84);height:calc(var(--spark-piece-size)*.96)}
+.compact-challenge .spark-tray{align-self:center;width:100%;display:flex;flex-direction:column;align-items:center}
+.compact-challenge .spark-tray-well{box-sizing:border-box;width:100%;aspect-ratio:3.05;background-size:100% 100%;padding:8px 9% 13px;display:grid;place-items:center}
+.compact-challenge .spark-tray-well .spark-pieces{min-height:0;width:100%;max-width:none}
+.compact-challenge .spark-tray-well .spark-piece{height:clamp(28px,5dvh,43px);width:calc(100% / 7)}
+.compact-challenge .spark-tray-well .spark-fire{width:clamp(23px,6.6vw,35px);height:auto;aspect-ratio:1/1.1}
+.compact-challenge .spark-tray-label{margin-top:-9px;position:relative;z-index:1}
+.compact-challenge .spark-tray-label span{font-size:1.3em;background:#fff0bf}
+.compact-challenge .spark-help{font-size:clamp(10px,2.7vw,13px)!important;line-height:1.05;min-height:0}
+.compact-challenge .spark-baskets .spark-piece{--spark-piece-size:30px}
+.compact-challenge .spark-baskets .spark-basket .spark-pieces{min-height:60px}
+/* Market: image of the surrounding landscape AND live beam and pans, same geometries.
+   The count badge overlaps the image by only a few pixels. No blank extra grid row. */
+.compact-challenge .market-scale-game{display:flex!important;flex-direction:column;gap:8px!important;flex:1;height:100%}
+.compact-challenge .market-scale-game .storybook-board{display:flex!important;flex-direction:column;justify-content:flex-start;gap:clamp(5px,1.3dvh,12px);flex:1;min-height:0}
+.compact-challenge .market-merchant-details:not([open]){display:none!important}
+.compact-challenge .market-merchant-details[open]{margin:0}
+.compact-challenge .market-stage-banner{padding:3px 6px;gap:5px;border-radius:10px}
+.compact-challenge .market-merchant-avatar{width:30px;height:30px}
+.compact-challenge .market-order-dots,.compact-challenge .market-rays{display:none}
+.compact-challenge .market-scale-game .scale-question{min-height:0;margin:0;padding:7px 8px}
+.compact-challenge .market-scale-game .balance-scene{flex:none;width:100%;height:auto!important;aspect-ratio:1.53;min-height:0!important;max-height:270px!important;border:0;border-radius:17px;background-size:cover;box-shadow:0 2px 3px #876c3c4d}
+.compact-challenge .market-scale-game .balance-reading{width:max-content;max-width:100%;height:auto;min-height:0;align-self:center;margin:-23px auto 0;z-index:3;position:relative;inset:auto;display:inline-flex;align-items:center;border:2px solid #c89b56;box-shadow:inset 0 0 0 2px #fffae3,0 2px #ac894f;background:linear-gradient(#fff5d3,#ead499);padding:5px 15px;color:#344127;font:950 clamp(14px,4.4vw,20px)/1 'Nunito Variable',sans-serif}
+.compact-challenge .market-scale-game .scale-tools{padding:3px 0 0;background:none;border:0;display:block;min-height:0}
+.compact-challenge .market-scale-helpers{display:none}
+.compact-challenge .market-scale-game .weight-tray{display:grid!important;grid-auto-flow:row!important;grid-auto-columns:auto;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px clamp(12px,7vw,34px);padding:11px 6% 4px}
+.compact-challenge .market-scale-game .weight-button{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;height:auto!important;aspect-ratio:1.27;padding:3px 5px;border-radius:14px;background:linear-gradient(145deg,#64818b,#284b5a 65%,#203f4a);box-shadow:inset 0 0 0 2px #91b0b37d,0 4px #1c3440}
+.compact-challenge .market-scale-game .weight-button span{font-size:clamp(17px,5vw,24px)}
+.compact-challenge .market-scale-game .weight-button small{font-size:clamp(10px,3.5vw,16px);line-height:1;margin-left:4px}
+.compact-challenge .market-scale-game .weight-button::before{top:-9px;height:11px;max-width:29px;left:50%}
+.compact-challenge .market-scale-game .weight-button[aria-pressed=true]{background:linear-gradient(#68a276,#2e6348);box-shadow:inset 0 0 0 2px #b6d2a2,0 4px #24432f}
+.compact-challenge .market-scale-game .market-hint-box{margin:0 0 3px}
+.compact-challenge .market-scale-game .market-check-glyph{display:inline!important;background:none!important;box-shadow:none!important;font-size:1.5em}
+.compact-challenge .market-scale-game .scale-empty{opacity:0}
+.compact-challenge .market-scale-game .market-skip-row{display:none!important}
+/* Sudoku: square wooden board, existing illustrated vegetable stickers. No stretching. */
+.compact-challenge .sudoku-storybook{display:flex!important;flex-direction:column;gap:8px;flex:1;min-height:0}
+.compact-challenge .sudoku-intro{display:grid;gap:9px}
+.compact-challenge .sudoku-intro .sudoku-rule{margin:0;padding:7px 9px}
+.compact-challenge .sudoku-game,.compact-challenge .sudoku-game:has(.sudoku-sizes){display:flex!important;flex-direction:column;align-items:stretch;gap:clamp(10px,2dvh,22px);flex:1;min-height:0}
+.compact-challenge .sudoku-stage{container-type:normal;display:grid;place-items:center;min-height:0;flex:none;width:100%;aspect-ratio:1.04;max-height:calc(100dvh - 260px)}
+.compact-challenge .sudoku-stage::before{display:none}
+.compact-challenge .sudoku-bed{width:min(100%,calc(100dvh - 260px),425px)!important;aspect-ratio:1;height:auto!important;gap:5px!important;padding:7px!important;border:4px solid #c68a46!important;border-radius:19px!important;background:repeating-linear-gradient(5deg,#4a27193a 0 1px,transparent 1px 5px),#6b3a21;box-shadow:inset 0 0 0 2px #f1c789,0 3px #6f401f,0 5px 7px #844f2680!important}
+.compact-challenge .sudoku-bed button{border:2px solid #c49155!important;border-radius:11px!important;background:linear-gradient(150deg,#b37b44,#8a522b)!important;font-size:clamp(24px,8vw,43px)!important;display:grid;place-items:center;color:#fff7d5;box-shadow:inset 0 0 9px #59331766}
+.compact-challenge .sudoku-bed .planted{background:linear-gradient(#855026,#6c3b1b)!important}
+.compact-challenge .sudoku-bed .dark-bed{background:linear-gradient(#8d562b,#764122)!important}
+.compact-challenge .sudoku-bed .hint-bed{outline:3px solid #f1dd74;outline-offset:-3px}
+.compact-challenge .sudoku-vegetable{width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 3px 3px #3a241c88);pointer-events:none}
+.compact-challenge .sudoku-tools{width:100%;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;justify-content:center}
+.compact-challenge .sudoku-tools[data-size="4"]{grid-template-columns:repeat(5,minmax(0,1fr))}
+.compact-challenge .sudoku-tools button{min-width:0;min-height:0;padding:3px 1px!important;aspect-ratio:.96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2px solid #c5b476;border-radius:13px;background:linear-gradient(#fff9df,#f0e2b3);color:#3f4a29;font-weight:900;font-size:clamp(9px,2.8vw,12px);box-shadow:inset 0 0 0 2px #fffbe8,0 2px #b2a065}
+.compact-challenge .sudoku-tools button[aria-pressed=true]{background:linear-gradient(#fffde5,#e7edb3);color:#275a31;border:4px solid #488a3a;box-shadow:inset 0 0 0 2px #b9d490,0 2px #366734}
+.compact-challenge .sudoku-tools button>span{display:grid;place-items:center;width:100%;height:clamp(28px,6dvh,52px);font-size:31px}
+.compact-challenge .sudoku-tools .sudoku-vegetable{width:100%;height:100%;max-width:54px}
+.compact-challenge .sudoku-eraser{display:block;width:30px;height:20px;transform:rotate(-35deg);border:2px solid #b76365;border-radius:5px;background:linear-gradient(90deg,#fbd0c2 35%,#e6a3a1 35%,#e2a2a3);box-shadow:0 2px #b9716a}
+.compact-challenge .sudoku-nav:has(> .compact-original-control):not(:has(> :not(.compact-original-control,[hidden]))){display:none!important}
+.compact-challenge .sudoku-status{margin:0;font-size:12px}
+.compact-challenge .sudoku-actions{margin-top:auto!important}
+@media(min-height:725px) and (orientation:portrait){
+ .compact-challenge .valley-sparks{gap:7px}
+ .compact-challenge .spark-reserve{padding:9px 5px}
+ .compact-challenge .market-scale-game .storybook-board{gap:13px}
+ .compact-challenge .sudoku-game{padding-top:6px}
+}
+@media(max-height:650px) and (orientation:portrait){
+ .game .panel.compact-challenge{--compact-bar:35px;padding:calc(var(--compact-bar) + 15px) 9px 8px!important;border-radius:20px}
+ .compact-challenge-bar{top:6px;left:7px;right:7px}
+ .compact-challenge-bar>strong{font-size:12px}
+ .compact-challenge-bar .compact-back,.compact-challenge-bar .compact-more{min-height:33px}
+ .compact-challenge .storybook-header{min-height:38px;gap:5px}
+ .compact-challenge .storybook-icon{width:34px!important;font-size:20px!important}
+ .compact-challenge .storybook-header h2,.compact-challenge .panel-content>h2{font-size:20px!important}
+ .compact-challenge .compact-hint{min-height:31px;padding:3px 6px;font-size:11px}
+ .compact-challenge .answer-seal,.compact-challenge .market-check-btn{min-height:44px!important;font-size:17px!important}
+ .compact-challenge .storybook-actions,.compact-challenge .spark-actions,.compact-challenge .sudoku-actions{padding:4px 8% 2px!important}
+ .compact-challenge .valley-sparks-panel .panel-content>h2,.compact-challenge.valley-sparks-panel .panel-content>h2{min-height:38px;padding-left:40px!important;padding-right:70px!important;margin:0 0 3px}
+ .compact-challenge.valley-sparks-panel .panel-content>h2::before{width:33px;font-size:26px}
+ .compact-challenge .valley-sparks{gap:4px}
+ .compact-challenge .spark-equation{font-size:27px;padding:3px 15px}
+ .compact-challenge .spark-prompt,.compact-challenge .storybook-inset,.compact-challenge .sudoku-rule{font-size:12px!important;padding:4px 5px}
+ .compact-challenge .spark-lantern{height:65px}
+ .compact-challenge .spark-plaque{font-size:12px;padding:2px 8px}
+ .compact-challenge .spark-reserve,.compact-challenge .spark-tray,.compact-challenge .spark-baskets{--spark-piece-size:33px}
+ .compact-challenge .spark-reserve{padding:4px 5px}
+ .compact-challenge .spark-tray-well{aspect-ratio:3.8}
+ .compact-challenge .spark-tray-label{margin-top:-7px}
+ .compact-challenge .spark-help{font-size:10px!important}
+ .compact-challenge .market-scale-game{gap:4px!important}
+ .compact-challenge .market-scale-game .storybook-board{gap:6px}
+ .compact-challenge .market-scale-game .balance-scene{aspect-ratio:1.8}
+ .compact-challenge .market-scale-game .balance-reading{font-size:14px;margin-top:-17px;padding:3px 9px}
+ .compact-challenge .market-scale-game .weight-tray{gap:11px 17px;padding:8px 12% 2px}
+ .compact-challenge .market-scale-game .weight-button{aspect-ratio:1.55;border-radius:10px}
+ .compact-challenge .market-scale-game .weight-button span{font-size:17px}
+ .compact-challenge .market-scale-game .weight-button small{font-size:11px}
+ .compact-challenge .sudoku-intro{gap:5px}
+ .compact-challenge .sudoku-storybook{gap:6px}
+ .compact-challenge .sudoku-game,.compact-challenge .sudoku-game:has(.sudoku-sizes){gap:7px}
+ .compact-challenge .sudoku-stage{max-height:calc(100dvh - 280px)}
+ .compact-challenge .sudoku-bed{width:min(100%,calc(100dvh - 280px))!important}
+ .compact-challenge .sudoku-tools{gap:4px}
+ .compact-challenge .sudoku-tools button{aspect-ratio:1.35;min-height:43px;font-size:10px}
+ .compact-challenge .sudoku-tools button>span{height:28px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .game .panel.compact-challenge{--compact-bar:35px;width:min(100%,850px);padding:calc(var(--compact-bar) + 13px) 10px 7px!important;border-radius:18px}
+ .compact-challenge-bar{top:6px}.compact-challenge-bar>strong{font-size:14px}.compact-challenge .storybook-header{min-height:34px}
+ .compact-challenge .storybook-header h2,.compact-challenge .panel-content>h2{font-size:20px!important}.compact-challenge .storybook-icon{width:31px!important;font-size:20px!important}
+ .compact-challenge .compact-hint{min-height:31px;font-size:12px}
+ .compact-challenge .answer-seal,.compact-challenge .market-check-btn{min-height:44px!important;font-size:17px!important}
+ .compact-challenge .storybook-actions,.compact-challenge .spark-actions,.compact-challenge .sudoku-actions{padding:1px 8% 2px!important}
+ .compact-challenge.valley-sparks-panel .panel-content>h2{min-height:31px;padding-left:39px!important;padding-right:95px!important;margin:0 0 3px}
+ .compact-challenge.valley-sparks-panel .panel-content>h2::before{width:30px;font-size:23px}
+ .compact-challenge .valley-sparks{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr) auto auto;gap:4px}
+ .compact-challenge .spark-equation{grid-column:1;grid-row:1;font-size:26px}
+ .compact-challenge .spark-prompt{grid-column:2;grid-row:1;font-size:13px!important}
+ .compact-challenge .spark-scene{grid-column:1;grid-row:2}.compact-challenge .spark-lantern{height:65px}
+ .compact-challenge .spark-reserve{grid-column:2;grid-row:2;--spark-piece-size:32px}
+ .compact-challenge .spark-tray,.compact-challenge .spark-baskets{grid-column:2;grid-row:3;--spark-piece-size:30px}
+ .compact-challenge .spark-tray-well{aspect-ratio:5.5}
+ .compact-challenge .spark-help{grid-column:1;grid-row:3}
+ .compact-challenge .spark-actions{grid-column:1/-1;grid-row:4}
+ .compact-challenge .market-scale-game .storybook-board{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:5px}
+ .compact-challenge .market-scale-game .balance-scene{grid-column:1;grid-row:1/3;max-height:180px!important;aspect-ratio:1.9;align-self:center}
+ .compact-challenge .market-scale-game .balance-reading{grid-column:1;grid-row:3;margin:0;justify-self:center}
+ .compact-challenge .market-scale-game .scale-question{grid-column:2;grid-row:1;font-size:14px!important}
+ .compact-challenge .market-scale-game .scale-tools{grid-column:2;grid-row:2/4}
+ .compact-challenge .market-scale-game .weight-tray{gap:11px 14px;padding:8px 13% 2px}
+ .compact-challenge .market-scale-game .weight-button{aspect-ratio:1.8}
+ .compact-challenge .sudoku-intro{gap:3px}
+ .compact-challenge .sudoku-intro .sudoku-rule{font-size:12px!important;padding:3px}
+ .compact-challenge .sudoku-game,.compact-challenge .sudoku-game:has(.sudoku-sizes){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:5px}
+ .compact-challenge .sudoku-stage{grid-column:1;grid-row:1/-1;max-height:100%;aspect-ratio:auto}
+ .compact-challenge .sudoku-bed{width:min(100%,calc(100dvh - 152px))!important}
+ .compact-challenge .sudoku-game>:not(.sudoku-stage){grid-column:2}
+ .compact-challenge .sudoku-tools button{aspect-ratio:1.35;min-height:45px}
+ .compact-challenge .sudoku-tools button>span{height:35px}
+}
+/* Final visual tuning against the approved composition. Fixed-proportion artwork, balanced rhythm. */
+.compact-challenge .storybook-actions:has(.answer-seal,.market-check-btn)::before,.compact-challenge .storybook-actions:has(.answer-seal,.market-check-btn)::after{
+ background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 46'%3E%3Cpath fill='none' stroke='%237d813b' stroke-width='2' d='M4 39Q27 29 36 4'/%3E%3Cg fill='%239aa25a' stroke='%2375803b' stroke-width='.9'%3E%3Cpath d='M15 34Q0 33 0 20Q11 20 15 34Z'/%3E%3Cpath d='M21 27Q17 12 23 7Q31 18 21 27Z'/%3E%3Cpath d='M27 21Q36 11 42 17Q39 25 27 21Z'/%3E%3Cpath d='M34 10Q33 1 36 0Q43 8 34 10Z'/%3E%3Cpath d='M13 35Q28 32 29 38Q21 43 13 35Z'/%3E%3C/g%3E%3C/svg%3E")!important;
+}
+.compact-challenge .answer-seal:not([data-seal-state=stamped]):disabled,.compact-challenge .market-check-btn:disabled{background:linear-gradient(#5f8757,#3a6246)!important;color:#f5f2d5!important;opacity:.94!important;filter:none!important}
+.compact-challenge .market-scale-game .market-check-glyph{display:grid!important;place-items:center;width:25px;height:25px;flex-shrink:0;background:none!important;border:0!important;box-shadow:none!important;color:inherit!important}
+.compact-challenge .market-scale-game .scale-tools{padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+.compact-challenge .market-scale-game .weight-tray{row-gap:15px!important;column-gap:23px!important;padding-top:10px!important}
+.compact-challenge .market-scale-game .weight-button{border-radius:14px!important}
+.compact-challenge .market-scale-game .balance-illustration{width:100%;display:flex;flex-direction:column;align-items:center;min-height:0}
+.compact-challenge .market-scale-game .balance-reading{font-size:clamp(15px,4.8vw,22px)!important;line-height:1!important;z-index:4;padding:5px 15px!important}
+.compact-challenge .sudoku-tools button>span{display:grid!important;place-items:center!important;flex:none;width:100%;height:clamp(28px,6dvh,52px)!important;overflow:hidden;margin:0!important}
+.compact-challenge .sudoku-tools button>span>.sudoku-vegetable{width:min(95%,52px)!important;height:100%!important;max-height:100%!important;object-fit:contain!important}
+.compact-challenge .sudoku-tools button>span>.sudoku-eraser{width:30px!important;height:20px!important;margin:0!important}
+@media(min-height:651px) and (orientation:portrait){
+ .compact-challenge .valley-sparks{justify-content:space-between;gap:7px}
+ .compact-challenge .spark-actions{margin-top:0!important}
+ .compact-challenge .spark-tray-well{aspect-ratio:2.55;background-size:100% 112%}
+ .compact-challenge .market-scale-game .storybook-board{justify-content:space-around;gap:8px}
+ .compact-challenge .market-scale-game .balance-scene{max-height:270px!important}
+ .compact-challenge .market-scale-game .weight-tray{row-gap:18px!important;column-gap:23px!important}
+ .compact-challenge .sudoku-game,.compact-challenge .sudoku-game:has(.sudoku-sizes){justify-content:space-between;gap:12px!important}
+ .compact-challenge .sudoku-actions{margin-top:0!important}
+ .compact-challenge .sudoku-bed{width:min(94%,calc(100dvh - 260px),425px)!important}
+}
+@media(max-height:650px) and (orientation:portrait){
+ .compact-challenge .market-scale-game .weight-tray{row-gap:10px!important;column-gap:17px!important;padding-top:8px!important}
+ .compact-challenge .market-scale-game .balance-reading{padding:3px 9px!important;font-size:14px!important}
+ .compact-challenge .market-scale-game .weight-button{border-radius:10px!important}
+ .compact-challenge .sudoku-stage{max-height:calc(100dvh - 312px)!important}
+ .compact-challenge .sudoku-bed{width:min(100%,calc(100dvh - 312px))!important}
+ .compact-challenge .sudoku-tools button>span{height:25px!important}
+ .compact-challenge .sudoku-tools button>span>.sudoku-vegetable{width:28px!important;height:25px!important;max-height:25px!important}
+ .compact-challenge .sudoku-tools button>span>.sudoku-eraser{width:26px!important;height:17px!important}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .compact-challenge .market-scale-game .balance-illustration{grid-column:1;grid-row:1/-1;align-self:center}
+ .compact-challenge .market-scale-game .balance-reading{margin-top:-17px!important;font-size:14px!important}
+ .compact-challenge .market-scale-game .weight-tray{row-gap:10px!important;column-gap:14px!important}
+ .compact-challenge .sudoku-tools button>span{height:30px!important}
+}
+/* On a tall narrow handset preserve the aspect of the illustrated card, rather than pulling
+   the illustration, controls or gaps to fill every last pixel. On short screens it fills the viewport. */
+@media(min-height:651px) and (orientation:portrait){
+ .game .panel.compact-challenge{height:min(100%,calc((100vw - 8px)*1.95),900px)}
+ .compact-challenge .market-scale-game .storybook-header h2{max-width:185px}
+ .compact-challenge .market-scale-game .storybook-board{justify-content:space-between}
+ .compact-challenge .market-scale-game .balance-scene{aspect-ratio:1.43}
+ .compact-challenge .market-scale-game .weight-tray{row-gap:15px!important}
+ .compact-challenge .spark-tray-well{aspect-ratio:2.8}
+ .compact-challenge .valley-sparks{gap:5px}
+ .compact-challenge .spark-lantern{height:clamp(72px,12.2dvh,118px)}
+}
+@media(min-height:651px) and (orientation:portrait){
+ .game .panel.compact-challenge:has(.market-scale-game){height:min(100%,calc((100vw - 8px)*1.84),900px)}
+}
+@media(max-height:650px) and (orientation:portrait){
+ .compact-challenge .market-scale-game .storybook-board{justify-content:space-between}
+ .compact-challenge .market-scale-game .balance-scene{aspect-ratio:1.55}
+ .compact-challenge .market-scale-game .weight-tray{padding-inline:6%!important}
+ .compact-challenge .market-scale-game .weight-button{aspect-ratio:1.38}
+}

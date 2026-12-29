@@ -1,5 +1,9 @@
 # Estat del projecte
 
+## 29/12/2026 · Tres reptes il·lustrats · candidat
+
+Candidat de tres pantalles (no publicat): composició del mockup de les espurnes, el mercat i el Sudoku. Marc proporcionat a la pantalla útil, il·lustracions originals, botons de peces/pesos i llavors intactes, comprovació única, pista, menú secundari i recompenses. Es mantenen les altres pantalles i l'estat de les partides. Proves de Chromium en 320×568, 390×844 i 844×390; no s'ha provat un dispositiu físic.
+
 ## 29/12/2026 · Portada compacta
 
 La portada no depèn de l’alçada dels botons: una acció principal i dues columnes, menú sencer accessible a les resolucions comprovades. Queden intactes el progrés, l’aventura i els jocs. Candidat local; pendent publicar.

@@ -1,9 +1,12 @@
+import { asset } from './assets'
 import { answerSeal } from './answer-seal'
 
 export const vegetables=[
   {name:'Pastanaga',symbol:'🥕'}, {name:'Tomàquet',symbol:'🍅'},
   {name:'Enciam',symbol:'🥬'}, {name:'Albergínia',symbol:'🍆'},
 ] as const
+const vegetableArt=['field-pastanaga.webp','field-tomaquet.webp','field-enciam.webp']
+function vegetableImage(n:number){return vegetableArt[n]?`<img class="sudoku-vegetable" src="${asset('illustrat/'+vegetableArt[n])}" alt="" draggable="false">`:vegetables[n]?.symbol??'•'}
 export const sudokuCount=2
 export const sudokuStop=[-2.15,1.78] as const
 
@@ -63,12 +66,12 @@ export function sudokuPage({size,givens}:SudokuPuzzle,draft:readonly number[],se
       const name=vegetables[n]?.name??'Buit'
       const fixed=givens[i]>=0
       const row=Math.floor(i/size),col=i%size
-      return `<button type="button" data-action="sudoku-cell" data-index="${i}" class="${fixed?'planted ':''}${size===4&&(Math.floor(row/2)+Math.floor(col/2))%2?'dark-bed ':''}${hint===i?'hint-bed':''}" aria-label="Fila ${row+1}, columna ${col+1}: ${name}${fixed?', ja plantat':''}" ${complete?'disabled':fixed?'aria-disabled="true" tabindex="-1"':''}>${vegetables[n]?.symbol??'·'}</button>`
+      return `<button type="button" data-action="sudoku-cell" data-index="${i}" class="${fixed?'planted ':''}${size===4&&(Math.floor(row/2)+Math.floor(col/2))%2?'dark-bed ':''}${hint===i?'hint-bed':''}" aria-label="Fila ${row+1}, columna ${col+1}: ${name}${fixed?', ja plantat':''}" ${complete?'disabled':fixed?'aria-disabled="true" tabindex="-1"':''}>${vegetableImage(n)}</button>`
     }).join('')}
   </div></div>
   <div class="sudoku-tools" data-size="${size}" role="group" aria-label="Verdures per plantar">
-    ${vegetables.slice(0,size).map((v,i)=>`<button type="button" data-action="sudoku-seed" data-index="${i}"${complete?' disabled':''} aria-pressed="${selected===i}"><span aria-hidden="true">${v.symbol}</span>${v.name}</button>`).join('')}
-    <button type="button" data-action="sudoku-seed" data-index="-1"${complete?' disabled':''} aria-pressed="${selected===-1}"><span aria-hidden="true">↶</span>Treu</button>
+    ${vegetables.slice(0,size).map((v,i)=>`<button type="button" data-action="sudoku-seed" data-index="${i}"${complete?' disabled':''} aria-pressed="${selected===i}"><span aria-hidden="true">${vegetableImage(i)}</span>${v.name}</button>`).join('')}
+    <button type="button" data-action="sudoku-seed" data-index="-1"${complete?' disabled':''} aria-pressed="${selected===-1}"><span aria-hidden="true"><span class="sudoku-eraser" aria-hidden="true"></span></span>Treu</button>
   </div>
   <p class="sudoku-status" role="status" tabindex="-1">${guidance}</p>
 

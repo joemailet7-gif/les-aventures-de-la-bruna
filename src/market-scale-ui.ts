@@ -96,9 +96,9 @@ export function mountMarketScale(
       : `${rightTotal} kg`
 
     host.innerHTML = `
-      ${storybookTitle(order.product.icon, order.title, `${stage.title} · Comanda ${order.round + 1} de 3`)}
+      ${storybookTitle(order.product.icon, step===0?'Comanda de fruita':order.title, `${stage.title} · Comanda ${order.round + 1} de 3`)}
       <section class="storybook-board">
-        <div class="market-stage-banner">
+        <details class="market-merchant-details"><summary data-compact-info>Comanda del comerciant</summary><div class="market-stage-banner">
           <img class="market-merchant-avatar" src="${bernatPortraitUrl()}" alt="En Josep">
           <div class="market-banner-copy">
             <div class="market-banner-top">
@@ -107,17 +107,17 @@ export function mountMarketScale(
             <p class="market-merchant-note">${esc(order.merchantNote)}</p>
           </div>
           <div class="market-order-dots">${dots}</div>
-        </div>
+        </div></details>
 
         <div class="storybook-inset scale-question">
           <span class="market-rays is-left" aria-hidden="true"></span>
-          <span>${esc(order.prompt)}${
+          <span>${esc(step===0?`Equilibra ${order.target} kg amb ${order.count} pesos.`:order.prompt)}${
             order.mysteryNote ? ` <span class="market-mystery-inline">${esc(order.mysteryNote)}</span>` : ''
           }</span>
           <span class="market-rays is-right" aria-hidden="true"></span>
         </div>
 
-        <div class="balance-scene ${scaleChanged ? 'is-moving' : ''} ${balanced ? 'is-balanced' : ''}" role="img"
+        <div class="balance-illustration"><div class="balance-scene ${scaleChanged ? 'is-moving' : ''} ${balanced ? 'is-balanced' : ''}" role="img"
           aria-label="${esc(order.product.name)}: ${order.mysteryNote ? 'pes misteriós' : `${order.target} quilos`}. Plat dret: ${rightTotal} quilos. ${reading}">
           ${balanced || picks.length > 0 ? `<div class="balance-badge">${reading}</div>` : ''}
           <div class="balance-base"></div>
@@ -139,8 +139,8 @@ export function mountMarketScale(
         </div>
 
         <div class="balance-reading" aria-live="polite">
-          Plat dret: <strong>${countSummary}</strong> <span>·</span> ${picks.length}/${order.count} pesos
-        </div>
+          <strong>${countSummary}</strong> <span>·</span> ${picks.length}/${order.count} pesos
+        </div></div>
 
         <div class="scale-tools">
           <div class="market-scale-helpers">
