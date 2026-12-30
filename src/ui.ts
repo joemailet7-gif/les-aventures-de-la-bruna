@@ -29,7 +29,7 @@ import { DecorRoom } from './decor-room'
 import { decorSlots, emptyDecoration, type DecorItem, type DecorSlot } from './decor'
 import { ShopWorld, type ShopStop } from './shop-world'
 import { answerSeal, type SealState } from './answer-seal'
-import { sudokuPage, sudokuPuzzle, sudokuCount, vegetables, type SudokuPuzzle } from './sudoku'
+import { sudokuPage, sudokuPuzzle, sudokuCount, vegetables, vegetableImage, type SudokuPuzzle } from './sudoku'
 import { towerRound, towerStack } from './tower'
 import { ladderPage, mountLadder } from './ladder-ui'
 import { bindFootballMeasure, footballRound, marcPortrait } from './football'
@@ -260,7 +260,13 @@ export class UI {
         case 'ribbon-reset':this.ribbonPicks=[];this.updateRibbons();break
         case 'pattern-pick':this.patternPick(Number(btn.dataset.value));break
         case 'pattern-undo':this.patternPicks[Number(btn.dataset.value)]=undefined;this.updatePattern();break
-        case 'music-play':actions.chapterInput('music-play','');break
+        case 'music-play':{
+          // A short visible playing state also stops overlapping repeated starts.
+          if(btn.dataset.playing==='true')break
+          btn.dataset.playing='true';btn.setAttribute('aria-busy','true')
+          window.setTimeout(()=>{if(btn.isConnected){delete btn.dataset.playing;btn.removeAttribute('aria-busy')}},Math.max(380,this.musicLength*380))
+          actions.chapterInput('music-play','');break
+        }
         case 'music-note':this.musicPick(Number(btn.dataset.value));actions.chapterInput('music-note',btn.dataset.value??'');break
         case 'music-reset':this.musicPicks=[];this.updateMusic();break
         case 'maze-hint':this.showMazeHint();break
@@ -903,7 +909,7 @@ export class UI {
     const {size,solution}=sudokuPuzzle(level,variant)
     this.panel('carrot',already?'Els bancals ja són plens!':'Les verdures han crescut!',`
       <div class="sudoku-bed sudoku-grown" data-size="${size}" aria-label="Bancal completat">
-        ${solution.map((n,i)=>`<span style="--grow-delay:${i*38}ms" title="${vegetables[n].name}">${vegetables[n].symbol}</span>`).join('')}
+        ${solution.map((n,i)=>`<span style="--grow-delay:${i*38}ms" title="${vegetables[n].name}">${vegetableImage(n)}</span>`).join('')}
       </div>
       ${already?'': '<p>Has guanyat 3 monedes i 10 XP.</p>'}
       <div class="basket-actions">${level+1<sudokuCount?`<button class="primary" data-action="sudoku-next">Bancal de 4 × 4 ${icon('arrow',18)}</button>`:''}

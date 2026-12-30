@@ -1,0 +1,94 @@
+/* Painted clock: numeral centers stay within the clear inner face, not the
+   pre-painted minute/hour ticks. The dial remains the same approved art. */
+.game :is(.panel.rest-b-game,.panel .rest-b-game) .lab-clock .clock-num{
+  font-size:clamp(10px,6.1cqh,24px);
+  text-shadow:0 1px #fff6cf;
+}
+/* Live, lightweight illustrated instrument. No canvas or fixed-size assets. */
+.game .storybook-music .cave-music:has(.music-ukulele) .music-listen{
+  width:min(100%,360px);min-height:44px!important;height:auto!important;display:flex!important;
+  flex-direction:row;align-items:center;justify-content:center;gap:9px;
+  padding:6px 12px!important;border:2px solid #b78a43!important;border-radius:20px!important;
+  background:linear-gradient(180deg,#f9f4d0,#f1d795)!important;color:#285039!important;
+  box-shadow:inset 0 0 0 2px #fff2c6,0 3px #8e6235!important
+}
+.game .storybook-music .cave-music:has(.music-ukulele) .music-listen .music-play-icon{
+  width:clamp(34px,10vw,52px)!important;aspect-ratio:1;flex:0 0 auto;
+  border:2px solid #af833c;border-radius:50%;box-shadow:inset 0 0 0 2px #9fb63b,0 2px #785a35!important;
+}
+.game .storybook-music .cave-music:has(.music-ukulele) .music-listen .music-play-icon::after{
+  border-top:clamp(7px,2.4vw,13px) solid transparent;
+  border-bottom:clamp(7px,2.4vw,13px) solid transparent;
+  border-left:clamp(12px,3.8vw,20px) solid #fff3cc;
+  margin-left:3px
+}
+.game .storybook-music .cave-music:has(.music-ukulele) .music-listen small{font-size:clamp(12px,4vw,18px)!important;white-space:nowrap;line-height:1;font-weight:950}
+.game .storybook-music .cave-music .music-wave{display:flex;align-items:center;gap:3px;height:24px;padding:0 2px}
+.game .storybook-music .cave-music .music-wave i{display:block;width:4px;height:42%;border-radius:8px;background:#568950;opacity:.8}
+.game .storybook-music .cave-music .music-wave i:nth-child(2){height:76%}.game .storybook-music .cave-music .music-wave i:nth-child(3){height:100%}.game .storybook-music .cave-music .music-wave i:nth-child(4){height:54%}
+.game .storybook-music .cave-music .music-listen[data-playing=true] .music-wave i{animation:ukulele-wave .55s infinite alternate ease-in-out}
+.game .storybook-music .cave-music .music-listen[data-playing=true] .music-wave i:nth-child(2){animation-delay:.11s}
+.game .storybook-music .cave-music .music-listen[data-playing=true] .music-wave i:nth-child(3){animation-delay:.23s}
+@keyframes ukulele-wave{from{transform:scaleY(.5)}to{transform:scaleY(1.13)}}
+.game .storybook-music .cave-music .music-instruments.music-ukulele{
+  position:relative;isolation:isolate;width:min(100%,360px)!important;max-width:none!important;
+  display:grid!important;grid-template-columns:1fr!important;grid-template-rows:repeat(3,minmax(44px,1fr))!important;
+  gap:0!important;aspect-ratio:1.80!important;min-height:144px!important;max-height:205px;
+  padding:10px 0!important;margin:0 auto!important;align-content:stretch;align-items:stretch;
+  filter:drop-shadow(0 6px 5px #65482542);flex:0 1 auto
+}
+.game .storybook-music .music-ukulele .music-ukulele-art{
+  position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;overflow:visible
+}
+.game .storybook-music .music-ukulele .music-instrument{
+  --string:#b6e0e6;--string-dark:#247282;--tab:#e0f2f3;--string-y:92%;--label-y:clamp(10px,3vw,16px);
+  box-sizing:border-box;grid-column:1!important;position:relative;
+  display:flex!important;flex-direction:row;align-items:center;justify-content:flex-end;
+  gap:4px;width:100%!important;height:100%!important;min-height:44px!important;max-height:none!important;
+  aspect-ratio:auto!important;padding:0 3.5% 0 8%!important;
+  border:0!important;border-radius:8px!important;background:transparent!important;
+  box-shadow:none!important;overflow:visible;font-weight:950;color:#1b513c;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+.game .storybook-music .music-ukulele .music-instrument.purple{--string:#e6c6ee;--string-dark:#714b96;--tab:#f4e3fa;--string-y:50%;--label-y:0px}
+.game .storybook-music .music-ukulele .music-instrument.gold{--string:#ffe6a5;--string-dark:#9e702c;--tab:#fff3c6;--string-y:8%;--label-y:clamp(-16px,-3vw,-10px)}
+.game .storybook-music .music-ukulele .music-instrument::before{
+  content:"";display:block!important;position:absolute;inset:auto!important;left:16.5%!important;right:4.5%!important;
+  top:var(--string-y)!important;transform:translateY(-50%);
+  height:3px;border-radius:10px;background:linear-gradient(#fff9bc,var(--string),var(--string-dark))!important;
+  box-shadow:0 1px 2px #3f29158f,0 0 0 1px #684a2e68;pointer-events:none;clip-path:none!important;filter:none!important;z-index:-1
+}
+.game .storybook-music .music-ukulele .music-instrument::after{
+  content:"";display:block!important;position:absolute;inset:auto!important;left:14%!important;top:var(--string-y)!important;
+  width:clamp(8px,2.7vw,12px);height:clamp(8px,2.7vw,12px);transform:translateY(-50%);
+  border:1px solid #805537;border-radius:100%;background:radial-gradient(circle at 30% 25%,#fff5b4,var(--string-dark))!important;
+  box-shadow:0 2px 2px #553623;clip-path:none!important;filter:none!important;pointer-events:none
+}
+.game .storybook-music .music-ukulele .music-instrument .ukulele-note-icon{
+  position:static!important;display:grid;place-items:center;z-index:2;
+  width:clamp(23px,7vw,31px);height:clamp(23px,7vw,31px);
+  background:var(--string-dark);color:#fff7d6;border:1px solid #fff3cc;border-radius:50%;
+  font-size:clamp(18px,5.2vw,24px)!important;font-weight:900;opacity:1;filter:none;line-height:1;transform:translateY(var(--label-y))
+}
+.game .storybook-music .music-ukulele .music-instrument small{
+  display:block!important;align-self:center;position:static!important;z-index:2;margin:0!important;
+  padding:5px 8px!important;min-width:36px;border:1px solid var(--string-dark);
+  background:var(--tab);color:#265040;border-radius:9px;white-space:nowrap;
+  font-size:clamp(12px,3.6vw,16px)!important;font-weight:950;line-height:1;text-align:center;
+  box-shadow:0 2px #5f423b63;transform:translateY(var(--label-y))
+}
+.game .storybook-music .music-ukulele .music-instrument:active{transform:none!important;filter:brightness(1.17)!important}
+.game .storybook-music .music-ukulele .music-instrument:active::before{height:5px;box-shadow:0 0 10px var(--string)}
+.game .storybook-music .music-ukulele .music-instrument:focus-visible{outline:2px solid #6f9c50;outline-offset:-3px}
+.game .storybook-music .cave-music:has(.music-ukulele) .music-answer span{font-size:clamp(13px,3.7vw,19px)!important;font-weight:950;color:#284f36}
+@media (orientation:portrait) and (max-height:650px){
+ .game .storybook-music .cave-music:has(.music-ukulele){gap:4px!important}
+ .game .storybook-music .cave-music:has(.music-ukulele) .music-listen{padding:3px 8px!important}
+ .game .storybook-music .cave-music .music-instruments.music-ukulele{min-height:144px!important;padding:6px 0!important;max-width:305px!important}
+}
+@media (orientation:landscape) and (max-height:540px){
+ .game .storybook-music .cave-music:has(.music-ukulele){grid-template-columns:1fr 1.4fr!important}
+ .game .storybook-music .cave-music .music-instruments.music-ukulele{grid-column:2;grid-row:2/4;max-height:152px;min-height:144px!important;padding:6px 0!important;width:min(100%,269px)!important}
+ .game .storybook-music .cave-music:has(.music-ukulele) .music-listen .music-play-icon{width:36px!important}
+}
+@media(prefers-reduced-motion:reduce){.game .storybook-music .music-listen[data-playing=true] .music-wave i{animation:none}}

@@ -778,14 +778,7 @@
  .compact-challenge .sudoku-tools button{aspect-ratio:1.35}
  .compact-challenge .sudoku-tools button:not([data-index="-1"])>span{height:38px!important}
 }
-/* A mechanical needle shows balance, never the numerical answer. */
-.compact-challenge .market-scale-game .balance-gauge{position:absolute;z-index:5;left:50%;top:1%;width:21%;max-width:84px;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 2px 2px #5a351d85)}
-.compact-challenge .market-scale-game .balance-gauge svg{width:100%;height:auto;overflow:visible}
-.compact-challenge .market-scale-game .balance-gauge .gauge-face{fill:#fff0bf;stroke:#ad7330;stroke-width:4}
-.compact-challenge .market-scale-game .balance-gauge .gauge-mark{fill:none;stroke:#805829;stroke-width:4;stroke-linecap:round}
-.compact-challenge .market-scale-game .gauge-needle{transform-origin:50px 63px;transform:rotate(var(--gauge-after));fill:#a83c31;stroke:#702b23;stroke-width:1}
-.compact-challenge .market-scale-game .is-moving .gauge-needle{animation:gauge-swing .35s ease-out both}
-@keyframes gauge-swing{from{transform:rotate(var(--gauge-before))}to{transform:rotate(var(--gauge-after))}}
+/* The upper mechanical gauge is shared by both scales (balance-dial.css). */
 .compact-challenge .market-scale-game .balance-badge{top:0;left:3%;transform:none;max-width:36%;font-size:10px!important;white-space:normal;text-align:center;padding:2px 4px}
 @media(min-height:651px) and (max-height:760px) and (orientation:portrait){
  .compact-challenge .sudoku-stage{max-height:calc(100dvh - 365px)}
@@ -802,7 +795,6 @@
 }
 @media(max-height:540px) and (orientation:landscape){
  .compact-third-three .storybook-shapes .workbench{display:grid!important;grid-template-columns:1fr 1fr;align-items:center}
- .compact-challenge .market-scale-game .balance-gauge{width:18%;max-width:65px}
 }
 @media(min-height:651px) and (max-height:760px) and (orientation:portrait){
  .compact-challenge .sudoku-stage{max-height:calc(100dvh - 415px)}

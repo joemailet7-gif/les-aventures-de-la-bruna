@@ -30,6 +30,7 @@ import { arcadeQuestion, type ArcadeRegion } from './regional-arcade'
 import { arcadeMelodyLength, arcadeEntryPrice } from './arcade-difficulty'
 import { arcadeCatalog, arcadeChoices, arcadeEntries, arcadeResumable, arcadeRoundFor } from './arcade-catalog'
 import { assignedGame, labExistingGames, nativeExercise, portableGame, portableRound } from './game-assignments'
+import { nextPracticeWord } from './word-puzzles'
 import { decorItem, decorSlots, fitsDecorSlot, projectorModes, type DecorItem, type DecorSlot, type ProjectorMode } from './decor'
 import { catalogFilter, catalogItems, type CatalogFilter } from './shop-catalog'
 import { adventurePreview, adventurePreviewStages, mapVisitProgress, testProgress } from './test-screens'
@@ -59,7 +60,10 @@ import './story.css'
 import './conte-illustrat.css'
 import './compact-challenges.css'
 import './storybook-rest-b.css'
+import './mineral-potions.css'
 import './bruna-rest-a.css'
+import './clock-music-polish.css'
+import './balance-dial.css'
 import { mainStoryComplete, roadsideClues, storyClues } from './story'
 import { endingCaption, endingLength, renderEnding } from './story-film'
 import { mountTrailer } from './story-trailer'
@@ -1919,7 +1923,7 @@ function openChapter(place:NewChapter) {
   }
   const exercise=labPreviousSave?null:nativeExercise(assignedGame(chapter),chapterIndex)
   exerciseChapter=exercise?.chapter??chapter
-  exerciseIndex=exercise?.index??chapterIndex
+  exerciseIndex=(labPreviousSave&&chapter==='words')?nextPracticeWord():exercise?.index??chapterIndex
   if(chapter==='football'&&exerciseChapter==='football'&&!labPreviousSave)ui.ladder(exerciseIndex,prizeFor(save.current.misses.football??0),()=>audio.play('plank'))
   else ui.chapter(exerciseChapter,exerciseIndex,prizeFor(save.current.misses[chapter]??0),save.current.variant,undefined,undefined,4,Boolean(labPreviousSave))
   if(labPreviousSave&&chapter==='workshop'){
@@ -1927,7 +1931,7 @@ function openChapter(place:NewChapter) {
     angle=workshop[chapterIndex].angle+45
     ui.shapePreview(shape,angle)
   }
-  audio.setChallengeMute(isMusicChallenge(chapter,chapterIndex))
+  audio.setChallengeMute(isMusicChallenge(exerciseChapter,exerciseIndex))
   setMode('chapter')
 }
 
@@ -1986,7 +1990,7 @@ function chapterInput(action:string,value:string,skipped=false) {
     }else setMode(freeMode())
     return
   }
-  if((!nativeArcade&&index!==save.current[chapter])||index>=chapterSize[chapter])return
+  if(!nativeArcade&&(index!==save.current[chapter]||index>=chapterSize[chapter]))return
   const game=exerciseChapter,exercise=exerciseIndex
   if(action==='music-play'&&isMusicChallenge(game,exercise)){audio.playMelody(musicPattern(save.current.variant+(game==='festival'?exercise:0),melodyLength));return}
   if(action==='music-note'&&isMusicChallenge(game,exercise)){const note=Number(value);if(Number.isInteger(note)&&note>=0&&note<3)audio.playMelody([note]);return}
@@ -2034,6 +2038,12 @@ function chapterInput(action:string,value:string,skipped=false) {
     run.complete=true;audio.play('correct');ui.progress(save.current)
     ui.chapterContinue(reward.coins,null)
     continueArcade(run.zone,0,run.round,reward.coins,()=>mode==='chapter'&&nativeArcade===run)
+    return
+  }
+  if(labPreviousSave&&chapter==='words'){
+    const practiceSave=save,practiceIndex=exerciseIndex
+    audio.play('correct');ui.trialComplete(skipped);ui.chapterContinue(0,null)
+    window.setTimeout(()=>{if(mode==='chapter'&&chapter==='words'&&save===practiceSave&&labPreviousSave&&exerciseIndex===practiceIndex)returnToGameLab()},1800)
     return
   }
   const awarded=labPreviousSave?save.finishChapter(chapter,index,answer,angle,skipped):save.finishAssignedChapter(chapter,index,answer,angle,skipped)

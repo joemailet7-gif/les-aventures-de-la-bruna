@@ -1,0 +1,30 @@
+/* The fan-shaped fixed yoke sits above the moving beam, secured to the
+   top of the central column. Its foot is hidden by the brass fulcrum. */
+.game .balance-scene .balance-column>.balance-gauge-yoke{
+ position:absolute;z-index:1;left:50%;top:auto;bottom:calc(100% + 1%);
+ transform:translateX(-50%);width:clamp(36px,340%,72px);max-width:72px;
+ aspect-ratio:100/76;border:0;background:transparent;box-shadow:none;
+ filter:drop-shadow(0 1px 1px #68451e69);pointer-events:none
+}
+.game .balance-scene .balance-column>.balance-gauge-yoke::before,
+.game .balance-scene .balance-column>.balance-gauge-yoke::after{display:none}
+.game .balance-gauge-yoke svg{width:100%;height:auto;display:block;overflow:visible}
+.game .balance-gauge-yoke .gauge-rim{fill:#c78d36;stroke:#85511b;stroke-width:3.4;stroke-linejoin:round}
+.game .balance-gauge-yoke .gauge-face{fill:#f9e3ac;stroke:#ffcf74;stroke-width:2.5;stroke-linejoin:round}
+.game .balance-gauge-yoke .gauge-mark{fill:none;stroke:#71502a;stroke-width:3;stroke-linecap:round}
+.game .balance-gauge-yoke .gauge-hub{fill:#f5d274;stroke:#8b581e;stroke-width:.7}
+.game .balance-gauge-yoke .gauge-glint{fill:none;stroke:#ffe09a;stroke-width:1.75;stroke-linecap:round}
+.game .balance-gauge-yoke .gauge-needle{transform-origin:50px 65px;transform:rotate(var(--gauge-after));fill:#d03f29;stroke:#87251b;stroke-width:1.5}
+.game .balance-scene.is-moving .balance-gauge-yoke .gauge-needle{animation:gauge-yoke-swing .35s ease-out both}
+@keyframes gauge-yoke-swing{from{transform:rotate(var(--gauge-before))}to{transform:rotate(var(--gauge-after))}}
+/* Keep the upper display clear of the instruction pill on short screens. */
+.game :is(.panel.rest-b-game,.panel .rest-b-game) .balance-scene:has(.balance-gauge-yoke) .balance-badge{
+ left:3%;top:3%;transform:none;max-width:37%;white-space:normal;text-align:center;padding:3px 6px
+}
+@media (orientation:landscape) and (max-height:550px){
+ .game .balance-scene .balance-column>.balance-gauge-yoke{width:clamp(32px,285%,49px);max-width:49px}
+}
+@media (orientation:portrait) and (max-height:650px){
+ .game .balance-scene .balance-column>.balance-gauge-yoke{width:clamp(36px,300%,52px);max-width:52px}
+}
+@media(prefers-reduced-motion:reduce){.game .balance-scene.is-moving .balance-gauge-yoke .gauge-needle{animation:none}}

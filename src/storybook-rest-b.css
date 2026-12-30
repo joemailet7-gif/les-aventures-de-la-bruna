@@ -31,6 +31,16 @@
 .game :is(.panel.rest-b-game,.panel .rest-b-game) .clue-cell.revealed{background-image:linear-gradient(#fff5b91f,#fff5b908),var(--b-soil);color:#fff9e7}
 .game :is(.panel.rest-b-game,.panel .rest-b-game) .clue-cell.flagged{border-color:#ffe78f;box-shadow:inset 0 0 0 2px #ffe58d,0 1px #386927;background-image:linear-gradient(#e9aa4d32,#6b44082e),var(--b-soil)}
 .game :is(.panel.rest-b-game,.panel .rest-b-game) .mine-status{min-height:28px;gap:5px;padding:3px 7px;font-size:clamp(10px,2.75vw,13px)}
+
+/* Jardí de pistes: toca un nombre per visualitzar el seu entorn. La pista opcional indica només flors segures. */
+.game :is(.panel.rest-b-game,.panel .rest-b-game) .clue-cell{position:relative}
+.game :is(.panel.rest-b-game,.panel .rest-b-game) .clue-cell.mine-neighbor{box-shadow:inset 0 0 0 2px #f4d592,0 1px 2px #365d2a}
+.game :is(.panel.rest-b-game,.panel .rest-b-game) .clue-cell.mine-focus{border-color:#72e5e0;box-shadow:inset 0 0 0 3px #7ce0da,0 0 0 2px #245e58;z-index:1}
+.game :is(.panel.rest-b-game,.panel .rest-b-game) .clue-cell:is(.mine-hint-safe,.mine-hint-remove){border-color:#fff4b1;box-shadow:inset 0 0 0 3px #c5f3b2,0 0 0 3px #356e47;z-index:2}
+.game :is(.panel.rest-b-game,.panel .rest-b-game) .clue-cell.mine-hint-remove{box-shadow:inset 0 0 0 3px #ffc45f,0 0 0 3px #935c2a}
+.game :is(.panel.rest-b-game,.panel .rest-b-game) .clue-cell:is(.mine-hint-safe,.mine-hint-remove)::after{position:absolute;right:1px;bottom:1px;display:grid;place-items:center;min-width:16px;height:16px;border-radius:50%;font:800 12px/1 'Nunito Variable',sans-serif;background:#fff2cf;color:#254d35;text-shadow:none;content:'🔎'}
+.game :is(.panel.rest-b-game,.panel .rest-b-game) .clue-cell.mine-hint-remove::after{content:'↶';color:#704018}
+
 /* Clariana: fanalets reals i les cuques del paquet art-fidel, agrupació i recompte reals. */
 .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-count .storybook-board{grid-template-rows:auto minmax(100px,1fr) auto minmax(70px,.7fr) auto}
 .game :is(.panel.rest-b-game,.panel .rest-b-game) .b-count-scene{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr);justify-items:center;min-width:0;min-height:0;overflow:hidden;padding:5px 8px 8px;border:2px solid #6f8e46;border-radius:15px;background:linear-gradient(#163d2540,#1b3d2050),var(--b-forest) center/cover;box-shadow:inset 0 0 0 1px #e6d0907f}
@@ -275,10 +285,6 @@
 
 /* Retoc B: quatre cartes per fila; el tauler de brúixola prima sobre la decoració.
    L'agulla de la bàscula és un indicador mecànic sense valors numèrics. */
-.game :is(.panel.rest-b-game,.panel .rest-b-game) .balance-gauge{position:absolute;z-index:3;left:50%;top:24%;transform:translate(-50%,-50%);width:clamp(27px,11cqh,54px);aspect-ratio:1;border:2px solid #9a5d20;border-radius:50%;background:radial-gradient(circle,#fffbe2,#f4d184 76%,#c18a32);box-shadow:inset 0 0 0 1px #ffecab,0 2px 3px #8a512d77;pointer-events:none}
-.game :is(.panel.rest-b-game,.panel .rest-b-game) .balance-gauge::before{content:'';position:absolute;left:calc(50% - 1px);top:9%;height:17%;width:2px;background:#584b31}
-.game :is(.panel.rest-b-game,.panel .rest-b-game) .balance-gauge i{display:block;position:absolute;left:calc(50% - 1.5px);height:34%;width:3px;bottom:40%;background:#7a3422;border-radius:70% 70% 0 0;transform-origin:50% 100%;transform:rotate(var(--gauge-angle));transition:transform .35s ease}
-.game :is(.panel.rest-b-game,.panel .rest-b-game) .balance-gauge b{display:block;position:absolute;left:50%;bottom:35%;width:6px;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:#8c6025;border:1px solid #fff3ad}
 @media (orientation:portrait) and (min-height:685px){
  .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-directions .storybook-board{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto auto}
  .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-directions :is(.compass-mission,.compass-errands,.treasure-status,.expedition-tools){grid-column:1/-1}
@@ -295,11 +301,66 @@
  .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-directions .compass-key[data-value="E"]{grid-column:3;grid-row:2}
  .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-directions .compass-key[data-value="S"]{grid-column:2;grid-row:3}
 }
-@media(prefers-reduced-motion:reduce){.game :is(.panel.rest-b-game,.panel .rest-b-game) .balance-gauge i{transition:none}}
 @media (orientation:portrait) and (min-height:685px) and (max-height:759px){
  .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-directions .storybook-board{gap:4px}
  .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-directions .compass-stand{height:100px}
  .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-directions .compass-rose{width:80px;height:80px}
  .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-directions .expedition-controls{grid-template-rows:repeat(3,30px);gap:2px}
  .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-directions .compass-key{min-height:30px!important}
+}
+
+/* The four touch targets now sit INSIDE the illustrated tower's shelf
+   cavities. Keep the timber object's proportions instead of stretching it
+   to fit the buttons; the shelf coordinates match its painted geometry. */
+.game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-blocks .logic-tower{
+ position:relative;display:block;box-sizing:border-box;justify-self:center;align-self:stretch;
+ height:100%;width:auto;min-width:108px;max-width:min(100%,205px);min-height:0;aspect-ratio:.51;
+ padding:0;margin:0 auto;border:0;border-radius:0;background:var(--b-tower) center/100% 100% no-repeat;
+ filter:drop-shadow(0 4px 2px #543b2342);box-shadow:none;
+}
+.game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-blocks .logic-tower .logic-floor{
+ position:absolute;left:27%;width:46%;height:15.5%;min-height:0;display:flex;align-items:center;
+ justify-content:center;gap:3px;margin:0;padding:1px 2px;box-sizing:border-box;overflow:hidden;
+ background:transparent;border:1px solid transparent;border-radius:3px;box-shadow:none;color:#fff4d4;line-height:1;
+ outline-offset:-2px;touch-action:none;
+}
+.game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-blocks .logic-tower .floor-0{top:21%}
+.game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-blocks .logic-tower .floor-1{top:38.2%}
+.game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-blocks .logic-tower .floor-2{top:55.5%}
+.game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-blocks .logic-tower .floor-3{top:72.8%}
+.game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-blocks .logic-tower .logic-floor span{
+ min-width:0;font-size:clamp(11px,3.8dvh,26px);line-height:1;filter:drop-shadow(0 1px 1px #2b1408)
+}
+.game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-blocks .logic-tower .logic-floor.empty span{color:#e4c185}
+.game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-blocks .logic-tower .logic-floor small{
+ font-size:clamp(8px,2.4vw,12px);white-space:nowrap;line-height:1;text-shadow:0 1px 1px #2b1408;
+}
+.game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-blocks .logic-tower .logic-floor:is(.chosen,.step-drop-ready,:focus-visible){
+ border-color:#ffe8a6;background:#6c8c4155;outline:2px solid #cfe69c;box-shadow:inset 0 0 5px #365b3c;
+}
+@media (max-height:650px) and (orientation:portrait){
+ .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-blocks .logic-tower{min-width:100px;aspect-ratio:.65}
+ .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-blocks .logic-tower .logic-floor span{font-size:clamp(11px,3dvh,19px)}
+ .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-blocks .logic-tower .logic-floor small{font-size:9px}
+}
+@media (orientation:landscape) and (max-height:550px){
+ .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-blocks .logic-tower{min-width:108px;aspect-ratio:.59}
+ .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-blocks .logic-tower .logic-floor span{font-size:16px}
+ .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-blocks .logic-tower .logic-floor small{font-size:9px}
+}
+/* In a short portrait viewport, use the lateral area for the piece tray;
+   the tower can remain tall and the four touch targets don't get squeezed. */
+@media (max-height:650px) and (orientation:portrait){
+ .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-blocks .tower-workbench{
+   grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:5px;align-items:center;
+ }
+ .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-blocks .logic-tower{
+   min-width:118px;max-width:100%;aspect-ratio:.6
+ }
+ .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-blocks .tower-reserve{
+   grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,43px) auto;
+   height:auto;align-self:center;gap:4px;padding:4px;
+ }
+ .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-blocks .tower-reserve .logic-piece{height:43px;min-height:0}
+ .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-blocks .tower-reserve .lab-btn{grid-row:3}
 }
