@@ -1,0 +1,18 @@
+/* Only draggable pieces opt out of browser panning. Normal scroll/tap elsewhere is preserved. */
+:is([data-action="word-pick"],[data-action="word-remove"],[data-action="pattern-pick"],[data-action="pattern-undo"],[data-action="ribbon-pick"],.ribbon-slot,[data-action="share-bug"],[data-action="sudoku-seed"],[data-action="coin"],[data-special="mark-bug"],[data-special="train-add"],[data-special="train-remove"],[data-lab="weight"],[data-market-scale="weight"],.grove-choices [data-piece],.grove-slots [data-slot],[data-lake="word"],[data-lake="word-remove"]){touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.placement-origin{opacity:.42!important;cursor:grabbing!important}
+.placement-target{outline:3px solid #eeb94a!important;outline-offset:1px!important;filter:brightness(1.09)}
+.placement-ghost{position:fixed!important;z-index:2147483647!important;transform:translate(-50%,-50%) scale(1.07)!important;box-sizing:border-box!important;pointer-events:none!important;margin:0!important;overflow:hidden!important;opacity:.94!important;box-shadow:0 6px 12px #20301c80!important;min-width:0!important;min-height:0!important;cursor:grabbing!important}
+.placement-ghost img,.placement-ghost svg{max-width:100%;max-height:100%;pointer-events:none}
+.music-answer{flex-wrap:nowrap!important;align-items:center}
+.music-answer>span{flex:1 1 36px;min-width:0!important;max-width:44px}
+.game .music-answer .music-clear{display:grid;place-items:center;flex:0 0 42px;min-width:42px;width:42px;min-height:36px;height:36px;padding:2px 3px;border:1px solid #a68a55;border-radius:10px;background:linear-gradient(#fff9e0,#ebce98);box-shadow:0 2px #b58b51;color:#563c27;font-weight:950;line-height:1;cursor:pointer}
+.music-clear svg{width:17px;height:17px}
+.music-clear small{font-size:8px;line-height:1.05}
+.music-clear:disabled{opacity:.46;cursor:default}
+.music-clear:focus-visible{outline:3px solid #f6c95d}
+@media(max-width:350px){.game .music-answer .music-clear{flex-basis:37px;width:37px;min-width:37px}.music-answer>span{font-size:12px!important}.music-answer{gap:3px!important}}
+
+[data-weight-piece]{touch-action:none;user-select:none;cursor:grab}
+
+[data-field-drag]{touch-action:none;user-select:none;cursor:grab}

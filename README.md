@@ -736,3 +736,6 @@ Després del Turó dels Molins, la plaça de les parades es transforma en una mi
 - **Transformacions visibles al mercat:** cistells i caixes que s’omplen a les parades i un carro de fusta amb 4 estats progressius (buit, amb fruites, amb verdures i carregat al complet amb animació de càrrega).
 - **Personatges i cuques de llum:** en Bernat acompanya l’etapa activa i reacciona en completar cada bloc, la Nura atén la segona parada i les cuques guien pels camins transitables fins a la pista sobre la Gla i la sortida cap a l’hort.
 - **Llibre d’aventures i Editor 2.5D:** en acabar la missió s’obre una pàgina il·lustrada nova (`llibre-capitol-mercat.jpg`) amb el recorregut animat i es pot ajustar la vista, les oclusions i els punts de missió des de **Administració → Mercat · Editor 2.5D**.
+
+## Toca o arrossega les peces
+La memòria musical té una goma visible al costat de les notes per esborrar només la seqüència que has tocat. Les activitats amb peces i posicions (lletres, fanalets, cons, coreografies, obstacles, cuques, Sudoku, vagons, monedes, pesos, productes del cistell de compra i peces de les cruïlles o del cartell xifrat) permeten arrossegar-les amb el dit o ratolí i conservar el toc habitual. Les posicions buides es poden omplir en qualsevol ordre; una fitxa deixada fora del lloc no es consumeix.

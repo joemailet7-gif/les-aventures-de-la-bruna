@@ -1,3 +1,4 @@
+import { installPlacementDrag } from './placement-drag'
 import { answerSeal } from './answer-seal'
 import { balanceDial } from './balance-dial'
 import { asset } from './assets'
@@ -38,7 +39,7 @@ function rightPanMarkup(order: MarketScaleOrder, picks: readonly number[]): stri
     ? `<span class="scale-piece is-fixed" title="Pesa fixa">${order.rightFixed}</span>`
     : ''
   const dynamic = picks
-    .map(n => `<span class="scale-piece scale-piece-${n}">${n}</span>`)
+    .map(n => `<span class="scale-piece scale-piece-${n}" data-weight-piece="${n}">${n}</span>`)
     .join('')
   const empty = !fixed && !dynamic ? `<span class="scale-empty">${scaleEmptyLabel(order.count)}</span>` : ''
   return `<div class="balance-load balance-weights">${fixed}${dynamic}${empty}</div>`
@@ -141,7 +142,7 @@ export function mountMarketScale(
 
         <div class="scale-tools">
           <div class="market-scale-helpers">
-            <p class="lab-hint">Toca els pesos per posar-los a la balança.</p>
+            <p class="lab-hint">Toca els pesos o arrossega’ls al plat de la balança.</p>
             <button type="button" class="market-hint-btn" data-market-scale="hint" aria-expanded="${showHint}">
               💡 ${showHint ? 'Amaga pista' : 'Pista'}
             </button>
@@ -186,6 +187,13 @@ export function mountMarketScale(
     scaleChanged = false
   }
 
+  installPlacementDrag(host,[
+    {source:'[data-market-scale="weight"]',target:'.balance-right',
+     canStart:source=>!complete&&source.getAttribute('aria-pressed')!=='true',
+     drop:source=>source.click()},
+    {source:'[data-weight-piece]',target:'.weight-tray',canStart:()=>!complete,
+     drop:source=>host.querySelector<HTMLButtonElement>(`[data-market-scale="weight"][data-value="${Number(source.dataset.weightPiece)}"]`)?.click()}
+  ])
   host.onclick = event => {
     const target = event.target as HTMLElement
     const skipBtn = target.closest<HTMLElement>('[data-lab="skip"]')

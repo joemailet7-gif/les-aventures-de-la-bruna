@@ -1,3 +1,4 @@
+import { installPlacementDrag, placeUnique } from './placement-drag'
 import { prepareStorybook, storybookHeader, storybookFooter, trialSkipButton } from './storybook-game'
 import { labAnswerSeal } from './answer-seal'
 import { decorateRestB, restBMapArt, restBStoryArt } from './rest-b-art'
@@ -118,7 +119,7 @@ export function mountSpecial(host:HTMLElement,id:SpecialId,onExit:()=>void,adven
   source.classList.remove('step-drag-source')
   if(source.hasPointerCapture(pointer))source.releasePointerCapture(pointer)
  }
- const reset=()=>{heading=compassBoard(round);trail=[compassStart(heading)];route='';mineRevealed=[...mineBoard(round).clues];mineFlags=[];mineMode='flag';mineFocus=undefined;mineHintTarget=undefined;assignments=Array(fireflies[round%fireflies.length].count).fill(-1);lamp=0;guess=0;train=[];slots=Array(4).fill(-1);selected=-1;feedback='';complete=false}
+ const reset=()=>{heading=compassBoard(round);trail=[compassStart(heading)];route='';mineRevealed=[...mineBoard(round).clues];mineFlags=[];mineMode='flag';mineFocus=undefined;mineHintTarget=undefined;assignments=Array(fireflies[round%fireflies.length].count).fill(-1);lamp=0;guess=0;train=Array(trainRounds[round%trainRounds.length].cars).fill(0);slots=Array(4).fill(-1);selected=-1;feedback='';complete=false}
  const btn=(action:string,label:string,value='')=>`<button type="button" class="lab-btn" data-special="${action}" data-value="${value}">${label}</button>`
  const place=(item:number,slot:number)=>{if(complete||!Number.isInteger(item)||item<0||item>3||!Number.isInteger(slot)||slot<0||slot>3)return;const from=slots.indexOf(item);if(from>=0)slots[from]=slots[slot];slots[slot]=item;selected=-1;feedback='';draw()}
  const returnToTray=(item:number)=>{const from=slots.indexOf(item);if(from>=0)slots[from]=-1;selected=-1;feedback='';draw()}
@@ -157,7 +158,7 @@ export function mountSpecial(host:HTMLElement,id:SpecialId,onExit:()=>void,adven
     <div class="mine-status"><strong>🚩 Marcades: ${mineFlags.length} / 3</strong>${adventure?'':'<span>Sense perdre vides</span>'}<button class="lab-btn" type="button" data-special="reset" aria-label="Torna a començar">↶</button></div>`
   }else if(id==='count'){
    const r=fireflies[round%fireflies.length],bugs=Array.from({length:r.count},(_,i)=>`<button type="button" class="count-bug lamp-group-${assignments[i]+1}" data-special="mark-bug" data-value="${i}" aria-pressed="${assignments[i]>=0}" aria-label="Cuca ${i+1}, ${assignments[i]<0?'sense repartir':`fanalet ${assignments[i]+1}`}"><i class="firefly" aria-hidden="true"></i>${assignments[i]>=0?`<small>${assignments[i]+1}</small>`:''}</button>`).join('')
-   content=`<div class="storybook-inset b-count-prompt">Reparteix <strong>${r.count} cuques</strong> en <strong>${r.lamps} fanalets</strong>.</div><div class="b-count-scene"><div class="b-count-total">✨ Total: ${r.count}</div><div class="lantern-choices" style="--b-lamps:${r.lamps}">${Array.from({length:r.lamps},(_,i)=>`<button type="button" class="lantern-choice ${lamp===i?'chosen':''}" data-special="select-lamp" data-value="${i}" aria-pressed="${lamp===i}" aria-label="Fanalet ${i+1}: ${assignments.filter(x=>x===i).length} cuques"><i class="b-lantern-art" aria-hidden="true"></i><small>Fanalet ${i+1}</small><b>${assignments.filter(x=>x===i).length}</b></button>`).join('')}</div></div><p class="firefly-helper">Tria un fanalet i toca les cuques. Queden ${assignments.filter(n=>n<0).length} per repartir.</p><div class="counting-glade" role="group" aria-label="Cuques de llum">${bugs}</div><div class="guess-control"><span>Quantes cuques té cada fanalet?</span><div>${btn('guess','−','-1')}<strong>${guess}</strong>${btn('guess','+','1')}</div></div>`
+   content=`<div class="storybook-inset b-count-prompt">Reparteix <strong>${r.count} cuques</strong> en <strong>${r.lamps} fanalets</strong>.</div><div class="b-count-scene"><div class="b-count-total">✨ Total: ${r.count}</div><div class="lantern-choices" style="--b-lamps:${r.lamps}">${Array.from({length:r.lamps},(_,i)=>`<button type="button" class="lantern-choice ${lamp===i?'chosen':''}" data-special="select-lamp" data-value="${i}" aria-pressed="${lamp===i}" aria-label="Fanalet ${i+1}: ${assignments.filter(x=>x===i).length} cuques"><i class="b-lantern-art" aria-hidden="true"></i><small>Fanalet ${i+1}</small><b>${assignments.filter(x=>x===i).length}</b></button>`).join('')}</div></div><p class="firefly-helper">Tria un fanalet i toca les cuques, o arrossega-les. Queden ${assignments.filter(n=>n<0).length} per repartir.</p><div class="counting-glade" role="group" aria-label="Cuques de llum">${bugs}</div><div class="guess-control"><span>Quantes cuques té cada fanalet?</span><div>${btn('guess','−','-1')}<strong>${guess}</strong>${btn('guess','+','1')}</div></div>`
   }else if(id==='blocks'){
    const puzzle=towerPuzzles[round%towerPuzzles.length],order=[2,0,3,1]
    content=`<div class="storybook-steps" aria-label="Repte ${round%2+1} de 2">${[0,1].map(i=>`<span class="${round%2===i?'current':''}">${i+1}</span>`).join('')}</div>
@@ -167,18 +168,18 @@ export function mountSpecial(host:HTMLElement,id:SpecialId,onExit:()=>void,adven
     <div class="logic-tower"><div class="logic-roof">🏳️</div>${slots.map((piece,i)=>`<button type="button" class="logic-floor floor-${i} ${piece<0?'empty':selected===piece?'chosen':''}" data-special="step-slot" data-value="${i}" aria-pressed="${piece>=0&&selected===piece}" aria-label="Pis ${4-i}: ${piece<0?'buit':puzzle.symbols[piece]}"><span>${piece<0?'?':puzzle.symbols[piece]}</span><small>Pis ${4-i}</small></button>`).join('')}<div class="tower-ground"></div></div>
     <div aria-label="Reserva de peces" class="block-tray tower-reserve" data-tower-tray>${order.filter(i=>!slots.includes(i)).map(i=>`<button type="button" class="logic-piece ${selected===i?'chosen':''}" data-special="step-card" data-value="${i}" aria-pressed="${selected===i}" aria-label="Peça ${puzzle.symbols[i]}">${puzzle.symbols[i]}</button>`).join('')}<button type="button" class="lab-btn" data-special="step-return" ${slots.includes(selected)&&selected>=0?'':'disabled'}>↶ Reserva</button></div></div>`
   }else if(id==='number-train'){
-   const r=trainRounds[round%trainRounds.length],sum=train.reduce((x,y)=>x+y,0)
+   const r=trainRounds[round%trainRounds.length],sum=train.reduce((x,y)=>x+y,0),attached=train.filter(n=>n>0).length
    const wagon=(n:number)=>`<span class="number-wagon wagon-${n}" aria-label="Vagó de ${n} blocs"><span class="wagon-roof"></span><span class="wagon-carriage"><b class="wagon-number">${n}</b><span class="wagon-window"><span class="wagon-cubes">${Array.from({length:n},()=>'<i></i>').join('')}</span></span></span><span class="wagon-underframe"><i></i><i></i></span></span>`
 
-   content=`<div class="storybook-inset train-mission"><strong>Prepara un tren de <b>${r.target} blocs</b> amb<br> exactament <b>${r.cars} vagons</b>.</strong><p>Cada vagó es pot fer servir una vegada.</p></div>
+   content=`<div class="storybook-inset train-mission"><strong>Prepara un tren de <b>${r.target} blocs</b> amb<br> exactament <b>${r.cars} vagons</b>.</strong><p>Toca un vagó o arrossega’l al lloc que toca.</p></div>
     <div class="train-scene" style="--train-cars:${r.cars}">
       <div class="train-line"><span class="train-engine storybook-sprite sprite-engine" role="img" aria-label="Locomotora"></span>${Array.from({length:r.cars},(_,i)=>{
         const n=train[i]
-        return n?`<button type="button" class="train-attached" data-special="train-remove" data-value="${i}" aria-label="Treu el vagó de ${n} blocs">${wagon(n)}</button>`:'<span class="train-vacant" aria-hidden="true"><b>+</b><span class="wagon-underframe"><i></i><i></i></span></span>'
+        return n?`<button type="button" class="train-attached" data-special="train-remove" data-value="${i}" data-train-slot="${i}" aria-label="Treu el vagó de ${n} blocs">${wagon(n)}</button>`:`<span class="train-vacant" data-train-slot="${i}" aria-label="Posició ${i+1} del tren"><b>+</b><span class="wagon-underframe"><i></i><i></i></span></span>`
       }).join('')}</div><div class="train-rail" aria-hidden="true"></div>
     </div>
-    <div class="train-count" role="status">Blocs: <strong>${sum} / ${r.target}</strong> · Vagons: <strong>${train.length} / ${r.cars}</strong></div>
-    <div class="number-tray" role="group" aria-label="Tria els vagons">${[1,2,3,4,5].map(n=>`<button type="button" class="number-choice" data-special="train-add" data-value="${n}" aria-label="Afegeix el vagó de ${n} blocs" ${train.includes(n)||train.length===r.cars?'disabled':''}>${wagon(n)}</button>`).join('')}</div>`
+    <div class="train-count" role="status">Blocs: <strong>${sum} / ${r.target}</strong> · Vagons: <strong>${attached} / ${r.cars}</strong></div>
+    <div class="number-tray" role="group" aria-label="Tria els vagons">${[1,2,3,4,5].map(n=>`<button type="button" class="number-choice" data-special="train-add" data-value="${n}" aria-label="Afegeix el vagó de ${n} blocs" ${train.includes(n)?'disabled':''}>${wagon(n)}</button>`).join('')}</div>`
   }else{
    const bank=adventure?trialStories:stories,story=bank[round%bank.length],remaining=[2,0,3,1].filter(i=>!slots.includes(i))
    content=`<div class="storybook-inset workshop-mission story-mission"><div><strong>${story.title}</strong><p>Què passa primer, després i al final?</p></div><span class="activity-sprite ${!adventure&&round%bank.length===0?'sprite-soap':'sprite-book'}" aria-hidden="true"></span></div><p class="story-instruction">Arrossega una frase fins a una posició, o toca la frase i després la posició.</p><div class="story-sequence" style="--story-tray-share:${remaining.length}fr"><div class="story-slots">${slots.map((item,i)=>`<button type="button" class="story-slot ${item>=0&&selected===item?'chosen':''}" data-special="step-slot" data-value="${i}" ${item>=0?'draggable="true"':''} aria-pressed="${item>=0&&selected===item}" aria-label="Posició ${i+1}: ${item<0?'buida':esc(story.steps[item])}"><b>${i+1}</b>${item<0?'':restBStoryArt(round,!!adventure,item)}<span>${item<0?'':esc(story.steps[item])}</span></button>`).join('')}</div><div class="story-cards">${remaining.map(i=>`<button type="button" draggable="true" class="story-card ${selected===i?'chosen':''}" data-special="step-card" data-value="${i}" aria-pressed="${selected===i}">${restBStoryArt(round,!!adventure,i)}<span>${esc(story.steps[i])}</span></button>`).join('')}</div></div>`
@@ -196,7 +197,7 @@ export function mountSpecial(host:HTMLElement,id:SpecialId,onExit:()=>void,adven
   else if(id==='maze'){const board=mineBoard(round);ok=mineFlags.length===3&&mineFlags.every(i=>(board.mines as readonly number[]).includes(i));hint='Alguna bandera no encaixa amb els nombres. Toca Pista si et cal ajuda.'}
   else if(id==='count'){const r=fireflies[round%fireflies.length],counts=Array.from({length:r.lamps},(_,i)=>assignments.filter(x=>x===i).length);ok=assignments.every(x=>x>=0)&&counts.every(n=>n===r.count/r.lamps)&&guess===r.count/r.lamps;hint='Reparteix totes les cuques a parts iguals i compta les d’un fanalet.'}
   else if(id==='blocks'){ok=slots.every((n,i)=>n===i);hint='Comença identificant la peça que ha d’anar al pis més alt.'}
-  else if(id==='number-train'){const r=trainRounds[round%trainRounds.length];ok=train.length===r.cars&&train.reduce((a,b)=>a+b,0)===r.target;hint='Compta els blocs de cada vagó i comprova també quants vagons hi ha.'}
+  else if(id==='number-train'){const r=trainRounds[round%trainRounds.length];ok=train.length===r.cars&&train.every(n=>n>0)&&train.reduce((a,b)=>a+b,0)===r.target;hint='Compta els blocs de cada vagó i comprova també quants vagons hi ha.'}
   else{ok=slots.every((n,i)=>n===i);hint='Pensa què ha d’estar fet abans de poder fer el pas següent.'}
   if(ok||skipped){
    const answer=id==='count'?`${assignments.join(',')}|${guess}`:id==='maze'?mineFlags.join(','):id==='directions'?route:id==='number-train'?train.join(','):slots.join(',')
@@ -252,8 +253,8 @@ export function mountSpecial(host:HTMLElement,id:SpecialId,onExit:()=>void,adven
   if(action==='select-lamp'){const n=Number(value);if(n>=0&&n<fireflies[round%fireflies.length].lamps)lamp=n}
   if(action==='mark-bug'){const n=Number(value);if(n>=0&&n<assignments.length)assignments[n]=assignments[n]===lamp?-1:lamp}
   if(action==='guess')guess=Math.max(0,Math.min(30,guess+Number(value)))
-  if(action==='train-add'){const n=Number(value);if(Number.isInteger(n)&&n>=1&&n<=5&&!train.includes(n)&&train.length<trainRounds[round%trainRounds.length].cars)train.push(n)}
-  if(action==='train-remove')train.splice(Number(value),1)
+  if(action==='train-add'){const n=Number(value),slot=train.indexOf(0);if(Number.isInteger(n)&&n>=1&&n<=5&&!train.includes(n)&&slot>=0)train[slot]=n}
+  if(action==='train-remove'){const slot=Number(value);if(Number.isInteger(slot)&&slot>=0&&slot<train.length)train[slot]=0}
   if(action.startsWith('step-')&&ignoreClick){ignoreClick=false;return}
   if(action==='step-card')selected=Number(value)
   if(action==='step-slot'){const n=Number(value);if(n>=0&&n<4){if(selected>=0){if(slots[n]===selected)selected=-1;else{place(selected,n);return}}else if(slots[n]>=0)selected=slots[n]}}
@@ -324,5 +325,24 @@ export function mountSpecial(host:HTMLElement,id:SpecialId,onExit:()=>void,adven
  }
  host.onpointercancel=host.onlostpointercapture=event=>{if(stepDrag?.pointer===event.pointerId)clearStepDrag()}
 
+ if(id==='count'||id==='number-train')installPlacementDrag(host,[
+  {source:'[data-special="mark-bug"]',target:'[data-special="select-lamp"]',
+   canStart:()=>!complete,drop:(source,target)=>{
+    const bug=Number(source.dataset.value),to=Number(target.dataset.value)
+    if(bug>=0&&bug<assignments.length&&to>=0&&to<fireflies[round%fireflies.length].lamps){
+      assignments[bug]=to;lamp=to;feedback='';draw()
+    }
+   }},
+  {source:'[data-special="train-add"],[data-special="train-remove"]',target:'[data-train-slot],.number-tray',
+   canStart:()=>!complete,
+   canDrop:(source,target)=>target.hasAttribute('data-train-slot')||source.dataset.special==='train-remove',
+   drop:(source,target)=>{
+    const from=Number(source.dataset.value),n=source.dataset.special==='train-add'?from:train[from]
+    if(!Number.isInteger(n)||n<1||n>5)return
+    if(target.classList.contains('number-tray'))train[from]=0
+    else train=placeUnique(train,n,Number(target.dataset.trainSlot))
+    feedback='';draw()
+   }}
+ ])
  reset();draw()
 }

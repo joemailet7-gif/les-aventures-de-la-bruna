@@ -62,3 +62,5 @@ Aquest document coordina el desenvolupament simultani entre diverses IAs (`Antig
 | 17/12/2026 | ChatGPT | chatgpt/escala-marc | Sis reptes d’escala, animació de la Gla, gol i llibre. Entrega local | ESTAT.md |
 | 16/12/2026 | ChatGPT | chatgpt/clariana-marc | Rescat, sis mesures, gol i llibre | ESTAT.md |
 | 16/12/2026 | Antigravity | `main` | Visibilitat del Sudoku a pantalla completa, conill 3D amb `LatheGeometry` i cuques sobre els bancals de l'Hort | `ESTAT.md` |
+
+- 30/12/2026 · ChatGPT · chatgpt/drag-reptes. Candidat local: goma de memòria musical i arrossegament a posicions concretes; manté tocar i validació. No publicat.

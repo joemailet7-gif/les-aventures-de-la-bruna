@@ -45,17 +45,22 @@ export function marketBoard(round:MarketList):FieldBoard{
   const amount=()=>[...cart].reduce((total,i)=>total+round.products[i].price,0)
   const have=(line:string)=>[...cart].some(i=>[round.products[i].name,round.products[i].category].includes(line))
   return {
-    task:'Toca un producte per posar-lo al cistell. Compra el que diu la llista.',
+    task:'Toca o arrossega un producte al cistell. Compra el que diu la llista.',
     hint:()=>amount()>round.budget?'Busca un producte més barat. Toca els que vols treure dins del cistell.':'Mira si hi ha un producte de cada línia. Toca dins del cistell per treure’n algun.',
     success:'Comanda a punt! La parada pot preparar el berenar.',
     ready:()=>cart.size>0,valid:()=>shoppingValid(round,[...cart]),
     html:()=>'<div class="rest-market-stall"><div class="field-market field-art"><ul class="field-shopping-list">'+round.list.map(line=>'<li data-checked="'+have(line)+'">'+(have(line)?icon('check',15):'<i></i>')+line+'</li>').join('')+'</ul></div>'+
       '<div class="field-price"><span>Pressupost <b>'+euro(round.budget)+'</b></span><span>Al cistell <b>'+euro(amount())+'</b></span><span data-over="'+(amount()>round.budget)+'">'+(amount()>round.budget?'De més ':'Et queden ')+'<b>'+euro(Math.abs(round.budget-amount()))+'</b></span></div>'+
-      '<div class="field-products">'+round.products.map((p,i)=>button('goods',prop(p.picture)+'<strong>'+p.name+'</strong><small>'+
-        (round.list.includes(p.category)?p.category+' · ':'')+euro(p.price)+'</small>',i,pressed(cart.has(i)))).join('')+'</div></div>'+
-      '<div class="field-cart" aria-label="Contingut del cistell">'+icon('basket',24)+(cart.size?
-        [...cart].map(i=>button('basket-remove',prop(round.products[i].picture)+'<b>×</b>',i,label('Treu: '+round.products[i].name))).join(''):
+      '<div class="field-products" data-field-drop="1">'+round.products.map((p,i)=>button('goods',prop(p.picture)+'<strong>'+p.name+'</strong><small>'+
+        (round.list.includes(p.category)?p.category+' · ':'')+euro(p.price)+'</small>',i,pressed(cart.has(i))+(cart.has(i)?'':' data-field-drag="'+i+'"'))).join('')+'</div></div>'+
+      '<div class="field-cart" data-field-drop="0" aria-label="Contingut del cistell">'+icon('basket',24)+(cart.size?
+        [...cart].map(i=>button('basket-remove',prop(round.products[i].picture)+'<b>×</b>',i,label('Treu: '+round.products[i].name)+' data-field-drag="'+i+'"')).join(''):
         '<span>El cistell és buit.</span>')+'</div>',
+    drag(piece,slot){
+      if(!round.products[piece])return
+      if(slot===0)cart.add(piece)
+      else if(slot===1)cart.delete(piece)
+    },
     act(action,i){
       if(action==='basket-remove'){cart.delete(i);return}
       if(action!=='goods'||!round.products[i])return

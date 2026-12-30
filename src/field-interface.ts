@@ -1,3 +1,4 @@
+import { installPlacementDrag } from './placement-drag'
 import { answerSeal } from './answer-seal'
 import { asset } from './assets'
 import { icon } from './icons'
@@ -150,6 +151,7 @@ export function mountFieldGame(host:HTMLElement,opts:FieldOptions){
       coins>0?' +'+coins+(coins===1?' moneda.':' monedes.'):' Repte resolt i desat.')
   }
   const exit=()=>{
+    clear()
     window.removeEventListener('pagehide',recordLeaving)
     recordLeaving()
     opts.exit()
@@ -184,39 +186,18 @@ export function mountFieldGame(host:HTMLElement,opts:FieldOptions){
     }
   })
 
-  type Drag={id:number;piece:number;x:number;y:number;source:HTMLElement;ghost:HTMLElement|null}
-  let carry:Drag|undefined
-  const clear=()=>{carry?.ghost?.remove();carry=undefined}
-  stage.addEventListener('pointerdown',event=>{
-    const source=(event.target as Element).closest<HTMLElement>('[data-field-drag]:not([disabled])')
-    if(!source||!event.isPrimary||event.button!==0||!board.drag||complete)return
-    carry={id:event.pointerId,piece:Number(source.dataset.fieldDrag),x:event.clientX,y:event.clientY,source,ghost:null}
-  })
-  stage.addEventListener('pointermove',event=>{
-    if(!carry||event.pointerId!==carry.id)return
-    if(!carry.ghost&&Math.hypot(event.clientX-carry.x,event.clientY-carry.y)>9){
-      stage.setPointerCapture(event.pointerId)
-      carry.ghost=carry.source.cloneNode(true) as HTMLElement
-      carry.ghost.className='field-ghost'
-      carry.ghost.setAttribute('aria-hidden','true')
-      carry.ghost.setAttribute('tabindex','-1')
-      document.body.appendChild(carry.ghost)
-    }
-    if(carry.ghost){carry.ghost.style.left=event.clientX+'px';carry.ghost.style.top=event.clientY+'px'}
-  })
-  stage.addEventListener('pointerup',event=>{
-    if(!carry||event.pointerId!==carry.id)return
-    const drag=carry
-    clear()
-    if(!drag.ghost)return
-    const target=document.elementFromPoint(event.clientX,event.clientY)?.closest<HTMLElement>('[data-field-drop]')
-    if(!target||!board.drag)return
-    interacted=true
-    feedback=board.drag(drag.piece,Number(target.dataset.fieldDrop))??''
-    render()
-  })
-  stage.addEventListener('pointercancel',clear)
-  stage.addEventListener('lostpointercapture',event=>{if(event.target===stage)clear()})
+  const clear=installPlacementDrag(stage,[
+    {source:'[data-field-drag]:not([disabled])',target:'[data-field-drop]',
+     canStart:()=>!!board.drag&&!complete,
+     canDrop:(source,target)=>opts.id!=='marketList'||(source.dataset.field==='basket-remove'?target.dataset.fieldDrop==='1':target.dataset.fieldDrop==='0'),
+     drop:(source,target)=>{
+       if(!board.drag||complete)return
+       interacted=true
+       feedback=board.drag(Number(source.dataset.fieldDrag),Number(target.dataset.fieldDrop))??''
+       retry=false
+       render()
+     }}
+  ])
   render()
   return {exit:()=>{clear();exit()}}
 }

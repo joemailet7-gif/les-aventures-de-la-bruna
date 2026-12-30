@@ -71,7 +71,7 @@ export function marketPage(index:number) {
     <ul class="market-goods" data-products="${market[index].goods.length}">${market[index].goods.map(item=>`<li>
       <span class="market-product ${item.symbol}" aria-hidden="true"><img class="market-product-art" src="${asset('illustrat/'+(item.name==='Pera'?'field-pera.webp':item.symbol==='apple'?'field-poma.webp':item.symbol==='bread'?'field-pa.webp':'field-mel.webp'))}" alt="" draggable="false"></span>
       <strong>${item.name}</strong><small>${marketAmount(item.price/100)}</small></li>`).join('')}</ul>
-    <div class="market-tray"><span>A la bossa</span><strong class="market-total" aria-live="polite">${marketAmount(0)}</strong><small class="market-breakdown" aria-hidden="true" hidden></small></div>
+    <div class="market-tray" aria-label="Bossa: toca una moneda o arrossega-la aquí"><span>A la bossa</span><strong class="market-total" aria-live="polite">${marketAmount(0)}</strong><small class="market-breakdown" aria-hidden="true" hidden></small></div>
     <div class="market-coins" aria-label="Diners per pagar">${marketCoins(index)}</div>
     <p class="chapter-feedback" role="status"></p>
     <button class="chapter-exit" data-action="resume">Torna al camí</button>

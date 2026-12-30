@@ -1,3 +1,4 @@
+import { installPlacementDrag, placeUnique } from './placement-drag'
 import { labAnswerSeal } from './answer-seal'
 import { groveZones, type GroveId } from './grove-def'
 
@@ -31,6 +32,23 @@ export function grovePuzzle(id:GroveId,index:number,host:HTMLElement,validate:(a
       for(const button of host.querySelectorAll('button'))button.disabled=true
     }
   }
+  if(slots)installPlacementDrag(host,[
+    {source:'.grove-choices [data-piece],.grove-slots [data-slot]',target:'.grove-slots [data-slot],.grove-choices',
+     canStart:source=>!finished&&(source.dataset.piece!==undefined||positions[Number(source.dataset.slot)]>=0),
+     canDrop:(source,target)=>target.dataset.slot!==undefined||source.dataset.slot!==undefined,
+     drop:(source,target)=>{
+      const from=source.dataset.slot===undefined?-1:Number(source.dataset.slot)
+      const n=from>=0?positions[from]:Number(source.dataset.piece)
+      if(n<0||!Number.isInteger(n)||n>=pieces.length)return
+      if(target.dataset.slot===undefined){positions[from]=-1}
+      else{
+       const to=Number(target.dataset.slot)
+       if(direction){if(from>=0)[positions[from],positions[to]]=[positions[to],positions[from]];else positions[to]=n}
+       else positions.splice(0,positions.length,...placeUnique(positions,n,to))
+      }
+      held=-1;display()
+     }}
+  ])
   host.onclick=event=>{
     const button=(event.target as HTMLElement).closest<HTMLButtonElement>('button')
     if(!button||button.disabled||finished)return
