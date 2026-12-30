@@ -1,3 +1,4 @@
+import { installPlacementDrag, placeUnique } from './placement-drag'
 import { glaArtPath, rocArtPath } from './companion-images'
 import { brunaFrame, brunaImagePath } from './bruna-appearance'
 import { answerSeal } from './answer-seal'
@@ -14,24 +15,35 @@ function footer(enabled:boolean){
 
 
 export function forestCipherPuzzle(host:HTMLElement,validate:(answer:string)=>boolean){
-  const words:number[]=[]
+  let words:number[]=Array(gatePhrase.length).fill(-1)
   let feedback='',done=false
   const draw=()=>{
     host.innerHTML=`${storybookTitle('📜','El cartell xifrat','La porta del bosc · Repte 1 de 2')}
     <div class="lake-puzzle-board">
-      <p class="storybook-inset">Fes servir la llegenda per llegir els símbols d’esquerra a dreta.</p>
+      <p class="storybook-inset">Llegeix la llegenda d’esquerra a dreta. Toca o arrossega les paraules.</p>
       <div class="gate-inscription" aria-label="Símbols del cartell">${gateGlyphs.map(g=>`<span>${g}</span>`).join('')}</div>
       <div class="gate-legend" aria-label="Llegenda">${[2,4,1,0,3].map(i=>`<button type="button" class="lab-btn" data-lake="word" data-value="${i}" ${words.includes(i)?'disabled':''}><b>${gateGlyphs[i]}</b> ${gatePhrase[i]}</button>`).join('')}</div>
-      <div class="gate-phrase" aria-label="Missatge desxifrat">${gatePhrase.map((_,i)=>words[i]!==undefined?`<button type="button" class="lab-btn" data-lake="word-remove" data-value="${i}" aria-label="Treu ${gatePhrase[words[i]]}">${gatePhrase[words[i]]}</button>`:'<span>···</span>').join('')}</div>
+      <div class="gate-phrase" aria-label="Missatge desxifrat">${gatePhrase.map((_,i)=>`<button type="button" class="lab-btn" data-lake="word-remove" data-value="${i}" aria-label="${words[i]>=0?'Treu '+gatePhrase[words[i]]:'Posició '+(i+1)}">${gatePhrase[words[i]]??'···'}</button>`).join('')}</div>
       <p class="storybook-feedback" role="status">${feedback}</p>
-    </div>${footer(words.length===5&&!done)}`
+    </div>${footer(words.every(n=>n>=0)&&!done)}`
   }
+  installPlacementDrag(host,[
+    {source:'[data-lake="word"],[data-lake="word-remove"]',target:'[data-lake="word-remove"],.gate-legend',
+     canStart:source=>!done&&(source.dataset.lake==='word'||words[Number(source.dataset.value)]>=0),
+     canDrop:(source,target)=>target.dataset.lake==='word-remove'||source.dataset.lake==='word-remove',
+     drop:(source,target)=>{
+      const from=Number(source.dataset.value),n=source.dataset.lake==='word'?from:words[from]
+      if(target.dataset.lake==='word-remove')words=placeUnique(words,n,Number(target.dataset.value))
+      else words[from]=-1
+      draw()
+     }}
+  ])
   host.onclick=event=>{
     const b=(event.target as HTMLElement).closest<HTMLButtonElement>('[data-lake]')
     if(!b||b.disabled||done)return
     const value=Number(b.dataset.value)
-    if(b.dataset.lake==='word'&&words.length<5&&!words.includes(value))words.push(value)
-    if(b.dataset.lake==='word-remove')words.splice(value,1)
+    if(b.dataset.lake==='word'&&!words.includes(value)){const i=words.indexOf(-1);if(i>=0)words[i]=value}
+    if(b.dataset.lake==='word-remove')words[value]=-1
     if(b.dataset.lake==='submit'){
       done=validate(words.join(','))
       feedback=done?'Segueix la llum per començar':'Comprova els símbols en ordre.'

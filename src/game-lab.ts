@@ -1,3 +1,4 @@
+import { installPlacementDrag } from './placement-drag'
 import { decorateRestB } from './rest-b-art'
 import { balanceDial } from './balance-dial'
 import { mineralPotions, mineralPourStream } from './mineral-potions'
@@ -51,7 +52,7 @@ export function mountGameLab(host:HTMLElement,id:NewGameId,onExit:()=>void,adven
     <div class="lab-clock-controls">${controls('hour','Hora',String(hour),1)}${controls('minute','Minuts',String(minute).padStart(2,'0'),15)}</div>`
   }else if(id==='scale'){
    const {target,count,stock,hidden}=scalePuzzle(round),total=weights.reduce((a,b)=>a+b,0),tilt=scaleTilt(target,total)
-   const pieces=weights.length?weights.map(n=>`<span class="scale-piece scale-piece-${n}">${n}</span>`).join(''):`<span class="scale-empty">${scaleEmptyLabel(count)}</span>`
+   const pieces=weights.length?weights.map(n=>`<span class="scale-piece scale-piece-${n}" data-weight-piece="${n}">${n}</span>`).join(''):`<span class="scale-empty">${scaleEmptyLabel(count)}</span>`
    const basket=hidden?'? kg':`${target} kg`
    const reading=total===target?'✨ Equilibrada!':total<target?'Pesa més la cistella':'Pesen més les peces'
    content=`<p class="storybook-inset scale-question">${hidden?'El pes de la cistella és un misteri. Mira quin plat baixa.':`La cistella pesa <strong>${basket}</strong>.`} Equilibra la bàscula amb <strong>exactament ${count} peces</strong>.</p><div class="balance-scene ${scaleChanged?'is-moving':''}" role="img" aria-label="Cistella: ${hidden?'pes desconegut':basket}. ${weights.length} de ${count} peces. ${reading}">
@@ -60,7 +61,7 @@ export function mountGameLab(host:HTMLElement,id:NewGameId,onExit:()=>void,adven
        <div class="balance-pan balance-left" style="--pan-before:${-previousTilt}deg;--pan-after:${-tilt}deg"><div class="balance-string"></div><div class="balance-load"><span class="balance-fruit b-scale-rocks" aria-hidden="true"><i></i><i></i></span><b>${basket}</b></div><div class="balance-dish"></div></div>
        <div class="balance-pan balance-right" style="--pan-before:${-previousTilt}deg;--pan-after:${-tilt}deg"><div class="balance-string"></div><div class="balance-load balance-weights">${pieces}</div><div class="balance-dish"></div></div></div>
      </div><div class="balance-reading" aria-live="polite"><strong>${weights.length}/${count} peces</strong></div>
-    <div class="scale-tools"><p class="lab-hint">Cada pes és una peça. Toca-la per posar-la al plat o per treure-la.</p><div class="weight-tray">${stock.map(n=>`<button type="button" class="weight-button" data-lab="weight" data-value="${n}" aria-pressed="${weights.includes(n)}" aria-label="${weights.includes(n)?'Treu':'Afegeix'} ${n} quilos"><span>${n}</span><small>kg</small></button>`).join('')}</div></div>`
+    <div class="scale-tools"><p class="lab-hint">Toca els pesos o arrossega’ls al plat. Torna’ls a la reserva per treure’ls.</p><div class="weight-tray">${stock.map(n=>`<button type="button" class="weight-button" data-lab="weight" data-value="${n}" aria-pressed="${weights.includes(n)}" aria-label="${weights.includes(n)?'Treu':'Afegeix'} ${n} quilos"><span>${n}</span><small>kg</small></button>`).join('')}</div></div>`
   }else if(id==='liquid'){
    const {capacity}=liquidPuzzle(round)
    content=`<div class="potion-heading workshop-mission"><div><strong>El taller de pocions</strong><p>Una ampolla per a cada color</p></div><span class="activity-sprite sprite-potion" aria-hidden="true"></span></div><p class="potion-instruction">Tria una ampolla i després una altra per abocar-hi el color de dalt.</p>
@@ -87,6 +88,13 @@ export function mountGameLab(host:HTMLElement,id:NewGameId,onExit:()=>void,adven
    if(!adventure)nextTimer=window.setTimeout(()=>{if(host.isConnected&&host.querySelector('.lab-header,.storybook-header')){round++;reset();draw();host.scrollTop=0}},1600)
   }else {if(adventure)adventure.onWrong();feedback=`Gairebé! ${hint}`;draw()}
  }
+ if(id==='scale')installPlacementDrag(host,[
+  {source:'[data-lab="weight"]',target:'.balance-right',
+   canStart:source=>!complete&&source.getAttribute('aria-pressed')!=='true',
+   drop:source=>source.click()},
+  {source:'[data-weight-piece]',target:'.weight-tray',
+   canStart:()=>!complete,drop:source=>host.querySelector<HTMLButtonElement>(`[data-lab="weight"][data-value="${Number(source.dataset.weightPiece)}"]`)?.click()}
+ ])
  host.onclick=event=>{
   const button=(event.target as HTMLElement).closest<HTMLButtonElement>('[data-lab]');if(!button)return
   const action=button.dataset.lab!, value=button.dataset.value??''

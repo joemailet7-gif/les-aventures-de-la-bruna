@@ -51,8 +51,8 @@ export const trialPatternAnswer=ribbonAnswer
 export function trialPatternPage(variant:number){
   const seq=trialPatternSequence(variant)
   return `<div class="chapter-scene ribbon-game trial-pattern"><div class="ribbon-title">🚲 El circuit d’obstacles d’en Magí 🚲</div>
-    <p>Ajuda en Magí a col·locar els dos últims obstacles seguint el patró del circuit.</p>
-    <div class="ribbon-row" aria-label="Sèrie d’obstacles">${seq.map((v,i)=>i<4?`<span class="ribbon-piece color-${v}" aria-label="${obstacles[v].name}">${obstacles[v].icon}</span>`:'<span class="ribbon-piece ribbon-slot" aria-label="Obstacle pendent">?</span>').join('')}</div>
+    <p>Ajuda en Magí a col·locar els dos últims obstacles seguint el patró del circuit. Toca’ls o arrossega’ls.</p>
+    <div class="ribbon-row" aria-label="Sèrie d’obstacles">${seq.map((v,i)=>i<4?`<span class="ribbon-piece color-${v}" aria-label="${obstacles[v].name}">${obstacles[v].icon}</span>`:`<span class="ribbon-piece ribbon-slot" data-slot="${i-4}" aria-label="Obstacle pendent">?</span>`).join('')}</div>
     <div class="ribbon-choices">${obstacles.map((o,i)=>`<button type="button" class="ribbon-choice color-${i}" data-action="ribbon-pick" data-value="${i}">${o.icon} ${o.name}</button>`).join('')}</div>
     <button type="button" class="ribbon-reset" data-action="ribbon-reset">Treu els meus obstacles</button>
     <p class="chapter-feedback" role="status"></p><button class="chapter-exit" data-action="resume">Torna al camí</button></div>`

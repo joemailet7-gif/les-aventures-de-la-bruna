@@ -65,7 +65,7 @@ export function musicPage(variant:number,length=4){
     <button class="music-listen" type="button" data-action="music-play" aria-label="Escolta la melodia"><span class="music-play-icon" aria-hidden="true">▶</span><small>Escolta la melodia</small><span class="music-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
     <p class="music-instruction">Toca les cordes de l’ukelele.</p>
     <div class="music-instruments music-ukulele" role="group" aria-label="Ukelele de tres notes">${ukuleleArt()}${musicNotes.map((note,i)=>`<button type="button" class="music-instrument ${note.color}" data-action="music-note" data-value="${i}" aria-label="Toca ${note.name}"><span class="ukulele-note-icon" aria-hidden="true">♪</span><small>${note.name}</small></button>`).join('')}</div>
-    <div class="music-answer" aria-live="polite">${sequence.map(()=>'<span>·</span>').join('')}</div>
-    <div class="music-actions storybook-actions"><button type="button" class="music-reset" data-action="music-reset">Torna-ho a provar</button></div>
+    <div class="music-answer" aria-live="polite">${sequence.map(()=>'<span>·</span>').join('')}<button type="button" class="music-clear" data-action="music-clear" aria-label="Esborra les notes" title="Esborra les notes" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 13 13 4a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-8 8H8L4 16a2 2 0 0 1 0-3Z"/><path d="m9 8 9 9M12 20h8"/></svg><small>Esborra</small></button></div>
+    <div class="music-actions storybook-actions"></div>
     <p class="chapter-feedback" role="status"></p><button class="chapter-exit" data-action="resume">Torna al camí</button></div>`
 }

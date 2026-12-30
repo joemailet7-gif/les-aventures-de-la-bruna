@@ -47,6 +47,7 @@ import { regionIds, regions } from './regions'
 import { shopTheme } from './shop-themes'
 import { serpentChildArt } from './serpent-children'
 import { AcornDrag } from './acorn-drag'
+import { installPlacementDrag, placeUnique } from './placement-drag'
 import { basketCounts, basketRounds, basketsReady } from './baskets'
 import { journalPage } from './journal'
 import { bindTrailMap, trailMap } from './trail-map'
@@ -111,7 +112,7 @@ export class UI {
   private bookDispose?:()=>void
   private sharePlacements:number[]=[]
   private shareDestination=1
-  private ribbonPicks:number[]=[]
+  private ribbonPicks:(number|undefined)[]=[undefined,undefined]
   private patternPicks:(number|undefined)[]=[undefined,undefined]
   private musicPicks:number[]=[]
   private musicLength=4
@@ -119,8 +120,6 @@ export class UI {
   private mazePosition=mazeStart
   private wordPicks:number[]=[]
   private wordIndex=0
-  private wordDrag?:{id:number;x:number;y:number}
-  private ignoreWordClick=false
   private muted=false
   private joystickReset:()=>void=()=>{}
   private acornDrag:AcornDrag
@@ -212,22 +211,37 @@ export class UI {
     $<HTMLButtonElement>(root,'.mute').onclick=actions.mute
     $<HTMLButtonElement>(root,'.pause').onclick=actions.pause
     this.marker.onclick=()=>actions.journey(this.marker.dataset.place as Place)
-    this.modal.addEventListener('pointerdown',event=>{
-      const tile=(event.target as HTMLElement).closest<HTMLButtonElement>('[data-action="word-pick"]')
-      if(tile&&!tile.disabled)this.wordDrag={id:Number(tile.dataset.value),x:event.clientX,y:event.clientY}
-    })
-    this.modal.addEventListener('pointerup',event=>{
-      const drag=this.wordDrag
-      this.wordDrag=undefined
-      if(!drag||Math.hypot(event.clientX-drag.x,event.clientY-drag.y)<12)return
-      const target=document.elementFromPoint(event.clientX,event.clientY)
-      if(target?.closest('.word-slots')){
-        this.wordPick(drag.id)
-        this.ignoreWordClick=true
-        window.setTimeout(()=>{this.ignoreWordClick=false},400)
-      }
-    })
-    this.modal.addEventListener('pointercancel',()=>{this.wordDrag=undefined})
+    installPlacementDrag(this.modal,[
+      {source:'[data-action="word-pick"],[data-action="word-remove"]',target:'.word-slot,.word-tiles',
+       canStart:source=>source.dataset.action==='word-pick'||(this.wordPicks[Number(source.dataset.value)]??-1)>=0,
+       canDrop:(source,target)=>target.classList.contains('word-slot')||source.dataset.action==='word-remove',
+       drop:(source,target)=>{
+         const from=Number(source.dataset.value),id=source.dataset.action==='word-pick'?from:this.wordPicks[from]
+         if(target.classList.contains('word-tiles'))this.wordRemove(from)
+         else this.wordPick(id,Number(target.dataset.value))
+       }},
+      {source:'[data-action="pattern-pick"],[data-action="pattern-undo"]',target:'.pattern-slot',
+       canStart:source=>source.dataset.action==='pattern-pick'||this.patternPicks[Number(source.dataset.value)]!==undefined,
+       drop:(source,target)=>{
+         const from=Number(source.dataset.value),to=Number(target.dataset.value)
+         if(source.dataset.action==='pattern-pick')this.patternPick(from,to)
+         else if(from!==to){[this.patternPicks[from],this.patternPicks[to]]=[this.patternPicks[to],this.patternPicks[from]];this.updatePattern()}
+       }},
+      {source:'[data-action="ribbon-pick"]',target:'.ribbon-slot',
+       drop:(source,target)=>this.ribbonPick(Number(source.dataset.value),Number(target.dataset.slot))},
+      {source:'[data-action="share-bug"]',target:'.share-lantern',
+       drop:(source,target)=>{
+         const index=Number(source.dataset.value),destination=Number(target.dataset.value)
+         if(index>=0&&index<this.sharePlacements.length&&(destination===1||destination===2)){
+           this.shareDestination=destination;this.sharePlacements[index]=destination;this.updateShare()
+         }
+       }},
+      {source:'[data-action="sudoku-seed"]',target:'[data-action="sudoku-cell"]:not([aria-disabled="true"])',
+       drop:(source,target)=>{actions.sudokuInput('sudoku-seed',Number(source.dataset.index));actions.sudokuInput('sudoku-cell',Number(target.dataset.index))}},
+      {source:'[data-action="coin"]',target:'.market-tray',
+       canStart:source=>source.getAttribute('aria-pressed')!=='true',
+       drop:source=>source.click()},
+    ])
     this.modal.addEventListener('click',event=>{
       const btn=(event.target as HTMLElement).closest<HTMLButtonElement>('button')
       if(!btn || btn.disabled) return
@@ -257,7 +271,7 @@ export class UI {
         case 'share-reset':this.sharePlacements.fill(0);this.updateShare();break
         case 'share-hint':$(this.modal,'.chapter-feedback').textContent='Reparteix les cuques una a una: una a cada fanalet, fins buidar la safata.';break
         case 'ribbon-pick':this.ribbonPick(Number(btn.dataset.value));break
-        case 'ribbon-reset':this.ribbonPicks=[];this.updateRibbons();break
+        case 'ribbon-reset':this.ribbonPicks=[undefined,undefined];this.updateRibbons();break
         case 'pattern-pick':this.patternPick(Number(btn.dataset.value));break
         case 'pattern-undo':this.patternPicks[Number(btn.dataset.value)]=undefined;this.updatePattern();break
         case 'music-play':{
@@ -268,13 +282,11 @@ export class UI {
           actions.chapterInput('music-play','');break
         }
         case 'music-note':this.musicPick(Number(btn.dataset.value));actions.chapterInput('music-note',btn.dataset.value??'');break
-        case 'music-reset':this.musicPicks=[];this.updateMusic();break
+        case 'music-clear':case 'music-reset':this.musicPicks=[];this.updateMusic();break
         case 'maze-hint':this.showMazeHint();break
         case 'maze-move':this.moveMaze(Number(btn.dataset.value));break
         case 'maze-reset':this.mazePosition=mazeStart;this.updateMaze();break
-        case 'word-pick':
-          if(this.ignoreWordClick){this.ignoreWordClick=false;break}
-          this.wordPick(Number(btn.dataset.value));break
+        case 'word-pick':this.wordPick(Number(btn.dataset.value));break
         case 'word-remove':this.wordRemove(Number(btn.dataset.value));break
         case 'rescue-step':this.rescueStep(btn);break
         case 'rescue-clear':this.clearRescue();break
@@ -941,7 +953,7 @@ export class UI {
 
   chapter(chapter:NewChapter,index:number,coins:number,variant:number,heading=chapterTitles[chapter],arcadeRound?:number,melodyLength=4,practice=false) {
     this.wordPicks=[]
-    this.ribbonPicks=[]
+    this.ribbonPicks=[undefined,undefined]
     this.shareDestination=1
     this.sharePlacements=Array(shareCount(variant)).fill(0)
     this.patternPicks=[undefined,undefined]
@@ -1018,19 +1030,22 @@ export class UI {
       `chapter-panel chapter-${chapter} game-menu lab-game`,false)
     mountGameLab($(this.modal,'.special-chapter'),id,onExit,options)
   }
-  private ribbonPick(color:number){
-    if(!Number.isInteger(color)||color<0||color>1||this.ribbonPicks.length>=2)return
-    this.ribbonPicks.push(color);this.updateRibbons()
+  private ribbonPick(color:number,slot=this.ribbonPicks.indexOf(undefined)){
+    if(!Number.isInteger(color)||color<0||color>1||!Number.isInteger(slot)||slot<0||slot>=2)return
+    this.ribbonPicks[slot]=color;this.updateRibbons()
   }
   private updateRibbons(){
     const cones=!!this.modal.querySelector('.cone-game')
+    const skating=!!this.modal.querySelector('.skating-dance'),trial=!!this.modal.querySelector('.trial-pattern')
+    const symbols=trial?['📐','🪵']:skating?['🌀','⭐']:['🎀','🎀']
+    const names=trial?['Rampa','Tronc']:skating?['Gir','Salt']:['Rosa','Blau']
     this.modal.querySelectorAll<HTMLElement>('.ribbon-slot').forEach((slot,i)=>{
       const color=this.ribbonPicks[i]
-      slot.innerHTML=color===undefined?'?':cones?'<i class="cone-shape" aria-hidden="true"></i>':'🎀'
+      slot.innerHTML=color===undefined?'?':cones?'<i class="cone-shape" aria-hidden="true"></i>':symbols[color]
       slot.className=`ribbon-piece ribbon-slot ${color===undefined?'':`color-${color}`}`
-      slot.setAttribute('aria-label',cones?(color===undefined?'Con pendent':color===0?'Con blau':'Con groc'):(color===undefined?'Cinta pendent':color===0?'Rosa':'Blau'))
+      slot.setAttribute('aria-label',cones?(color===undefined?'Con pendent':color===0?'Con blau':'Con groc'):(color===undefined?'Posició pendent':names[color]))
     })
-    this.setChapterSeal(this.ribbonPicks.length===2?'ready':'waiting',this.ribbonPicks.join(''))
+    this.setChapterSeal(this.ribbonPicks.every(value=>value!==undefined)?'ready':'waiting',this.ribbonPicks.join(''))
     $(this.modal,'.chapter-feedback').textContent=''
   }
   private chooseLantern(destination:number){
@@ -1061,10 +1076,9 @@ export class UI {
     this.setChapterSeal(counts.free===0?'ready':'waiting',this.sharePlacements.join(''))
     $(this.modal,'.chapter-feedback').textContent=''
   }
-  private patternPick(value:number){
-    const empty=this.patternPicks.indexOf(undefined)
-    if(!Number.isInteger(value)||value<0||value>=patternNames.length||empty<0)return
-    this.patternPicks[empty]=value
+  private patternPick(value:number,slot=this.patternPicks.indexOf(undefined)){
+    if(!Number.isInteger(value)||value<0||value>=patternNames.length||!Number.isInteger(slot)||slot<0||slot>=2)return
+    this.patternPicks[slot]=value
     this.updatePattern()
   }
   private updatePattern(){
@@ -1089,6 +1103,8 @@ export class UI {
       slot.textContent=note?.symbol??'·'
       slot.setAttribute('aria-label',note?.name??'pendent')
     })
+    const clear=this.modal.querySelector<HTMLButtonElement>('.music-clear')
+    if(clear)clear.disabled=this.musicPicks.length===0
     this.setChapterSeal(this.musicPicks.length===this.musicLength?'ready':'waiting',this.musicPicks.join(''))
     $(this.modal,'.chapter-feedback').textContent=''
   }
@@ -1109,15 +1125,21 @@ export class UI {
     $(this.modal,'.maze-status').textContent=done?'La cuca ha trobat el fanalet! Comprova la resposta.':'Busca un camí entre les roques.'
     this.setChapterSeal(done?'ready':'waiting',done?'arribat':'')
   }
-  private wordPick(id:number){
+  private wordPick(id:number,slot?:number){
     const letters=this.wordIndex===-1?skatingWordLetters():this.wordIndex<-1?customWordLetters(this.wordIndex as CustomWordKey):wordLetters(this.wordIndex)
-    if(!Number.isInteger(id)||id<0||id>=letters.length||this.wordPicks.includes(id))return
-    this.wordPicks.push(id)
+    if(!Number.isInteger(id)||id<0||id>=letters.length)return
+    if(this.wordPicks.length!==letters.length)this.wordPicks=Array(letters.length).fill(-1)
+    if(slot===undefined){
+      if(this.wordPicks.includes(id))return
+      slot=this.wordPicks.indexOf(-1)
+    }
+    if(!Number.isInteger(slot)||slot<0||slot>=letters.length)return
+    this.wordPicks=placeUnique(this.wordPicks,id,slot)
     this.updateWord()
   }
   private wordRemove(slot:number){
     if(!Number.isInteger(slot)||slot<0||slot>=this.wordPicks.length)return
-    this.wordPicks.splice(slot,1)
+    this.wordPicks[slot]=-1
     this.updateWord()
   }
   private updateWord(){
@@ -1130,8 +1152,9 @@ export class UI {
       slot.textContent=letter
       slot.setAttribute('aria-label',letter?`Casella ${i+1}, lletra ${letter}. Toca per retirar-la.`:`Casella ${i+1}, buida`)
     })
-    const value=this.wordIndex===-1?skatingWordValue(this.wordPicks):this.wordIndex<-1?customWordValue(this.wordIndex as CustomWordKey,this.wordPicks):wordValue(this.wordIndex,this.wordPicks)
-    this.setChapterSeal(this.wordPicks.length===letters.length?'ready':'waiting',value)
+    const ready=this.wordPicks.length===letters.length&&this.wordPicks.every(n=>n>=0)
+    const value=ready?(this.wordIndex===-1?skatingWordValue(this.wordPicks):this.wordIndex<-1?customWordValue(this.wordIndex as CustomWordKey,this.wordPicks):wordValue(this.wordIndex,this.wordPicks)):''
+    this.setChapterSeal(ready?'ready':'waiting',value)
     $(this.modal,'.chapter-feedback').textContent=''
   }
   private setChapterSeal(state:SealState,value='',locked=false){
@@ -1186,7 +1209,7 @@ export class UI {
       return
     }
     if(chapter==='garden'&&(index===1||index===2)){this.patternPicks=[undefined,undefined];this.updatePattern()}
-    if(chapter==='hockey'||(chapter==='skating'&&index===4)||(chapter==='trial'&&index===3)){this.ribbonPicks=[];this.updateRibbons()}
+    if(chapter==='hockey'||(chapter==='skating'&&index===4)||(chapter==='trial'&&index===3)){this.ribbonPicks=[undefined,undefined];this.updateRibbons()}
     if(chapter==='festival'||((chapter==='caves'||chapter==='space')&&index===4)||(chapter==='skating'&&index===1)||(chapter==='serpent'&&index===4)){this.musicPicks=[];this.updateMusic()}
     if(chapter==='football'&&index===5&&this.modal.querySelector('.rescue-steps'))this.clearRescue()
     this.modal.querySelectorAll('.chapter-options button[aria-pressed="true"]').forEach(choice=>choice.setAttribute('aria-pressed','false'))

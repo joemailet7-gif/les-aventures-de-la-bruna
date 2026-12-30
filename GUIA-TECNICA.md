@@ -660,3 +660,6 @@ Els reflexos i l’escuma s’obtenen amb traços animats de Canvas. Les fulles 
 
 Si treballes amb fitxers HTML locals diferents i el navegador els assigna desaments separats, usa **Exporta JSON** al fitxer anterior i **Importa JSON** al nou. Els JSON de l’editor anterior conserven els seus ajustos i incorporen els efectes ambientals de sèrie.
 
+
+### Col·locació amb Pointer Events
+`src/placement-drag.ts` centralitza el llindar, captura de punter, fantasma, ressaltat del destí, cancel·lació i supressió del clic posterior. Cada joc registra només els orígens/destins compatibles; el registre elimina el gestor anterior del mateix grup en reutilitzar un panell. Manté accés amb toc/teclat. `placeUnique` manté posicions fixes i intercanvia fitxes ja col·locades; les ranures buides no s'han de comprimir abans de validar.

@@ -1,3 +1,4 @@
+import { placeUnique } from '../src/placement-drag'
 import { RocIdleClock, rocIdlePose } from '../src/roc-idle'
 import { dealField, detectiveSolutions, fieldIds, fieldLevels, jumpDistance, paneFits, readFieldLearning, shoppingValid, suggestedFieldLevel } from '../src/field-games'
 import { factoryBoard } from '../src/field-play'
@@ -2022,7 +2023,7 @@ test('els jocs nous reaccionen i validen sense modificar la partida',()=>{
   const oldWindow=globalThis.window,oldDocument=globalThis.document,oldStorage=memory.get(key)
   globalThis.window={setTimeout:()=>1}
   globalThis.document={baseURI:'https://bruna.test/'}
-  const host={innerHTML:'',onclick:null,isConnected:true,querySelector:()=>null,closest:()=>null}
+  const host={innerHTML:'',onclick:null,isConnected:true,querySelector:()=>null,closest:()=>null,addEventListener:()=>{}}
   const click=(action,value='')=>host.onclick({target:{closest:()=>({dataset:{lab:action,special:action,value}})}})
   try{
     mountGameLab(host,'clock',()=>{});assert.deepEqual([...host.innerHTML.matchAll(/class="clock-num"[^>]*>(\d+)<\/span>/g)].map(m=>Number(m[1])),[1,2,3,4,5,6,7,8,9,10,11,12]);for(let i=0;i<3;i++)click('hour','1');click('check');assert.match(host.innerHTML,/Molt bé/)
@@ -3711,7 +3712,7 @@ test('el jardí té sis variants de solució única i les pistes permeten obrir 
 test('la comprovació incompleta del jardí no consumeix intents; la lupa i els nombres guien el jugador',()=>{
  const oldWindow=globalThis.window,oldDocument=globalThis.document
  globalThis.window={setTimeout:()=>1};globalThis.document={baseURI:'https://bruna.test/'}
- const host={innerHTML:'',onclick:null,isConnected:true,querySelector:()=>null,closest:()=>null}
+ const host={innerHTML:'',onclick:null,isConnected:true,querySelector:()=>null,closest:()=>null,addEventListener:()=>{}}
  const click=(action,value='')=>host.onclick({target:{closest:()=>({dataset:{special:action,value}})}})
  let wrong=0,accepted=[]
  try{
@@ -3744,4 +3745,15 @@ test('una pista addicional a la fila inferior permet deduir cada tauler amb regl
   }while(previous!==[...safe].sort().join(',')+'|'+[...found].sort().join(','))
   assert.equal(safe.size,13);assert.deepEqual([...found].sort(),[...stones].sort())
  }
+})
+
+
+test('col·locar una fitxa conserva les posicions, permet intercanviar i retorna la substituïda',()=>{
+ const base=[-1,-1,-1]
+ assert.deepEqual(placeUnique(base,4,2),[-1,-1,4])
+ assert.deepEqual(base,[-1,-1,-1])
+ assert.deepEqual(placeUnique([3,-1,4],4,0),[4,-1,3])
+ assert.deepEqual(placeUnique([3,-1,4],2,0),[2,-1,4])
+ assert.deepEqual(placeUnique([3,-1,4],4,1),[3,4,-1])
+ assert.deepEqual(placeUnique([3,-1,4],4,7),[3,-1,4])
 })
