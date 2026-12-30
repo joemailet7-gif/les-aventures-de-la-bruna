@@ -1,4 +1,6 @@
 import { decorateRestB } from './rest-b-art'
+import { balanceDial } from './balance-dial'
+import { mineralPotions, mineralPourStream } from './mineral-potions'
 import { mountMemory, mountTrivial, tableAnswer } from './game-table'
 import { prepareStorybook, storybookHeader, storybookFooter } from './storybook-game'
 import { isSpecial, mountSpecial, type AdventureGameOptions } from './game-special'
@@ -34,7 +36,7 @@ export function mountGameLab(host:HTMLElement,id:NewGameId,onExit:()=>void,adven
   let content=''
   if(id==='clock'){
    const [h,m]=clockTargets[round%clockTargets.length], hr=(hour%12)*30+minute*.5, min=minute*6
-   const clockNumbers=Array.from({length:12},(_,i)=>{const number=i+1,angle=number*Math.PI/6;return `<span class="clock-num" aria-hidden="true" style="left:${(50+39*Math.sin(angle)).toFixed(2)}%;top:${(50-39*Math.cos(angle)).toFixed(2)}%">${number}</span>`}).join('')
+   const clockNumbers=Array.from({length:12},(_,i)=>{const number=i+1,angle=number*Math.PI/6;return `<span class="clock-num" aria-hidden="true" style="left:${(50+28.5*Math.sin(angle)).toFixed(2)}%;top:${(50-28.5*Math.cos(angle)).toFixed(2)}%">${number}</span>`}).join('')
 
    const controls=(kind:'hour'|'minute',label:string,value:string,step:number)=>`<div class="clock-stepper" aria-label="${label}"><strong>${label} · ${value}</strong><span>${[-step,step].map(n=>`<button type="button" class="lab-btn" data-lab="${kind}" data-value="${n}" aria-label="${n>0?'Augmenta':'Redueix'} ${kind==='hour'?'l’hora':'els minuts'}">${n>0?'+':'−'}</button>`).join('')}</span></div>`
    content=`<div class="storybook-inset clock-target">Posa el rellotge a les <strong>${h}:${String(m).padStart(2,'0')}</strong>.</div>
@@ -53,7 +55,7 @@ export function mountGameLab(host:HTMLElement,id:NewGameId,onExit:()=>void,adven
    const basket=hidden?'? kg':`${target} kg`
    const reading=total===target?'✨ Equilibrada!':total<target?'Pesa més la cistella':'Pesen més les peces'
    content=`<p class="storybook-inset scale-question">${hidden?'El pes de la cistella és un misteri. Mira quin plat baixa.':`La cistella pesa <strong>${basket}</strong>.`} Equilibra la bàscula amb <strong>exactament ${count} peces</strong>.</p><div class="balance-scene ${scaleChanged?'is-moving':''}" role="img" aria-label="Cistella: ${hidden?'pes desconegut':basket}. ${weights.length} de ${count} peces. ${reading}">
-     <div class="balance-badge">${reading}</div><div class="balance-gauge" style="--gauge-angle:${tilt*3}deg" aria-hidden="true"><i></i><b></b></div><div class="balance-base"></div><div class="balance-column"></div>
+     <div class="balance-badge">${reading}</div><div class="balance-base"></div><div class="balance-column">${balanceDial(previousTilt,tilt)}</div>
      <div class="balance-beam" style="--tilt-before:${previousTilt}deg;--tilt-after:${tilt}deg"><div class="balance-arm"></div><div class="balance-pivot"></div>
        <div class="balance-pan balance-left" style="--pan-before:${-previousTilt}deg;--pan-after:${-tilt}deg"><div class="balance-string"></div><div class="balance-load"><span class="balance-fruit b-scale-rocks" aria-hidden="true"><i></i><i></i></span><b>${basket}</b></div><div class="balance-dish"></div></div>
        <div class="balance-pan balance-right" style="--pan-before:${-previousTilt}deg;--pan-after:${-tilt}deg"><div class="balance-string"></div><div class="balance-load balance-weights">${pieces}</div><div class="balance-dish"></div></div></div>
@@ -62,10 +64,11 @@ export function mountGameLab(host:HTMLElement,id:NewGameId,onExit:()=>void,adven
   }else if(id==='liquid'){
    const {capacity}=liquidPuzzle(round)
    content=`<div class="potion-heading workshop-mission"><div><strong>El taller de pocions</strong><p>Una ampolla per a cada color</p></div><span class="activity-sprite sprite-potion" aria-hidden="true"></span></div><p class="potion-instruction">Tria una ampolla i després una altra per abocar-hi el color de dalt.</p>
-   <div class="potion-workbench" style="--layers:${capacity}"><div class="potion-stars" aria-hidden="true">✦ · ✧ · ✦</div><div class="potion-bottles" data-count="${tubes.length}">${tubes.map((tube,i)=>`<button type="button" class="potion-bottle ${selected===i?'selected':''} ${poured===i?'receiving':''} ${pourSource===i?(poured>i?'pour-right':'pour-left'):''}" data-lab="tube" data-value="${i}" aria-label="Ampolla ${i+1}: ${tube.length?tube.map(x=>liquidColors[x].name).join(', ') + ' de baix a dalt':'buida'}" aria-pressed="${selected===i}"><span class="potion-neck"></span><span class="potion-glass"><span class="potion-liquid">${Array.from({length:capacity},(_,j)=>`<i class="potion-layer ${tube[j]===undefined?'empty':liquidColors[tube[j]].css} ${poured===i&&j===tube.length-1?'arriving':''}"></i>`).join('')}</span>${pourSource===i?`<i class="potion-ghost ${liquidColors[pourColor].css}" style="bottom:${tube.length*100/capacity}%"></i>`:''}<span class="potion-shine"></span></span><span class="potion-label">${i+1}</span></button>`).join('')}</div><div class="potion-shelf"></div></div>
+   ${mineralPotions(tubes,capacity,selected,poured,pourSource,pourColor)}
    <p class="lab-hint">Pots posar colors diferents a la mateixa ampolla si hi queda espai. Després separa’ls: cada ampolla plena ha de tenir un sol color.</p>`
   }
   host.innerHTML=`${storybookHeader(game.icon,game.name,round,adventure)}<section class="storybook-board">${content}</section><p class="storybook-feedback" role="status">${esc(feedback)}</p>${storybookFooter('data-lab',complete,adventure,(id==='liquid'&&!complete?btn('reset','↶ Torna a començar'):'')+(!complete&&id!=='clock'?btn('hint','💡 Pista'):''))}`
+  if(id==='liquid'&&pourSource>=0&&poured>=0)mineralPourStream(host,pourSource,poured,pourColor)
   scaleChanged=false
  }
  function check(skipped=false){

@@ -1,15 +1,16 @@
 import { chapterSize, type NewChapter } from './chapters'
 import type { Progress } from './progress'
+import { arcadeWordIndex } from './word-puzzles'
 
 // Les aventures conserven l'ordre original. La recreativa es queda als reptes més avançats.
 const difficultyOrder:Partial<Record<NewChapter,readonly number[]>>={
   workshop:[0,1,5,2,3,4],
   space:[0,4,2,1,5,3],
-  words:[4,3,0,5,2,1],
   skating:[0,4,1,5,2,3],
 }
 
 export function arcadeChallenge(zone:NewChapter,round:number){
+  if(zone==='words')return arcadeWordIndex(round)
   const size=chapterSize[zone]
   const index=round<size?round:size-2+(round-size)%2
   if(zone==='caves')return round<size?round:index+size*(1+Math.floor((round-size)/2))

@@ -6,7 +6,12 @@ export type Firefly=Point&{height:number;glow:number;angle:number}
 export const fireflyCount=12
 const runeBurstSeconds=2.8
 const flightSeconds=5.6
-const beats=[{seconds:flightSeconds},{seconds:flightSeconds},{seconds:1.25}]
+// In missions with a fourth destination the third transition is a real
+// journey, not the forest's short final fade. Keep it at the same leisurely
+// world-space pace, with extra time for longer routes.
+const missionCruiseSpeed=1.5
+const farewellSeconds=1.25
+const discoveryFarewellSeconds=4.7
 const clamp=(n:number)=>Math.max(0,Math.min(1,n))
 const ease=(n:number)=>n*n*(3-2*n)
 const mix=(a:number,b:number,t:number)=>a+(b-a)*t
@@ -16,7 +21,7 @@ function flightRoute(points:readonly Point[]){
   for(let i=1;i<points.length;i++){
     distance.push(distance[i-1]+Math.hypot(points[i].x-points[i-1].x,points[i].y-points[i-1].y))
   }
-  return (t:number)=>{
+  const at=(t:number)=>{
     const target=t*distance[distance.length-1]
     const i=distance.findIndex((length,index)=>index>0&&length>=target)
     if(i<1)return points[points.length-1]
@@ -24,6 +29,7 @@ function flightRoute(points:readonly Point[]){
     const f=length>0?(target-distance[i-1])/length:0
     return {x:mix(a.x,b.x,f),y:mix(a.y,b.y,f)}
   }
+  return {at,length:distance[distance.length-1]}
 }
 
 function orbit(center:OrbitPoint,i:number,time:number):Firefly{
@@ -41,10 +47,16 @@ function orbit(center:OrbitPoint,i:number,time:number):Firefly{
 export class StoneFireflies{
   private sequence:TransformationSequence<{seconds:number}>
   private done?:()=>void
-  private route:((t:number)=>Point)[]
+  private route:ReturnType<typeof flightRoute>[]
+  private readonly phases:readonly {seconds:number}[]
   constructor(private stones:readonly OrbitPoint[],paths:readonly (readonly Point[])[],completed:number,private discovery=false){
-    this.sequence=new TransformationSequence(discovery?[...beats.slice(0,2),{seconds:4.7}]:beats,completed)
-    this.route=paths.map((path,index)=>flightRoute([stones[index],...path,stones[index+1]]))
+    this.route=paths.slice(0,Math.max(0,stones.length-1)).map((path,index)=>flightRoute([stones[index],...path,stones[index+1]]))
+    this.phases=Array.from({length:Math.max(3,stones.length)},(_,i)=>({
+      seconds:i<stones.length-1
+        ? (stones.length>3?Math.max(flightSeconds,(this.route[i]?.length??0)/missionCruiseSpeed):flightSeconds)
+        : discovery?discoveryFarewellSeconds:farewellSeconds,
+    }))
+    this.sequence=new TransformationSequence(this.phases,completed)
   }
 
   update(completed:number,dt:number,reduced:boolean){
@@ -59,7 +71,7 @@ export class StoneFireflies{
 
   burst(index:number){
     const amount=this.sequence.amounts[index]
-    return index<2?clamp(amount*flightSeconds/runeBurstSeconds):amount
+    return index<this.stones.length-1?clamp(amount*this.phases[index].seconds/runeBurstSeconds):amount
   }
 
   swarm(time:number,discovered=0):Firefly[]{
@@ -86,7 +98,7 @@ export class StoneFireflies{
       }
       const end=orbit(this.stones[active],i,time)
       const travel=ease(clamp((phase-.055-order*.133)/.80))
-      const along=this.route[active-1](travel)
+      const along=this.route[active-1].at(travel)
       const air=Math.sin(travel*Math.PI)
       return {
         x:along.x+mix(start.x-this.stones[active-1].x,end.x-this.stones[active].x,travel)+air*Math.sin(time*5+i)*.18,

@@ -9,6 +9,7 @@ export type GameScreen=Exclude<NewChapter,'orchard'>
 export type GameAssignments=Record<GameScreen,string>
 export const editableScreens=regionIds.filter((id):id is GameScreen=>id!=='orchard')
 const assignmentKey='aventures-bruna-jocs-v1'
+const assignmentRevisionKey='aventures-bruna-jocs-revisio-v2'
 const nativeGames={
   shapes:{chapter:'workshop'}, measure:{chapter:'football'}, words:{chapter:'words'},
   music:{chapter:'festival'}, cones:{chapter:'hockey'}, money:{chapter:'market'},
@@ -22,7 +23,7 @@ export const gameCard=(id:string)=>gameCards.find(game=>game.id===id)
 export const canMoveGame=(id:string)=>isNewGame(id)||Object.hasOwn(nativeGames,id)
 const defaults:GameAssignments={
   ...adventureSpecial,
-  workshop:'shapes',football:'measure',words:'words',festival:'music',hockey:'cones',
+  workshop:'shapes',football:'measure',words:'words',skating:'music',hockey:'cones',
 } as GameAssignments
 export function readGameAssignments():GameAssignments{
   try {
@@ -30,7 +31,14 @@ export function readGameAssignments():GameAssignments{
     if(!saved)return {...defaults}
     const values=editableScreens.map(screen=>saved[screen])
     if(!values.every((id):id is string=>typeof id==='string'&&canMoveGame(id))||new Set(values).size!==editableScreens.length)return {...defaults}
-    return {...defaults,...Object.fromEntries(editableScreens.map(screen=>[screen,saved[screen]]))}
+    const result={...defaults,...Object.fromEntries(editableScreens.map(screen=>[screen,saved[screen]]))}
+    // The former three default assignments are migrated together, without losing
+    // other screen customisations. Explicitly moved clock/music/directions stay put.
+    if(!localStorage.getItem(assignmentRevisionKey)&&result.mountain==='directions'&&result.skating==='clock'&&result.festival==='music'){
+      result.mountain='clock';result.skating='music';result.festival='directions'
+      try{localStorage.setItem(assignmentKey,JSON.stringify(result));localStorage.setItem(assignmentRevisionKey,'1')}catch{}
+    }
+    return result
   }catch{return {...defaults}}
 }
 export function moveGame(assignments:GameAssignments,game:string,target:GameScreen):GameAssignments{
@@ -41,7 +49,7 @@ export function moveGame(assignments:GameAssignments,game:string,target:GameScre
   return next
 }
 export function saveGameAssignments(assignments:GameAssignments){
-  try{localStorage.setItem(assignmentKey,JSON.stringify(assignments));return true}catch{return false}
+  try{localStorage.setItem(assignmentKey,JSON.stringify(assignments));localStorage.setItem(assignmentRevisionKey,'1');return true}catch{return false}
 }
 export const passageGame='trivial'
 export function assignedGame(region:NewChapter){

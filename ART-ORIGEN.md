@@ -442,3 +442,6 @@ El sòl, el pont, el rierol, l’arc d’arrels i els fanalets són geometria or
 ## Les aventures d’en Roc i la Gla
 
 La Bruna, en Roc i la Gla reutilitzen els models GLB originals del projecte. Els roures, els terrenys estratificats, la cistella, les peces del rierol i les construccions de fusta s’han creat amb geometria original en Three.js. Els clips dels animals s’han programat sobre els nodes dels GLB originals mitjançant AnimationMixer. Les captures provenen de partides obertes al navegador.
+
+### 30/12/2026 — Verdures pintades del Sudoku
+- `public/illustrat/sudoku-{pastanaga,tomaquet,enciam,alberginia}.webp`: il·lustracions originals generades amb OpenAI ImageGen, una làmina transparent 2×2, retallada en quatre sprites RGBA de 288×288 mantenint proporcions i transparència. Estil gouache/aquarel·la botànica, per al tauler, el selector i el bancal acabat. No són fotos d’una font externa ni emojis. Es mantenen intactes els recursos de verdures de la resta del joc.

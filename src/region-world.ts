@@ -30,6 +30,7 @@ import { companionImage, rocPortrait } from './companion-images'
 import { strideDuration } from './art-motion'
 import { explorerSprite } from './bruna-appearance'
 import { asset } from './assets'
+import { monitorSceneImages } from './scene-image-recovery'
 import { chapterSize, type NewChapter } from './chapters'
 import { regions } from './regions'
 import { equipmentSites, paintFootballGrass, ballInTree, brunaAtTree, marcAtTree, footballCamera, footballRescueFrame, paintRescueBranch, drawSections, drawCarried, deliveryFrame, joint, between, atSection, catchPoint } from './football-scene'
@@ -272,6 +273,10 @@ export class RegionWorld {
     this.canvas.setAttribute('role','img')
     host.append(this.canvas)
     const signal=this.input.signal
+    // A failed landscape used to leave only the background hills and characters.
+    // Retry the primary composition and the mountain's key objects in place.
+    monitorSceneImages(host,[this.art,...[this.mountainBoot,this.mountainShop,this.climbingWall]
+      .filter((image):image is HTMLImageElement=>!!image)],signal)
     const stops=[this.station(0),this.station(1),this.station(2)].map(([x,y])=>({x,y}))
     const [exitX,exitY]=this.exit()
     if(this.valleyLanterns||this.renovatedFootball)stops.push({x:exitX,y:exitY})

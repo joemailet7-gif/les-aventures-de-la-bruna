@@ -7,7 +7,9 @@ export type SpecialId=typeof specialIds[number]
 export const isSpecial=(id:string):id is SpecialId=>specialIds.includes(id as SpecialId)
 const landmarks=[['🔑','la clau'],['🏕️','el refugi'],['🔔','la campana']] as const
 const compassLabels={N:'nord',E:'est',S:'sud',O:'oest'} as const
-export const mineBoards=[{mines:[1,6,12],clues:[0,2,4,5,10]},{mines:[2,7,8],clues:[0,3,4,6]},{mines:[3,4,9],clues:[2,5,6,7,8]}] as const
+// Cada tauler té ara un únic nombre segur addicional a la fila inferior.
+// El 0 del tercer tauler permet iniciar tota la deducció amb regles locals senzilles.
+export const mineBoards=[{mines:[1,6,12],clues:[0,2,4,5,10,13]},{mines:[2,7,8],clues:[0,3,4,6,12]},{mines:[3,4,9],clues:[2,5,6,7,8,15]}] as const
 export const mineNeighbors=(i:number)=>Array.from({length:16},(_,j)=>j).filter(j=>j!==i&&Math.abs(i%4-j%4)<=1&&Math.abs(Math.floor(i/4)-Math.floor(j/4))<=1)
 const towerPuzzles=[
  {symbols:['🌙','⭐','☀️','☁️'],clues:['La lluna és al pis més alt.','L’estrella és just sobre el sol.','El núvol és just sota el sol.']},
@@ -40,11 +42,47 @@ const esc=(s:string)=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAl
 
 export type AdventureGameOptions={round:number;arcadeRound?:number;kind?:'arcade';onCorrect:(answer:string,skipped?:boolean)=>boolean;onWrong:()=>void}
 export type AdventureSpecialId='count'|'blocks'|'directions'|'number-train'|'rescue-plan'|'maze'
-const mineBoard=(round:number)=>{
+export const mineBoard=(round:number)=>{
  const b=mineBoards[round%mineBoards.length]
  if(Math.floor(round/mineBoards.length)%2===0)return b
  const flip=(i:number)=>Math.floor(i/4)*4+3-i%4
  return {mines:b.mines.map(flip),clues:b.clues.map(flip)}
+}
+type MineClue={index:number;count:number}
+export function mineVisibleClues(round:number,revealed:readonly number[]):MineClue[]{
+ const {mines}=mineBoard(round)
+ return revealed.map(index=>({index,count:mineNeighbors(index).filter(n=>(mines as readonly number[]).includes(n)).length}))
+}
+const mineNeighborTable=Array.from({length:16},(_,i)=>mineNeighbors(i))
+const candidateMines:number[][]=[]
+for(let a=0;a<16;a++)for(let b=a+1;b<16;b++)for(let c=b+1;c<16;c++)candidateMines.push([a,b,c])
+/** Dedueix només a partir dels nombres visibles i el total de tres pedres, mai de la solució amagada. */
+export function mineSolutions(clues:readonly MineClue[]){
+ return candidateMines.filter(stones=>clues.every(({index,count})=>!stones.includes(index)&&mineNeighborTable[index].filter(n=>stones.includes(n)).length===count))
+}
+export type MineHint={target?:number;focus?:number;mode?:'open'|'flag';message:string}
+const bottomFirst=(a:number,b:number)=>Math.floor(b/4)-Math.floor(a/4)||a%4-b%4
+export function mineDeduction(clues:readonly MineClue[],flags:readonly number[]):MineHint{
+ const solutions=mineSolutions(clues)
+ if(!solutions.length)return {message:'Revisa els nombres del jardí abans de continuar.'}
+ const safe=(i:number)=>solutions.every(solution=>!solution.includes(i))
+ const certainStone=(i:number)=>solutions.every(solution=>solution.includes(i))
+ const wrong=flags.find(safe)
+ if(wrong!==undefined){
+  const contradiction=clues.find(({index,count})=>mineNeighbors(index).includes(wrong)&&mineNeighbors(index).filter(i=>flags.includes(i)).length>count)
+  return {target:wrong,focus:contradiction?.index,mode:'flag',message:contradiction?'Aquest nombre té massa banderetes. Treu la ressaltada.':'Aquesta bandera no encaixa amb les pistes. Treu-la tocant-la.'}
+ }
+ if(flags.length===3&&solutions.some(solution=>flags.every(i=>solution.includes(i))))return {message:'Les tres banderetes encaixen amb les pistes. Prem Comprova.'}
+ const hiddenSafe=Array.from({length:16},(_,i)=>i).filter(i=>safe(i)&&!clues.some(c=>c.index===i)&&!flags.includes(i)).sort(bottomFirst)
+ // Primer, una regla senzilla que l’infant també pot comprovar: el zero o un nombre que ja té totes les pedres marcades.
+ const simple=hiddenSafe.map(target=>({target,clue:clues.find(({index,count})=>mineNeighbors(index).includes(target)&&mineNeighbors(index).filter(i=>flags.includes(i)&&certainStone(i)).length===count)})).find(c=>c.clue)
+ if(simple&&simple.clue){
+  const {index,count}=simple.clue
+  return {target:simple.target,focus:index,mode:'open',message:count===0?'El 0 no té cap pedra al voltant. Obre la flor ressaltada.':`El ${count} ja té ${count===1?'la seva pedra marcada':'les seves pedres marcades'}. Obre la flor ressaltada.`}
+ }
+ const target=hiddenSafe[0]
+ if(target!==undefined)return {target,mode:'open',message:'Els nombres ens asseguren que aquesta flor és segura. Obre-la amb la lupa.'}
+ return {message:'Ja no queden flors segures amagades. Marca les tres pedres amb la bandera.'}
 }
 export function specialAnswer(id:AdventureSpecialId,round:number,value:string){
  if(id==='blocks')return value==='0,1,2,3'
@@ -67,6 +105,7 @@ export function mountSpecial(host:HTMLElement,id:SpecialId,onExit:()=>void,adven
  prepareStorybook(host,id)
  decorateRestB(host)
  let round=adventure?.round??0,mineRevealed:number[]=[...mineBoards[0].clues],mineFlags:number[]=[],mineMode:'open'|'flag'='flag',assignments:number[]=Array(fireflies[round%fireflies.length].count).fill(-1),lamp=0,guess=0,train:number[]=[],slots:number[]=Array(4).fill(-1),selected=-1,feedback='',complete=false
+ let mineFocus:number|undefined,mineHintTarget:number|undefined
  let heading=compassBoard(round), trail=[compassStart(heading)], route=''
  let timer:number|undefined,ignoreClick=false
  let stepDrag:{id:number;pointer:number;x:number;y:number;source:HTMLElement;ghost?:HTMLElement;target?:HTMLElement}|undefined
@@ -79,7 +118,7 @@ export function mountSpecial(host:HTMLElement,id:SpecialId,onExit:()=>void,adven
   source.classList.remove('step-drag-source')
   if(source.hasPointerCapture(pointer))source.releasePointerCapture(pointer)
  }
- const reset=()=>{heading=compassBoard(round);trail=[compassStart(heading)];route='';mineRevealed=[...mineBoard(round).clues];mineFlags=[];mineMode='flag';assignments=Array(fireflies[round%fireflies.length].count).fill(-1);lamp=0;guess=0;train=[];slots=Array(4).fill(-1);selected=-1;feedback='';complete=false}
+ const reset=()=>{heading=compassBoard(round);trail=[compassStart(heading)];route='';mineRevealed=[...mineBoard(round).clues];mineFlags=[];mineMode='flag';mineFocus=undefined;mineHintTarget=undefined;assignments=Array(fireflies[round%fireflies.length].count).fill(-1);lamp=0;guess=0;train=[];slots=Array(4).fill(-1);selected=-1;feedback='';complete=false}
  const btn=(action:string,label:string,value='')=>`<button type="button" class="lab-btn" data-special="${action}" data-value="${value}">${label}</button>`
  const place=(item:number,slot:number)=>{if(complete||!Number.isInteger(item)||item<0||item>3||!Number.isInteger(slot)||slot<0||slot>3)return;const from=slots.indexOf(item);if(from>=0)slots[from]=slots[slot];slots[slot]=item;selected=-1;feedback='';draw()}
  const returnToTray=(item:number)=>{const from=slots.indexOf(item);if(from>=0)slots[from]=-1;selected=-1;feedback='';draw()}
@@ -108,11 +147,12 @@ export function mountSpecial(host:HTMLElement,id:SpecialId,onExit:()=>void,adven
    <div class="expedition-tools"><button type="button" class="lab-btn" data-special="undo-move" ${route.length&&!complete?'':'disabled'}>↶ Desfés</button>${btn('reset','Reinicia')}</div>`
   }else if(id==='maze'){
    const board=mineBoard(round)
-   const cells=Array.from({length:16},(_,i)=>{const revealed=mineRevealed.includes(i),flag=mineFlags.includes(i),n=mineNeighbors(i).filter(x=>(board.mines as readonly number[]).includes(x)).length;return `<button type="button" class="clue-cell ${revealed?'revealed':'hidden'} ${flag?'flagged':''}" data-special="mine-cell" data-value="${i}" aria-label="Casella ${Math.floor(i/4)+1}, ${i%4+1}: ${revealed?`${n} pedres al voltant`:flag?'marcada com a pedra':'amagada'}">${revealed?(n||'·'):flag?'🚩':'✿'}</button>`}).join('')
+   const surroundings=mineFocus===undefined?[]:mineNeighbors(mineFocus)
+   const cells=Array.from({length:16},(_,i)=>{const revealed=mineRevealed.includes(i),flag=mineFlags.includes(i),n=mineNeighbors(i).filter(x=>(board.mines as readonly number[]).includes(x)).length,highlight=mineHintTarget===i;return `<button type="button" class="clue-cell ${revealed?'revealed':'hidden'} ${flag?'flagged':''}${mineFocus===i?' mine-focus':''}${surroundings.includes(i)?' mine-neighbor':''}${highlight?(flag?' mine-hint-remove':' mine-hint-safe'):''}" data-special="mine-cell" data-value="${i}" aria-label="Casella ${Math.floor(i/4)+1}, ${i%4+1}: ${revealed?`${n} ${n===1?'pedra':'pedres'} al voltant`:flag?'marcada com a pedra':'flor amagada'}${highlight?(flag?', pista: treu la bandera':', pista: flor segura'):''}">${revealed?n:flag?'🚩':'✿'}</button>`}).join('')
 
    content=`<div class="storybook-steps" aria-label="Tauler ${round%3+1} de 3">${[0,1,2].map(i=>`<span class="${i===round%3?'current':''}">${i+1}</span>`).join('')}</div>
-    <div class="storybook-inset mine-mission"><div><strong>Missió de deducció</strong><p>Hi ha <b>3 pedres màgiques</b> amagades. Cada nombre indica les del voltant, també en diagonal.</p></div><span class="mine-stone storybook-sprite sprite-stone" aria-hidden="true"></span></div>
-    <div class="mine-tools">${(['flag','open'] as const).map(mode=>`<button type="button" class="lab-btn" data-special="mine-mode" data-value="${mode}" aria-pressed="${mineMode===mode}"><span aria-hidden="true">${mode==='flag'?'🚩':'🔎'}</span>${mode==='flag'?'Marca una pedra':'Descobreix una pista'}</button>`).join('')}</div>
+    <div class="storybook-inset mine-mission"><div><strong>Troba les 3 pedres màgiques</strong><p>Cada nombre compta les pedres veïnes, també en diagonal. Toca’l per veure-les. Obre flors segures amb la lupa.</p></div><span class="mine-stone storybook-sprite sprite-stone" aria-hidden="true"></span></div>
+    <div class="mine-tools">${(['flag','open'] as const).map(mode=>`<button type="button" class="lab-btn" data-special="mine-mode" data-value="${mode}" aria-pressed="${mineMode===mode}"><span aria-hidden="true">${mode==='flag'?'🚩':'🔎'}</span>${mode==='flag'?'Marca pedra':'Obre una flor'}</button>`).join('')}</div>
     <div class="mine-stage"><div class="mine-board" role="group" aria-label="Jardí de pistes, quatre files i quatre columnes">${cells}</div></div>
     <div class="mine-status"><strong>🚩 Marcades: ${mineFlags.length} / 3</strong>${adventure?'':'<span>Sense perdre vides</span>'}<button class="lab-btn" type="button" data-special="reset" aria-label="Torna a començar">↶</button></div>`
   }else if(id==='count'){
@@ -150,9 +190,10 @@ export function mountSpecial(host:HTMLElement,id:SpecialId,onExit:()=>void,adven
   host.innerHTML=`<div class="lab-header"><span>${names[id][0]}</span><div><small>${adventure?.kind==='arcade'?'RECREATIVA · RONDA '+((adventure.arcadeRound??0)+1):adventure?`PARADA ${Math.floor(round/2)+1} · REPTE ${round%2+1} DE 2`:`ESPAI DE PROVES · ${round+1}`}</small><h2 id="panel-title">${names[id][1]}</h2></div></div><section class="lab-board">${content}</section><p class="lab-feedback" role="status" aria-live="polite">${esc(feedback)}</p><div class="lab-actions">${btn('exit',adventure?.kind==='arcade'?'← Torna als jocs':adventure?'← Torna al camí':'← Tots els jocs')}${complete?'':labAnswerSeal('data-special')}${adventure?'':btn('next','Un altre repte →')}</div>${complete?'':trialSkipButton('data-special')}`
  }
  function check(skipped=false){
+  if(id==='maze'&&!skipped&&mineFlags.length!==3){feedback=mineFlags.length===2?'Encara falta una bandera. Obre una flor segura amb la lupa si et cal una pista.':`Et falten ${3-mineFlags.length} banderetes. Obre flors segures o demana una pista.`;draw();return}
   let ok=false,hint=''
   if(id==='directions'){ok=compassAnswer(round,route);hint='Passa pels llocs marcats en ordre i acaba al cofre. Pots desfer les passes.'}
-  else if(id==='maze'){const board=mineBoard(round);ok=mineFlags.length===3&&mineFlags.every(i=>(board.mines as readonly number[]).includes(i));hint='Mira els nombres: compta les caselles del voltant, incloses les diagonals.'}
+  else if(id==='maze'){const board=mineBoard(round);ok=mineFlags.length===3&&mineFlags.every(i=>(board.mines as readonly number[]).includes(i));hint='Alguna bandera no encaixa amb els nombres. Toca Pista si et cal ajuda.'}
   else if(id==='count'){const r=fireflies[round%fireflies.length],counts=Array.from({length:r.lamps},(_,i)=>assignments.filter(x=>x===i).length);ok=assignments.every(x=>x>=0)&&counts.every(n=>n===r.count/r.lamps)&&guess===r.count/r.lamps;hint='Reparteix totes les cuques a parts iguals i compta les d’un fanalet.'}
   else if(id==='blocks'){ok=slots.every((n,i)=>n===i);hint='Comença identificant la peça que ha d’anar al pis més alt.'}
   else if(id==='number-train'){const r=trainRounds[round%trainRounds.length];ok=train.length===r.cars&&train.reduce((a,b)=>a+b,0)===r.target;hint='Compta els blocs de cada vagó i comprova també quants vagons hi ha.'}
@@ -171,6 +212,7 @@ export function mountSpecial(host:HTMLElement,id:SpecialId,onExit:()=>void,adven
   if(action==='next'){if(timer)clearTimeout(timer);round++;reset();draw();host.scrollTop=0;return}
   if(action==='reset'){reset();draw();return}
   if(action==='hint'){
+   if(id==='maze'){const hint=mineDeduction(mineVisibleClues(round,mineRevealed),mineFlags);mineFocus=hint.focus;mineHintTarget=hint.target;if(hint.mode)mineMode=hint.mode;feedback=hint.message;draw();return}
    feedback=({maze:'Compta les caselles veïnes, també en diagonal. Marca exactament tres pedres.',count:'Tria un fanalet i reparteix el mateix nombre a cadascun.',blocks:'Llegeix les pistes: comença pel pis més alt.', 'rescue-plan':'Quin pas s’ha de fer abans del següent?', 'number-train':'Suma els blocs i vigila el nombre de vagons.', directions:'La punta vermella de la brúixola indica el nord. Visita les parades en ordre.'} as const)[id]
    draw();return
   }
@@ -192,14 +234,19 @@ export function mountSpecial(host:HTMLElement,id:SpecialId,onExit:()=>void,adven
    }
   }
   if(action==='undo-move'&&route.length){trail.pop();route=route.slice(0,-1)}
-  if(action==='mine-mode')mineMode=value==='open'?'open':'flag'
+  if(action==='mine-mode'){mineMode=value==='open'?'open':'flag';mineFocus=undefined;mineHintTarget=undefined}
   if(action==='mine-cell'){
    const n=Number(value),board=mineBoard(round)
-   if(Number.isInteger(n)&&n>=0&&n<16&&!mineRevealed.includes(n)){
-    if(mineMode==='flag'){if(mineFlags.includes(n))mineFlags=mineFlags.filter(i=>i!==n);else if(mineFlags.length<3)mineFlags.push(n);else feedback='Ja has posat tres banderetes. Toca’n una per canviar-la.'}
+   if(Number.isInteger(n)&&n>=0&&n<16){
+    mineFocus=undefined;mineHintTarget=undefined
+    if(mineRevealed.includes(n)){
+     mineFocus=n
+     const count=mineVisibleClues(round,[n])[0].count
+     feedback=count===0?'El 0 no té pedres a les caselles ressaltades.':`El ${count} compta ${count===1?'una pedra':`${count} pedres`} entre les caselles ressaltades.`
+    }else if(mineMode==='flag'){if(mineFlags.includes(n))mineFlags=mineFlags.filter(i=>i!==n);else if(mineFlags.length<3)mineFlags.push(n);else feedback='Ja has posat tres banderetes. Toca’n una per canviar-la.'}
     else if(mineFlags.includes(n))feedback='Treu la bandereta abans de descobrir la casella.'
-    else if((board.mines as readonly number[]).includes(n))feedback='Aquí hi ha una pedra! No passa res: marca-la amb una bandereta.'
-    else mineRevealed.push(n)
+    else if((board.mines as readonly number[]).includes(n))feedback='Has trobat una pedra! No passa res: marca-la amb una bandereta.'
+    else{mineRevealed.push(n);mineFocus=n;const count=mineVisibleClues(round,[n])[0].count;feedback=count===0?'Pista nova: 0. No hi ha cap pedra al voltant.':`Pista nova: ${count} ${count===1?'pedra al voltant':'pedres al voltant'}.`}
    }
   }
   if(action==='select-lamp'){const n=Number(value);if(n>=0&&n<fireflies[round%fireflies.length].lamps)lamp=n}
@@ -211,7 +258,7 @@ export function mountSpecial(host:HTMLElement,id:SpecialId,onExit:()=>void,adven
   if(action==='step-card')selected=Number(value)
   if(action==='step-slot'){const n=Number(value);if(n>=0&&n<4){if(selected>=0){if(slots[n]===selected)selected=-1;else{place(selected,n);return}}else if(slots[n]>=0)selected=slots[n]}}
   if(action==='step-return'){if(selected>=0)returnToTray(selected);return}
-  if(action==='check'||action==='skip'){check(action==='skip');return}
+  if(action==='check'||action==='skip'){mineFocus=undefined;mineHintTarget=undefined;check(action==='skip');return}
   draw()
  }
  const dragItem=(target:EventTarget|null)=>{

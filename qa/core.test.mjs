@@ -31,7 +31,7 @@ import { serpentShopDoor, serpentWalkable, serpentWalkPath, parkObjects } from '
 import { serpentPathCones } from '../src/serpent-path-cones'
 import { foregroundFor, foregroundDepth } from '../src/regional-foreground'
 import { paintRegionalAmbient } from '../src/regional-ambient'
-import { mineBoards, mineNeighbors } from '../src/game-special'
+import { mineBoards, mineNeighbors, mineBoard, mineVisibleClues, mineSolutions, mineDeduction } from '../src/game-special'
 import { boards, compassAnswer, compassMove, compassScreenIndex, compassStart, compassSteps } from '../src/compass-game'
 import { scaleAnswer, scalePuzzles } from '../src/scale-game'
 import { specialAnswer } from '../src/game-special'
@@ -52,7 +52,7 @@ import { shareCount, shareCounts, shareMatches } from '../src/cave-share'
 import { gardenPattern, patternAnswer } from '../src/garden-pattern'
 import { musicNotes, musicPattern, musicAnswer, musicPage } from '../src/cave-music'
 import { mazeRows, mazeStart, mazeGoal, mazeStep, mazeLayouts, mazeLayout, mazeNext } from '../src/cave-maze'
-import { wordPuzzles, wordLetters, wordValue } from '../src/word-puzzles'
+import { wordPuzzles, wordLetters, wordValue, practiceWordIndex, nextPracticeWord, arcadeWordIndex } from '../src/word-puzzles'
 import { skatingWord, skatingWordLetters, skatingWordValue, skatingDanceAnswer } from '../src/skating-puzzles'
 import { customWords, customWordLetters, customWordValue, trialPatternAnswer } from '../src/trial-serpent-puzzles'
 import { newAdventures } from "../src/new-adventures"
@@ -572,6 +572,32 @@ test('en activar la pedra, les cuques agafen el revolt del camí i arriben a la 
   assert.equal(swarm.burst(0),1)
   swarm.update(1,2.8,false)
   assert.deepEqual(swarm.swarm(5.6),makeSwarm(1).swarm(5.6))
+})
+
+test('les cuques dels molins i les missions amb sortida no acceleren l’última travessa',()=>{
+  const stones=[...fireflyStones,{x:10,y:-5}]
+  const paths=[[{x:2,y:1}],[{x:5,y:-3}],[{x:7,y:-7}]]
+  const make=(progress=2,discovery=false)=>new StoneFireflies(stones,paths,progress,discovery)
+  for(const discovery of [false,true]){
+    const swarm=make(2,discovery)
+    const duration=5.6 // six-unit route, with the old third-leg regression at 1.25 s
+    const before=swarm.swarm(0)
+    swarm.update(3,0,false)
+    assert.deepEqual(swarm.swarm(0),before)
+    swarm.update(3,1.25,false)
+    assert.ok(swarm.swarm(1.25).every(bug=>bug.x<7),'third leg still travelling after the old timeout')
+    swarm.update(3,1.55,false)
+    assert.ok(swarm.swarm(2.8).every(bug=>bug.x>4.5&&bug.x<9),'third leg along the authored route')
+    swarm.update(3,duration-2.8,false)
+    assert.deepEqual(swarm.swarm(duration),make(3,discovery).swarm(duration))
+    const reduced=make(2,discovery)
+    reduced.update(3,0,true)
+    assert.deepEqual(reduced.swarm(0),make(3,discovery).swarm(0))
+  }
+  const long=[{x:0,y:0},{x:1,y:0},{x:2,y:0},{x:22,y:0}]
+  const swarm=new StoneFireflies(long,[[],[],[]],2)
+  swarm.update(3,5.6,false)
+  assert.ok(swarm.swarm(5.6).every(bug=>bug.x<15),'longer routes get longer time rather than faster speed')
 })
 
 test('el moviment reduït col·loca les cuques a la nova pedra immediatament',()=>{
@@ -1148,7 +1174,7 @@ test('el banc recull totes les activitats i identifica les variants de la partid
   const sections=questionBank(3)
   assert.equal(sections.length,33)
   assert.equal(sections.reduce((n,section)=>n+section.questions.length,0),
-    challengeCount+basketRounds.length+sudokuCount+168+27+Object.values(chapterSize).reduce((n,count)=>n+count,0))
+    challengeCount+basketRounds.length+sudokuCount+168+27+Object.values(chapterSize).reduce((n,count)=>n+count,0)+wordPuzzles.length-chapterSize.words)
   for(const section of sections)for(const question of section.questions){
     if(question.entries){
       assert.match(question.entries[0].label,/Variant 4 \(partida actual\)/)
@@ -1636,7 +1662,7 @@ test('els nous reptes de muntanya proposen solucions diferents i coherents',()=>
 test('les fitxes de paraules conserven les lletres repetides i validen una sola resposta',()=>{
   for(let i=0;i<wordPuzzles.length;i++){
     const letters=wordLetters(i),target=wordPuzzles[i].word
-    const tokens='parts' in wordPuzzles[i]?[...wordPuzzles[i].parts]:[...target]
+    const tokens=wordPuzzles[i].parts?[...wordPuzzles[i].parts]:[...target]
     assert.deepEqual([...letters].sort(),[...tokens].sort())
     const used=new Set()
     const picks=tokens.map(letter=>{const id=letters.findIndex((item,n)=>item===letter&&!used.has(n));used.add(id);return id})
@@ -1685,7 +1711,7 @@ test('els nous problemes de mercat tenen combinacions disponibles',()=>{
 
 
 test('la majoria de reptes de llengua ordenen lletres i l’estrella es construeix lletra a lletra',()=>{
-  assert.equal(wordPuzzles.filter(p=>!('parts' in p)).length,5)
+  assert.equal(wordPuzzles.slice(0,6).filter(p=>!p.parts).length,5)
   assert.equal(wordPuzzles[5].word,'ESTRELLA')
   assert.equal(wordLetters(5).length,8)
   assert.deepEqual([...wordLetters(5)].sort(),[...'ESTRELLA'].sort())
@@ -1805,7 +1831,7 @@ test('les sis proves de cuques i de torre validen el resultat i desen una sola v
 test('els jocs assignats de cada aventura validen sis reptes i mantenen els premis',()=>{
  const flags=['1,6,12','2,7,8','3,4,9','2,5,15','1,4,11','0,7,10']
  const solutions={
-  mountain:['NNENEE','ENENNE','NNEENNEEOSSSSE','NENNOEEEESNOOSSS','NNNNSEESSNNNEESSOSSE','EESSOOSSNNEENEEOOSSESE'],
+  festival:['NNENEE','ENENNE','NNEENNEEOSSSSE','NENNOEEEESNOOSSS','NNNNSEESSNNNEESSOSSE','EESSOOSSNNEENEEOOSSESE'],
   space:['1,4,5','3,4,5','4,5','2,3,4,5','2,5','1,3,4,5'],
   trial:Array(6).fill('0,1,2,3'),serpent:flags,
   market:['1,3,7','1,5,8','1,4,6,8','2,5,6,9','2,7,9','2,6,8,9'],
@@ -1813,7 +1839,7 @@ test('els jocs assignats de cada aventura validen sis reptes i mantenen els prem
    const {capacity,tubes}=liquidPuzzle(i),colors=[...new Set(tubes.flat())]
    return JSON.stringify([...colors.map(color=>Array(capacity).fill(color)),...Array.from({length:tubes.length-colors.length},()=>[])])
   }),
-  skating:['3|0','7|30','10|15','4|45','9|0','11|30'],
+  mountain:['3|0','7|30','10|15','4|45','9|0','11|30'],
  }
  for(const [stage,answers] of Object.entries(solutions)){
   const save=new Save(testProgress(stage,false,{variant:0,muted:true}))
@@ -1920,9 +1946,9 @@ test('la recreativa del joc assignat paga una vegada i valida abans de premiar',
 })
 
 test('les recreatives del metre, les paraules, les formes i els cons no avancen l’aventura',()=>{
- for(const stage of ['workshop','football','words','festival','hockey']){
+ for(const stage of ['workshop','football','words','skating','hockey']){
   const save=new Save(testProgress(stage,false,{variant:0,muted:true})),before=stats(save.current).coins
-  const answers={workshop:['triangle',45],football:[footballRound(0,0).answer,0],words:[wordPuzzles[arcadeChallenge('words',0)].word,0],festival:[musicAnswer(0),0],hockey:[coneAnswer(0,0),0]}
+  const answers={workshop:['triangle',45],football:[footballRound(0,0).answer,0],words:[wordPuzzles[arcadeChallenge('words',0)].word,0],skating:[musicAnswer(0),0],hockey:[coneAnswer(0,0),0]}
   const [answer,angle]=answers[stage]
   assert.equal(save.beginArcade(stage,0,0),true)
   assert.equal(save.finishNativeArcade(stage,0,'invàlid'),false)
@@ -2028,7 +2054,7 @@ test('els jocs nous reaccionen i validen sense modificar la partida',()=>{
     mountGameLab(host,'number-train',()=>{});for(const n of [2,3,5])click('train-add',String(n));click('train-remove','1');assert.ok(host.innerHTML.includes('Vagons: <strong>2 / 3'));click('train-add','3');click('check');assert.match(host.innerHTML,/Molt bé/);click('next');for(const n of [3,4,5])click('train-add',String(n));click('check');assert.match(host.innerHTML,/Molt bé/);click('next');for(const n of [4,5])click('train-add',String(n));click('check');assert.match(host.innerHTML,/Molt bé/);click('next');for(const n of [2,3,4,5])click('train-add',String(n));click('check');assert.match(host.innerHTML,/Molt bé/);
     mountGameLab(host,'rescue-plan',()=>{});assert.doesNotMatch(host.innerHTML,/Deixa-hi un pas/);host.ondrop({target:{closest:()=>({dataset:{value:'0'}})},dataTransfer:{getData:()=>'0'},preventDefault:()=>{}});for(let i=1;i<4;i++){click('step-card',String(i));click('step-slot',String(i))}click('step-slot','0');click('step-slot','1');click('check');assert.match(host.innerHTML,/Gairebé/);click('step-slot','0');click('step-slot','1');host.ondrop({target:{closest:()=>({dataset:{value:'2'}})},dataTransfer:{getData:()=>'0'},preventDefault:()=>{}});click('check');assert.match(host.innerHTML,/Gairebé/);host.ondrop({target:{closest:()=>({dataset:{value:'0'}})},dataTransfer:{getData:()=>'0'},preventDefault:()=>{}});click('check');assert.match(host.innerHTML,/Molt bé/)
     mountGameLab(host,'liquid',()=>{});click('check');assert.match(host.innerHTML,/Gairebé/)
-    for(const [a,b] of [[0,2],[0,3],[0,2],[1,3],[1,2],[1,3]]){click('tube',String(a));click('tube',String(b));assert.doesNotMatch(host.innerHTML,/potion-stream/);assert.match(host.innerHTML,/potion-ghost/)}
+    for(const [a,b] of [[0,2],[0,3],[0,2],[1,3],[1,2],[1,3]]){click('tube',String(a));click('tube',String(b));assert.match(host.innerHTML,/potion-layer [a-z]+ departing/);assert.match(host.innerHTML,/potion-layer [a-z]+ arriving/)}
     click('check');assert.match(host.innerHTML,/Molt bé/)
     click('next');click('next')
     for(const [a,b] of solveLiquid(liquidStart(2),liquidPuzzle(2).capacity)){click('tube',String(a));click('tube',String(b))}
@@ -2682,32 +2708,32 @@ test('el nou Serpent té camí entre les dues entrades, les tres parades i la bo
 })
 
 test('la recreativa cobra l’entrada una vegada i descompta cada error del premi',()=>{
- const save=new Save(testProgress('festival',false,{variant:0,muted:true}))
+ const save=new Save(testProgress('skating',false,{variant:0,muted:true}))
  const before=stats(save.current).coins
  let expected=before
  for(let round=0;round<8;round++){
-  const index=arcadeChallenge('festival',round)
+  const index=nativeExercise('music',round,true).index
   const answer=musicAnswer(index,arcadeMelodyLength(round))
   const price=round===0?1:0
   const misses=Math.min(round,4)
-  assert.equal(arcadeEntryPrice('festival',0,save.current),price)
+  assert.equal(arcadeEntryPrice('skating',0,save.current),price)
   assert.equal(answer.length,Math.min(4+round,7))
-  assert.equal(save.beginArcade('festival',0,round),true)
-  assert.equal(save.beginArcade('festival',0,round),true)
-  assert.equal(save.arcadePrize('festival',0),3)
+  assert.equal(save.beginArcade('skating',0,round),true)
+  assert.equal(save.beginArcade('skating',0,round),true)
+  assert.equal(save.arcadePrize('skating',0),3)
   assert.equal(stats(save.current).coins,expected-price)
   for(let attempt=1;attempt<=misses;attempt++){
-   assert.equal(save.finishNativeArcade('festival',round,answer.slice(1)),false)
-   assert.equal(save.missArcade('festival',0,round),Math.max(0,3-attempt))
+   assert.equal(save.finishNativeArcade('skating',round,answer.slice(1)),false)
+   assert.equal(save.missArcade('skating',0,round),Math.max(0,3-attempt))
    assert.equal(stats(save.current).coins,expected-price)
   }
   const prize=Math.max(0,3-misses)
-  assert.deepEqual(save.finishNativeArcade('festival',round,answer),{coins:prize})
-  assert.equal(save.missArcade('festival',0,round),false)
+  assert.deepEqual(save.finishNativeArcade('skating',round,answer),{coins:prize})
+  assert.equal(save.missArcade('skating',0,round),false)
   expected+=prize-price
   assert.equal(stats(save.current).coins,expected)
  }
- assert.equal(save.current.festival,0)
+ assert.equal(save.current.skating,0)
  assert.equal(stats(save.current).coins,before+5)
  assert.deepEqual(Array.from({length:8},(_,n)=>arcadeChallenge('space',n)),[0,4,2,1,5,3,5,3])
  assert.equal(arcadeChallenge('caves',7)%6,5)
@@ -2727,6 +2753,29 @@ test('un error de recreativa es conserva en tancar i reobrir la partida',()=>{
  assert.equal(stats(new Save().current).coins,before+1)
 })
 
+
+test('rellotge a la muntanya, música al patinatge i brúixola al festival; migració única',()=>{
+ const key='aventures-bruna-jocs-v1',rev='aventures-bruna-jocs-revisio-v2'
+ const before=memory.get(key),priorRevision=memory.get(rev)
+ try{
+  memory.delete(key);memory.delete(rev)
+  const fresh=readGameAssignments()
+  assert.equal(fresh.mountain,'clock');assert.equal(fresh.skating,'music');assert.equal(fresh.festival,'directions')
+  const old={...fresh,mountain:'directions',skating:'clock',festival:'music'}
+  memory.set(key,JSON.stringify(old));assert.deepEqual(readGameAssignments(),fresh)
+  assert.equal(memory.get(rev),'1')
+  // An intentional later reassignment must not be remapped.
+  assert.equal(saveGameAssignments(old),true);assert.deepEqual(readGameAssignments(),old)
+  const custom=moveGame(old,'clock','garden');memory.delete(rev);memory.set(key,JSON.stringify(custom))
+  assert.deepEqual(readGameAssignments(),custom)
+  memory.delete(key);memory.delete(rev)
+  const run=new Save(testProgress('skating',false,{variant:0,muted:true}))
+  assert.equal(run.finishAssignedChapter('skating',0,musicAnswer(0)),3)
+ }finally{
+  if(before===undefined)memory.delete(key);else memory.set(key,before)
+  if(priorRevision===undefined)memory.delete(rev);else memory.set(rev,priorRevision)
+ }
+})
 
 test('les assignacions intercanvien jocs, es desen i s’apliquen a les parades i a la recreativa',()=>{
   const config='aventures-bruna-jocs-v1'
@@ -3596,4 +3645,103 @@ test('els tres trams arriben al peu del roure i comparteixen les unions',()=>{
   assert.deepEqual(joint(0,0),joint(0,1))
   assert.ok(footballRescueFrame(1).lift<1)
   assert.equal(footballRescueFrame(2).lift,1)
+})
+
+
+test('56 paraules amb 50 il·lustracions noves i cicles sense repetir',()=>{
+  assert.equal(wordPuzzles.length,56)
+  assert.equal(new Set(wordPuzzles.map(p=>p.word)).size,56)
+  assert.equal(new Set(wordPuzzles.slice(6).map(p=>p.picture)).size,50)
+  assert.ok(wordPuzzles.every(p=>p.word.length<=10))
+  assert.equal(chapterSize.words,6)
+  assert.deepEqual(Array.from({length:6},(_,i)=>arcadeWordIndex(i)),[4,3,0,5,2,1])
+  for(const select of [arcadeWordIndex,practiceWordIndex]){
+    const indices=Array.from({length:56},(_,i)=>select(i))
+    assert.equal(new Set(indices).size,56)
+    assert.equal(select(56),indices[0])
+    assert.notEqual(select(56),indices.at(-1))
+  }
+  assert.equal(new Set(Array.from({length:56},()=>nextPracticeWord())).size,56)
+})
+
+test('la recreativa de paraules valida i avança les 56 rondes sense alterar les sis proves de l’aventura',()=>{
+  const save=new Save(testProgress('words',false,{variant:0,muted:true}))
+  const adventure=save.current.words
+  const used=new Set()
+  for(let round=0;round<56;round++){
+    const exercise=nativeExercise('words',round,true)
+    assert.equal(exercise.chapter,'words')
+    const answer=wordPuzzles[exercise.index].word;used.add(answer)
+    assert.ok(save.beginArcade('words',0,round))
+    assert.equal(save.finishNativeArcade('words',round,'incorrecta'),false)
+    assert.ok(save.finishNativeArcade('words',round,answer))
+    assert.equal(save.finishNativeArcade('words',round,answer),false)
+    assert.equal(save.current.regionalArcade.words[0],round+1)
+    assert.equal(save.current.words,adventure)
+  }
+  assert.equal(used.size,56)
+})
+
+
+test('el jardí té sis variants de solució única i les pistes permeten obrir flors sense endevinar',()=>{
+ for(let round=0;round<6;round++){
+  const board=mineBoard(round),stones=[...board.mines].sort((a,b)=>a-b),revealed=[...board.clues]
+  assert.deepEqual(mineSolutions(mineVisibleClues(round,revealed)),[stones])
+  // Sense marcar una sola pedra, les pistes opcionals indiquen una flor segura cada vegada.
+  while(revealed.length<13){
+   const hint=mineDeduction(mineVisibleClues(round,revealed),[])
+   assert.equal(hint.mode,'open');assert.ok(Number.isInteger(hint.target))
+   assert.ok(!stones.includes(hint.target));assert.ok(!revealed.includes(hint.target))
+   revealed.push(hint.target)
+  }
+  assert.equal(mineDeduction(mineVisibleClues(round,revealed),[]).target,undefined)
+  assert.equal(mineDeduction(mineVisibleClues(round,revealed),stones).target,undefined)
+  assert.match(mineDeduction(mineVisibleClues(round,revealed),stones).message,/Comprova/)
+  const initial=mineVisibleClues(round,board.clues)
+  for(const flag of Array.from({length:16},(_,i)=>i).filter(i=>!board.clues.includes(i)&&!stones.includes(i))){
+   const hint=mineDeduction(initial,[flag]);assert.equal(hint.mode,'flag');assert.equal(hint.target,flag)
+  }
+ }
+ // Les dues posicions concretes del jugador. La pista mai mostra la pedra que falta.
+ const one=mineDeduction(mineVisibleClues(0,[0,2,4,5,10]),[1,6]);assert.equal(one.mode,'open');assert.equal(one.target,13)
+ const oneNew=mineDeduction(mineVisibleClues(0,mineBoard(0).clues),[1,6]);assert.equal(oneNew.mode,'open');assert.equal(oneNew.target,14)
+ const three=mineDeduction(mineVisibleClues(2,mineBoard(2).clues),[1,9]);assert.equal(three.mode,'flag');assert.equal(three.target,1)
+})
+
+test('la comprovació incompleta del jardí no consumeix intents; la lupa i els nombres guien el jugador',()=>{
+ const oldWindow=globalThis.window,oldDocument=globalThis.document
+ globalThis.window={setTimeout:()=>1};globalThis.document={baseURI:'https://bruna.test/'}
+ const host={innerHTML:'',onclick:null,isConnected:true,querySelector:()=>null,closest:()=>null}
+ const click=(action,value='')=>host.onclick({target:{closest:()=>({dataset:{special:action,value}})}})
+ let wrong=0,accepted=[]
+ try{
+  mountGameLab(host,'maze',()=>{},{round:0,onWrong:()=>wrong++,onCorrect:(value)=>{accepted.push(value);return true}})
+  click('mine-cell','1');click('mine-cell','6');click('check');assert.equal(wrong,0);assert.match(host.innerHTML,/Encara falta una bandera/)
+  click('hint');assert.match(host.innerHTML,/mine-hint-safe/);assert.match(host.innerHTML,/data-value="open" aria-pressed="true"/)
+  click('mine-cell','14');assert.match(host.innerHTML,/Pista nova: 0/);assert.doesNotMatch(host.innerHTML,/mine-hint-safe/)
+  click('mine-cell','15');assert.match(host.innerHTML,/Pista nova: 0/);assert.match(host.innerHTML,/0 pedres al voltant">0<\/button>/)
+  click('mine-cell','10');assert.match(host.innerHTML,/mine-focus/);assert.match(host.innerHTML,/caselles ressaltades/)
+  click('mine-mode','flag');click('mine-cell','12');click('check');assert.equal(wrong,0);assert.deepEqual(accepted,['1,6,12']);assert.match(host.innerHTML,/Molt bé/)
+ }finally{globalThis.window=oldWindow;globalThis.document=oldDocument}
+})
+
+
+test('una pista addicional a la fila inferior permet deduir cada tauler amb regles locals, sense endevinar',()=>{
+ for(let round=0;round<6;round++){
+  const board=mineBoard(round),stones=new Set(board.mines),safe=new Set(board.clues),found=new Set()
+  assert.ok(board.clues.some(i=>i>=12))
+  let previous=''
+  do{
+   previous=[...safe].sort().join(',')+'|'+[...found].sort().join(',')
+   for(const i of [...safe]){
+    const near=mineNeighbors(i),remaining=near.filter(n=>!safe.has(n)&&!found.has(n)),needed=near.filter(n=>stones.has(n)).length-near.filter(n=>found.has(n)).length
+    assert.ok(needed>=0&&needed<=remaining.length)
+    if(needed===0)remaining.forEach(n=>safe.add(n))
+    else if(needed===remaining.length)remaining.forEach(n=>found.add(n))
+   }
+   if(found.size===3)for(let i=0;i<16;i++)if(!found.has(i))safe.add(i)
+   if(safe.size===13)for(let i=0;i<16;i++)if(!safe.has(i))found.add(i)
+  }while(previous!==[...safe].sort().join(',')+'|'+[...found].sort().join(','))
+  assert.equal(safe.size,13);assert.deepEqual([...found].sort(),[...stones].sort())
+ }
 })

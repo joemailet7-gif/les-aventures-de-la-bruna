@@ -295,3 +295,6 @@
 .cone-game{color:#304d53;background:linear-gradient(#e7f6ec,#bee0de);border-color:#88b8a2}.cone-game .ribbon-piece{background:#f6fff2;border-color:#8abcb2}.cone-game .ribbon-choice{display:inline-flex;align-items:center;gap:8px;background:#f9fff7;color:#284d4c;border-color:#7caaa0}.cone-shape{display:inline-block;width:28px;height:29px;background:var(--cone,#b1c3c4);clip-path:polygon(40% 4%,60% 4%,84% 79%,100% 83%,100% 96%,0 96%,0 83%,16% 79%);filter:drop-shadow(1px 2px 1px #3b615a66)}.cone-game .color-0{--cone:#3786c9}.cone-game .color-1{--cone:#f0c342}
 
 .game[data-region=football] .marker.region-marker.passage-hit{pointer-events:auto;touch-action:manipulation}
+
+/* The harvested board uses the same whole painted vegetables as the puzzle. */
+.sudoku-grown .sudoku-vegetable{display:block;width:88%;height:88%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 2px #3a241c55)}

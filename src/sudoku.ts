@@ -5,8 +5,8 @@ export const vegetables=[
   {name:'Pastanaga',symbol:'🥕'}, {name:'Tomàquet',symbol:'🍅'},
   {name:'Enciam',symbol:'🥬'}, {name:'Albergínia',symbol:'🍆'},
 ] as const
-const vegetableArt=['field-pastanaga.webp','field-tomaquet.webp','field-enciam.webp']
-function vegetableImage(n:number){return vegetableArt[n]?`<img class="sudoku-vegetable" src="${asset('illustrat/'+vegetableArt[n])}" alt="" draggable="false">`:vegetables[n]?.symbol??'•'}
+const vegetableArt=['sudoku-pastanaga.webp','sudoku-tomaquet.webp','sudoku-enciam.webp','sudoku-alberginia.webp']
+export function vegetableImage(n:number){return vegetableArt[n]?`<img class="sudoku-vegetable" src="${asset('illustrat/'+vegetableArt[n])}" alt="" draggable="false">`:vegetables[n]?.symbol??'•'}
 export const sudokuCount=2
 export const sudokuStop=[-2.15,1.78] as const
 
