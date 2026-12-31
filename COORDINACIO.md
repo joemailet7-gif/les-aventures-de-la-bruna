@@ -64,3 +64,4 @@ Aquest document coordina el desenvolupament simultani entre diverses IAs (`Antig
 | 16/12/2026 | Antigravity | `main` | Visibilitat del Sudoku a pantalla completa, conill 3D amb `LatheGeometry` i cuques sobre els bancals de l'Hort | `ESTAT.md` |
 
 - 30/12/2026 · ChatGPT · chatgpt/drag-reptes. Candidat local: goma de memòria musical i arrossegament a posicions concretes; manté tocar i validació. No publicat.
+- 31/12/2026 · ChatGPT · chatgpt/playtest-first-half-20261231. Revisió de les nou primeres zones: reintent de Formes i girs, fanal de l'hort i correccions de maquetació en horitzontal de cistells i formes. Publicació autoritzada.

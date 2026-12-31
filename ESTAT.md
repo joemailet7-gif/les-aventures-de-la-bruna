@@ -1169,3 +1169,6 @@ Verificació tècnica executada: `npm.cmd run build` (`tsc --noEmit && vite buil
 
 ## 30/12/2026 — Goma de música i col·locació tàctil
 Candidat local sobre 9380712: goma visible per esborrar la seqüència pròpia sense tocar l'objectiu; peces manipulables amb apuntador o toc. Posició exacta, substitució/intercanvi i retorn a la reserva on té sentit; deixar fora no altera el repte. Es mantenen validació, progressió i dades de partides. No publicat.
+
+## 31/12/2026 — Game Playtest de la primera meitat
+Correccions: el premi opcional no bloqueja els reintents a Formes i girs; fanal de l'hort traslladat al voral; cistells i reserva separats en horitzontal, i passos de formes separats de les instruccions. `npm test` (196/196) i `npm run build` correctes. Prova al navegador en diverses mides de pantalla; pendent validació en Android físic. No es modifica el format de desament ni les dades del jugador.

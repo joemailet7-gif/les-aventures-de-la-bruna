@@ -483,7 +483,8 @@ export class UI {
     </div>`
   }
   prize(coins:number){
-    const row=$(this.modal,'.challenge-prize')
+    const row=this.modal.querySelector<HTMLElement>('.challenge-prize')
+    if(!row)return
     row.setAttribute('aria-label',this.prizeText(coins))
     row.querySelectorAll<HTMLElement>('.prize-coin').forEach((coin,i)=>{
       const spent=i<maxPrize-coins
