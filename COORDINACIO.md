@@ -66,3 +66,4 @@ Aquest document coordina el desenvolupament simultani entre diverses IAs (`Antig
 - 30/12/2026 · ChatGPT · chatgpt/drag-reptes. Candidat local: goma de memòria musical i arrossegament a posicions concretes; manté tocar i validació. No publicat.
 - 31/12/2026 · ChatGPT · chatgpt/playtest-first-half-20261231. Revisió de les nou primeres zones: reintent de Formes i girs, fanal de l'hort i correccions de maquetació en horitzontal de cistells i formes. Publicació autoritzada.
 - 31/12/2026 · ChatGPT · chatgpt/playtest-second-half-20261231. Reversió individual de cons, cintes, passos i obstacles; vinyetes i llegibilitat d'Ordena la història millorades. Publicació autoritzada.
+- 31/12/2026 · ChatGPT · chatgpt/play-icon-center. Centrat el triangle del botó Escolta la melodia. Proves de reproducció i centrat en cinc mides de pantalla; publicació autoritzada.
