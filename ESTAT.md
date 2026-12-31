@@ -1175,3 +1175,6 @@ Correccions: el premi opcional no bloqueja els reintents a Formes i girs; fanal 
 
 ## 31/12/2026 — Game Playtest de la segona meitat
 Ara es poden retirar o intercanviar individualment les peces dels patrons de cons, cintes, coreografia i obstacles (toc i arrossegament). Ordena la història presenta dues columnes de vinyetes més llegibles en vertical, instruccions clares i una nova il·lustració d'esbandir les mans. Cap canvi al format de desament ni a la progressió.
+
+## 31/12/2026 — Centrat del botó de música
+El triangle del Play es posiciona al centre del cercle sense crear una fila de graella addicional. El joc musical, l'àudio i el desament no canvien. Compilació correcta, 196/196 proves de codi i cinc mides de pantalla provades amb reproducció.
