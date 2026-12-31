@@ -373,3 +373,26 @@
  .compact-rest-a .rest-error-lab .field-equation:not(.field-series) button{font-size:clamp(27px,8vw,40px)!important;min-height:58px!important}
  .compact-rest-a .field-factory .field-toy-add b{background:#356e43;color:#fff4d9;border:1px solid #fff1b4;border-radius:99px;padding:1px 5px;text-shadow:0 1px #163c2a}
 }
+
+/* Keep the basket and acorn reserve side by side in short landscape screens. */
+@media (orientation:landscape) and (max-height:550px){
+ .compact-rest-a .basket-storybook .basket-board{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:stretch;gap:8px!important;flex:1;min-height:0}
+ .compact-rest-a .basket-storybook .basket-trays{grid-column:1;grid-row:1;min-height:0;max-height:100%;height:auto;min-width:0}
+ .compact-rest-a .basket-storybook .acorn-stock{grid-column:2;grid-row:1;align-self:center;min-width:0;--acorn-size:clamp(20px,5.5vh,37px)}
+ .compact-rest-a .basket-storybook .woven-basket{max-height:100%;min-height:0;padding:0 12% 10%}
+}
+/* Do not let hidden back/menu buttons move the title to another grid cell. */
+.compact-rest-a:has(.basket-storybook) .compact-challenge-bar>strong{grid-column:2;grid-row:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.compact-rest-a:has(.basket-storybook) .compact-challenge-bar .compact-progress{grid-column:3;grid-row:1}
+.compact-rest-a:has(.basket-storybook) .compact-challenge-bar .compact-more{grid-column:4;grid-row:1}
+@media (orientation:landscape) and (max-height:350px){
+ .compact-rest-a .basket-storybook{gap:4px}
+ .compact-rest-a .basket-storybook>div:first-child{display:flex;align-items:center;gap:8px}
+ .compact-rest-a .basket-storybook>div:first-child .storybook-header{flex:1;min-width:0}
+ .compact-rest-a .basket-storybook>div:first-child .challenge-prize{flex:none}
+ .compact-rest-a .basket-storybook .basket-instruction{margin:0;padding:4px 7px;font-size:13px!important}
+ .compact-rest-a .basket-storybook .acorn-stock{--acorn-size:clamp(16px,5.5vh,20px)}
+}
+@media (orientation:landscape) and (max-height:550px){
+ .compact-rest-a .basket-storybook .woven-basket .acorn-row{min-height:0!important;max-height:100%;flex-wrap:wrap;justify-content:center;align-content:center;--acorn-size:clamp(14px,4.7vh,24px)}
+}

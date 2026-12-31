@@ -1049,3 +1049,9 @@
  .compact-third-three .storybook-market .market-coin{aspect-ratio:1.92}
  .compact-third-three .storybook-market .market-tray{width:min(53%,161px);aspect-ratio:1.6;padding:24px 6px 6px}
 }
+
+/* Reserve a separate cell for the progress indicator and the instruction. */
+@media(max-height:540px) and (orientation:landscape){
+ .compact-third-three .storybook-shapes .storybook-steps{grid-column:1!important;grid-row:1!important}
+ .compact-third-three .storybook-shapes .workshop-mission{grid-column:2!important;grid-row:1!important}
+}

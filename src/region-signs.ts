@@ -14,7 +14,7 @@ const illustratedLanterns:Partial<Record<NewChapter,readonly (RoutePoint|undefin
   garden:[[-1.52,2.93],[2.56,.32],undefined],
   workshop:[[4.12,1.83],[-.82,.82],undefined],
   market:[[-4.15,1.95],[2.53,1.18],[2.60,-4.17]],
-  orchard:[[-2.70,4.50],[.13,.58],[3.30,-2.75]],
+  orchard:[[-2.70,4.50],[1.35,.90],[3.30,-2.75]],
   football:[[-3.20,4.90],[-5,-.25],[.30,-2.04]],
   mountain:[undefined,[-.85,-.75],undefined],
   words:[[-4.88,3.12],[1.55,.60],[.53,-4.56]],
