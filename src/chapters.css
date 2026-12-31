@@ -298,3 +298,7 @@
 
 /* The harvested board uses the same whole painted vegetables as the puzzle. */
 .sudoku-grown .sudoku-vegetable{display:block;width:88%;height:88%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 2px #3a241c55)}
+
+/* Els espais són controls tàctils: tocar una peça posada la retorna a la reserva. */
+button.ribbon-slot{padding:0;touch-action:none}
+button.ribbon-slot:is(.color-0,.color-1):focus-visible{outline:3px solid #fff0bb;outline-offset:2px}

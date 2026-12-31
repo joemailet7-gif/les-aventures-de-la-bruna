@@ -227,8 +227,15 @@ export class UI {
          if(source.dataset.action==='pattern-pick')this.patternPick(from,to)
          else if(from!==to){[this.patternPicks[from],this.patternPicks[to]]=[this.patternPicks[to],this.patternPicks[from]];this.updatePattern()}
        }},
-      {source:'[data-action="ribbon-pick"]',target:'.ribbon-slot',
-       drop:(source,target)=>this.ribbonPick(Number(source.dataset.value),Number(target.dataset.slot))},
+      {source:'[data-action="ribbon-pick"],[data-action="ribbon-remove"]',target:'.ribbon-slot,.ribbon-choices',
+       canStart:source=>source.dataset.action==='ribbon-pick'||this.ribbonPicks[Number(source.dataset.value)]!==undefined,
+       canDrop:(source,target)=>target.classList.contains('ribbon-slot')||source.dataset.action==='ribbon-remove',
+       drop:(source,target)=>{
+         const from=Number(source.dataset.value),to=Number(target.dataset.slot)
+         if(source.dataset.action==='ribbon-pick'){this.ribbonPick(from,to);return}
+         if(target.classList.contains('ribbon-choices')){this.ribbonRemove(from);return}
+         if(from!==to&&to>=0&&to<2){[this.ribbonPicks[from],this.ribbonPicks[to]]=[this.ribbonPicks[to],this.ribbonPicks[from]];this.updateRibbons()}
+       }},
       {source:'[data-action="share-bug"]',target:'.share-lantern',
        drop:(source,target)=>{
          const index=Number(source.dataset.value),destination=Number(target.dataset.value)
@@ -271,6 +278,7 @@ export class UI {
         case 'share-reset':this.sharePlacements.fill(0);this.updateShare();break
         case 'share-hint':$(this.modal,'.chapter-feedback').textContent='Reparteix les cuques una a una: una a cada fanalet, fins buidar la safata.';break
         case 'ribbon-pick':this.ribbonPick(Number(btn.dataset.value));break
+        case 'ribbon-remove':this.ribbonRemove(Number(btn.dataset.value));break
         case 'ribbon-reset':this.ribbonPicks=[undefined,undefined];this.updateRibbons();break
         case 'pattern-pick':this.patternPick(Number(btn.dataset.value));break
         case 'pattern-undo':this.patternPicks[Number(btn.dataset.value)]=undefined;this.updatePattern();break
@@ -1035,6 +1043,10 @@ export class UI {
     if(!Number.isInteger(color)||color<0||color>1||!Number.isInteger(slot)||slot<0||slot>=2)return
     this.ribbonPicks[slot]=color;this.updateRibbons()
   }
+  private ribbonRemove(slot:number){
+    if(!Number.isInteger(slot)||slot<0||slot>=2||this.ribbonPicks[slot]===undefined)return
+    this.ribbonPicks[slot]=undefined;this.updateRibbons()
+  }
   private updateRibbons(){
     const cones=!!this.modal.querySelector('.cone-game')
     const skating=!!this.modal.querySelector('.skating-dance'),trial=!!this.modal.querySelector('.trial-pattern')
@@ -1044,7 +1056,8 @@ export class UI {
       const color=this.ribbonPicks[i]
       slot.innerHTML=color===undefined?'?':cones?'<i class="cone-shape" aria-hidden="true"></i>':symbols[color]
       slot.className=`ribbon-piece ribbon-slot ${color===undefined?'':`color-${color}`}`
-      slot.setAttribute('aria-label',cones?(color===undefined?'Con pendent':color===0?'Con blau':'Con groc'):(color===undefined?'Posició pendent':names[color]))
+      const name=cones?(color===undefined?'Con pendent':color===0?'Con blau':'Con groc'):(color===undefined?'Posició pendent':names[color])
+      slot.setAttribute('aria-label',color===undefined?name:`${name}. Toca per treure aquesta peça.`)
     })
     this.setChapterSeal(this.ribbonPicks.every(value=>value!==undefined)?'ready':'waiting',this.ribbonPicks.join(''))
     $(this.modal,'.chapter-feedback').textContent=''

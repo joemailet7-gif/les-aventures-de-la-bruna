@@ -16,7 +16,8 @@ const storyRows=[0,1,2,3,4,5]
 const trialRows=[3,6,7,8,9,10]
 export function restBStoryArt(round:number,trial:boolean,step:number){
  const row=(trial?trialRows:storyRows)[round%6]
- return `<img class="b-story-art" src="${asset(`illustrat/logic-b-story-${row}-${step}.webp`)}" alt="" draggable="false">`
+ const filename=row===0&&step===2?'logic-b-story-0-2-rinse.webp':`logic-b-story-${row}-${step}.webp`
+ return `<img class="b-story-art" src="${asset(`illustrat/${filename}`)}" alt="" draggable="false">`
 }
 export function restBMapArt(symbol:string){
  return symbol==='🧰'?'<i class="b-map-art b-map-treasure" aria-hidden="true"></i>':symbol==='🪨'?'<i class="b-map-art b-map-rock" aria-hidden="true"></i>':symbol

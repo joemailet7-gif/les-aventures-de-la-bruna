@@ -1172,3 +1172,6 @@ Candidat local sobre 9380712: goma visible per esborrar la seqüència pròpia s
 
 ## 31/12/2026 — Game Playtest de la primera meitat
 Correccions: el premi opcional no bloqueja els reintents a Formes i girs; fanal de l'hort traslladat al voral; cistells i reserva separats en horitzontal, i passos de formes separats de les instruccions. `npm test` (196/196) i `npm run build` correctes. Prova al navegador en diverses mides de pantalla; pendent validació en Android físic. No es modifica el format de desament ni les dades del jugador.
+
+## 31/12/2026 — Game Playtest de la segona meitat
+Ara es poden retirar o intercanviar individualment les peces dels patrons de cons, cintes, coreografia i obstacles (toc i arrossegament). Ordena la història presenta dues columnes de vinyetes més llegibles en vertical, instruccions clares i una nova il·lustració d'esbandir les mans. Cap canvi al format de desament ni a la progressió.

@@ -364,3 +364,29 @@
  .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-blocks .tower-reserve .logic-piece{height:43px;min-height:0}
  .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-blocks .tower-reserve .lab-btn{grid-row:3}
 }
+
+/* Ordena la història: reserve room for the icon and keep captions legible. */
+.game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-rescue-plan .storybook-header{grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center}
+.game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-rescue-plan .storybook-header .storybook-icon{width:32px!important;min-width:32px;max-width:32px;display:grid;place-items:center;overflow:hidden;padding:0!important}
+.game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-rescue-plan .storybook-header h2{text-align:left;overflow-wrap:normal}
+.game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-rescue-plan :is(.story-card,.story-slot)>span{font-size:clamp(11px,3.2vw,14px);line-height:1.15;overflow-wrap:anywhere;letter-spacing:0}
+@media (orientation:portrait) and (max-width:520px){
+ .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-rescue-plan .story-sequence{grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:7px}
+ .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-rescue-plan .story-sequence:has(.story-cards:empty){grid-template-rows:minmax(0,1fr)}
+ .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-rescue-plan :is(.story-cards,.story-slots){grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:5px}
+ .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-rescue-plan :is(.story-card,.story-slot){height:100%;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:5px;padding:4px;text-align:left}
+ .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-rescue-plan :is(.story-card,.story-slot) .b-story-art{width:45%;height:100%;max-height:100%;min-height:0!important;flex:0 0 45%;object-fit:contain}
+ .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-rescue-plan :is(.story-card,.story-slot)>span{flex:1;min-width:0;font-size:clamp(11px,3.2vw,14px);text-align:left}
+ .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-rescue-plan .story-slot:not(:has(.b-story-art))>span{display:none}
+ .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-rescue-plan .story-slot:not(:has(.b-story-art)){justify-content:center}
+}
+@media (orientation:landscape) and (max-height:550px){
+ .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-rescue-plan :is(.story-card,.story-slot)>span{font-size:clamp(10px,2.65vh,13px)}
+ .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-rescue-plan .storybook-header{grid-template-columns:30px minmax(0,1fr) auto;gap:8px}
+ .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-rescue-plan .storybook-header .storybook-icon{width:28px!important;min-width:28px;max-width:28px;font-size:20px!important}
+}
+@media (orientation:portrait) and (max-width:520px){
+ .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-rescue-plan .story-sequence:has(.story-cards:empty) .story-slot{flex-direction:column;text-align:center;gap:4px;padding:5px}
+ .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-rescue-plan .story-sequence:has(.story-cards:empty) .story-slot .b-story-art{width:100%;height:auto;flex:1;min-height:0!important;max-height:100%;background:transparent}
+ .game :is(.panel.rest-b-game,.panel .rest-b-game).storybook-rescue-plan .story-sequence:has(.story-cards:empty) .story-slot>span{flex:none;text-align:center;min-height:0}
+}
