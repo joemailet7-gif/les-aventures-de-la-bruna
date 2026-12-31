@@ -445,3 +445,6 @@ La Bruna, en Roc i la Gla reutilitzen els models GLB originals del projecte. Els
 
 ### 30/12/2026 — Verdures pintades del Sudoku
 - `public/illustrat/sudoku-{pastanaga,tomaquet,enciam,alberginia}.webp`: il·lustracions originals generades amb OpenAI ImageGen, una làmina transparent 2×2, retallada en quatre sprites RGBA de 288×288 mantenint proporcions i transparència. Estil gouache/aquarel·la botànica, per al tauler, el selector i el bancal acabat. No són fotos d’una font externa ni emojis. Es mantenen intactes els recursos de verdures de la resta del joc.
+
+## 31/12/2026 — Vinyeta d'esbandir les mans
+`logic-b-story-0-2-rinse.webp`: il·lustració original generada a partir de la vinyeta existent, amb el mateix paisatge, roba i aixeta. Les mans s'esbandeixen i l'escuma es desfà sota l'aigua, per distingir-la clarament de la vinyeta inicial de mullar les mans. Arxiu original preservat.
